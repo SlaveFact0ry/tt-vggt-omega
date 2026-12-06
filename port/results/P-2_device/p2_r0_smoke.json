@@ -1,0 +1,93 @@
+{
+ "schema": "p23-device/1",
+ "stage": "smoke",
+ "stage1": "placeholder (\uc790\ub9ac \uad6c\ud604 \uae30\uc900)",
+ "argv": [
+  "~/tt-vggt-omega/port/device/golden_driver.py",
+  "--stage",
+  "smoke"
+ ],
+ "start": "2026-12-06T21:16:22+0900",
+ "end": "2026-12-06T21:16:25+0900",
+ "exit_code": 0,
+ "interrupted": false,
+ "all_ok": true,
+ "git": {
+  "head": "be3a4e57ec44a23d803b00184f27c4c58b8a5163",
+  "dirty_tracked": [
+   " M port/LOG.md"
+  ]
+ },
+ "env": {
+  "BOARD_LOCK_PID": "71744",
+  "BOARD_LOGS": "~/tt-vggt-omega/port/results/P-2_device",
+  "BOARD_RUN_NAME": "p2_r0_smoke",
+  "TT_DEVICE_ID": "0",
+  "TT_METAL_HOME": "~/tt-metal",
+  "TT_METAL_RUNTIME_ROOT": "~/tt-metal",
+  "TT_WEIGHTS_REVISION": "860abec7937da0a4c03c41d3c269c366e82abdf9"
+ },
+ "host": {
+  "cpu_count": 24,
+  "loadavg_start": [
+   0.47705078125,
+   2.6162109375,
+   2.90087890625
+  ],
+  "gpu_compute_apps": []
+ },
+ "phases_s": {
+  "import": 1.819,
+  "open_device": 0.415,
+  "close_device": 0.001
+ },
+ "mem": {
+  "after_open": {
+   "DRAM": {
+    "num_banks": 8,
+    "total_bytes_per_bank": 4071014784,
+    "allocated_bytes_per_bank": 0,
+    "free_bytes_per_bank": 4071014784,
+    "largest_free_block_bytes_per_bank": 4071014784
+   },
+   "L1": {
+    "num_banks": 110,
+    "total_bytes_per_bank": 1395840,
+    "allocated_bytes_per_bank": 0,
+    "free_bytes_per_bank": 1395840,
+    "largest_free_block_bytes_per_bank": 1395840
+   },
+   "L1_SMALL": {
+    "num_banks": 110,
+    "total_bytes_per_bank": 65536,
+    "allocated_bytes_per_bank": 0,
+    "free_bytes_per_bank": 65536,
+    "largest_free_block_bytes_per_bank": 65536
+   },
+   "TRACE": {
+    "num_banks": 8,
+    "total_bytes_per_bank": 201326592,
+    "allocated_bytes_per_bank": 0,
+    "free_bytes_per_bank": 201326592,
+    "largest_free_block_bytes_per_bank": 201326592
+   }
+  }
+ },
+ "cases": [],
+ "order": "special_first",
+ "device": {
+  "arch": "Arch.BLACKHOLE",
+  "grid": [
+   11,
+   10
+  ],
+  "l1_small_size": 65536,
+  "trace_region_size": 1610612736
+ },
+ "op": {
+  "fp32_add_exact": true,
+  "fp32_add_max_abs": 0.0,
+  "bf16_add_max_abs": 0.015583992004394531,
+  "ok": true
+ }
+}

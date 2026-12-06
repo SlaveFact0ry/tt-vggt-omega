@@ -1,0 +1,37 @@
+[p23] pid 71777 prctl(PR_SET_PTRACER_ANY) -> 0
+[p23 +0.7] phase import begin
+2026-12-06 21:16:25.085 | DEBUG    | ttnn:<module>:78 - Initial ttnn.CONFIG:
+Config{cache_path=~/.cache/ttnn,model_cache_path=~/.cache/ttnn/models,tmp_dir=/tmp/ttnn,enable_model_cache=false,enable_fast_runtime_mode=true,validate_program_args=false,throw_exception_on_fallback=false,enable_logging=false,enable_graph_report=false,enable_graph_python_stack_traces=false,enable_detailed_buffer_report=false,enable_detailed_tensor_report=false,enable_comparison_mode=false,comparison_mode_should_raise_exception=false,comparison_mode_pcc=0.9999,root_report_path=generated/ttnn/reports,report_name=std::nullopt,std::nullopt}
+[p23 +2.6] phase import end 1.82
+[p23 +2.6] phase open_device begin
+2026-12-06 21:16:25.287 | info     |          Device | Opening user mode device driver (tt_cluster.cpp:227)
+2026-12-06 21:16:25.287 | info     |             UMD | Cluster constructor started. (cluster.cpp:389)
+2026-12-06 21:16:25.287 | info     |             UMD | Creating TopologyDiscovery for architecture: blackhole (topology_discovery.cpp:96)
+2026-12-06 21:16:25.287 | info     |             UMD | Starting topology discovery. (topology_discovery.cpp:115)
+2026-12-06 21:16:25.291 | info     |             UMD | Established firmware bundle version: 19.11.0 (topology_discovery.cpp:575)
+2026-12-06 21:16:25.291 | info     |             UMD | Completed topology discovery. (topology_discovery.cpp:119)
+2026-12-06 21:16:25.373 | info     |             UMD | Opening local chip ids/PCIe ids: {0}/[0] and remote chip ids {} (cluster.cpp:173)
+2026-12-06 21:16:25.373 | info     |             UMD | IOMMU: disabled (cluster.cpp:147)
+2026-12-06 21:16:25.373 | info     |             UMD | KMD version: 2.9.0 (cluster.cpp:150)
+2026-12-06 21:16:25.373 | info     |             UMD | Cluster constructor completed. (cluster.cpp:648)
+2026-12-06 21:16:25.374 | info     |             UMD | Starting devices in cluster (cluster.cpp:1188)
+2026-12-06 21:16:25.438 | info     |             UMD | Starting devices in cluster completed. (cluster.cpp:1196)
+2026-12-06 21:16:25.586 | info     |     Distributed | Using auto discovery to generate mesh graph. (metal_env.cpp:424)
+2026-12-06 21:16:25.586 | info     |     Distributed | Constructing control plane using auto-discovery (no mesh graph descriptor). (metal_env.cpp:486)
+2026-12-06 21:16:25.586 | warning  |          Always | Unknown motherboard 'X570 AORUS PRO' for chip_id=0 (bus_id=0x8) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:119)
+2026-12-06 21:16:25.588 | info     |          Fabric | Logical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {0:1} (topology_mapper_utils.cpp:3341)
+2026-12-06 21:16:25.588 | info     |          Fabric | Physical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {0:1} (topology_mapper_utils.cpp:3349)
+[p23 +3.0] phase open_device end 0.42
+[p23 +3.0] smoke {'fp32_add_exact': True, 'fp32_add_max_abs': 0.0, 'bf16_add_max_abs': 0.015583992004394531, 'ok': True}
+[p23 +3.1] phase close_device begin
+[p23 +3.1] phase close_device end 0.00
+[p23 +3.1] device closed
+[p23 +3.1] wrote ~/tt-vggt-omega/port/results/P-2_device/p2_r0_smoke.json
+[p23 +3.1] exit 0
+2026-12-06 21:16:26.126 | info     |    BuildKernels | JIT cache stats: 16/16 hits (100.0%) [16 cached, 0 build-once dedup, 0 merged artifacts, 0 merged genfiles] (build_cache_telemetry.cpp:207)
+2026-12-06 21:16:26.126 | info     |    BuildKernels | JIT telemetry: 3 registered TelemetryTokens (build_cache_telemetry.cpp:230)
+2026-12-06 21:16:26.128 | info     |          Device | Closing user mode device drivers (tt_cluster.cpp:547)
+2026-12-06 21:16:26.128 | info     |             UMD | Closing devices in cluster (cluster.cpp:1201)
+2026-12-06 21:16:26.312 | info     |             UMD | Closing devices in cluster completed. (cluster.cpp:1210)
+2026-12-06 21:16:26.312 | info     |             UMD | Cluster destructor started. (cluster.cpp:916)
+2026-12-06 21:16:26.312 | info     |             UMD | Cluster destructor completed. (cluster.cpp:919)

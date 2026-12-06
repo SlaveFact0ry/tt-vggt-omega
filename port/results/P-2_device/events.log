@@ -1,0 +1,20 @@
+2026-12-06 21:16:05 [p2_r0a_snapshot] lock taken: owner=agent-P23 pid=71635 start=2026-12-06T21:16:05+09:00 cmd=port/device/golden_driver.py --help
+2026-12-06 21:16:06 [p2_r0a_snapshot] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=47.3 aiclk= 800 power= 37.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-06 21:16:06 [p2_r0a_snapshot] program pid 71668 (group 71668), limit 120s: port/device/golden_driver.py --help
+2026-12-06 21:16:08 [p2_r0a_snapshot] program exit rc=0 after 2s (log ~/tt-vggt-omega/port/results/P-2_device/p2_r0a_snapshot.log)
+2026-12-06 21:16:22 [p2_r0_smoke] lock taken: owner=agent-P23 pid=71744 start=2026-12-06T21:16:22+09:00 cmd=port/device/golden_driver.py --stage smoke
+2026-12-06 21:16:22 [p2_r0_smoke] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=46.9 aiclk= 800 power= 20.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-06 21:16:22 [p2_r0_smoke] program pid 71777 (group 71777), limit 180s: port/device/golden_driver.py --stage smoke
+2026-12-06 21:16:26 [p2_r0_smoke] program exit rc=0 after 4s (log ~/tt-vggt-omega/port/results/P-2_device/p2_r0_smoke.log)
+2026-12-06 21:16:39 [p2_r1_bb_syn_s1] lock taken: owner=agent-P23 pid=71960 start=2026-12-06T21:16:39+09:00 cmd=port/device/golden_driver.py --stage backbone --kind synthetic --S 1
+2026-12-06 21:16:39 [p2_r1_bb_syn_s1] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=47.3 aiclk= 800 power= 19.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-06 21:16:39 [p2_r1_bb_syn_s1] program pid 72009 (group 72009), limit 900s: port/device/golden_driver.py --stage backbone --kind synthetic --S 1
+2026-12-06 21:16:59 [p2_r1_bb_syn_s1] program exit rc=0 after 20s (log ~/tt-vggt-omega/port/results/P-2_device/p2_r1_bb_syn_s1.log)
+2026-12-06 21:17:32 [p2_r2_bb] lock taken: owner=agent-P23 pid=73265 start=2026-12-06T21:17:32+09:00 cmd=port/device/golden_driver.py --stage backbone --kind synthetic,real --S 1,2,3,4
+2026-12-06 21:17:32 [p2_r2_bb] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=48.9 aiclk= 800 power= 19.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-06 21:17:33 [p2_r2_bb] program pid 73321 (group 73321), limit 1200s: port/device/golden_driver.py --stage backbone --kind synthetic,real --S 1,2,3,4
+2026-12-06 21:18:07 [p2_r2_bb] program exit rc=0 after 34s (log ~/tt-vggt-omega/port/results/P-2_device/p2_r2_bb.log)
+2026-12-06 21:18:37 [p2_r3_agg] lock taken: owner=agent-P23 pid=76130 start=2026-12-06T21:18:37+09:00 cmd=port/device/golden_driver.py --stage aggregator --kind synthetic,real --S 1,2,3,4
+2026-12-06 21:18:38 [p2_r3_agg] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=51.2 aiclk= 800 power= 20.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-06 21:18:38 [p2_r3_agg] program pid 76179 (group 76179), limit 1800s: port/device/golden_driver.py --stage aggregator --kind synthetic,real --S 1,2,3,4
+2026-12-06 21:19:28 [p2_r3_agg] program exit rc=0 after 50s (log ~/tt-vggt-omega/port/results/P-2_device/p2_r3_agg.log)

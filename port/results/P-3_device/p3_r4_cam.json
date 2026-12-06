@@ -1,0 +1,1538 @@
+{
+ "schema": "p23-device/1",
+ "stage": "camera",
+ "stage1": "placeholder (\uc790\ub9ac \uad6c\ud604 \uae30\uc900)",
+ "argv": [
+  "~/tt-vggt-omega/port/device/golden_driver.py",
+  "--stage",
+  "camera",
+  "--kind",
+  "synthetic,real",
+  "--S",
+  "1,2,3,4"
+ ],
+ "start": "2026-12-06T21:20:12+0900",
+ "end": "2026-12-06T21:20:38+0900",
+ "exit_code": 0,
+ "interrupted": false,
+ "all_ok": true,
+ "git": {
+  "head": "be3a4e57ec44a23d803b00184f27c4c58b8a5163",
+  "dirty_tracked": [
+   " M port/LOG.md"
+  ]
+ },
+ "env": {
+  "BOARD_LOCK_PID": "78822",
+  "BOARD_LOGS": "~/tt-vggt-omega/port/results/P-3_device",
+  "BOARD_RUN_NAME": "p3_r4_cam",
+  "TT_DEVICE_ID": "0",
+  "TT_METAL_HOME": "~/tt-metal",
+  "TT_METAL_RUNTIME_ROOT": "~/tt-metal",
+  "TT_WEIGHTS_REVISION": "860abec7937da0a4c03c41d3c269c366e82abdf9"
+ },
+ "host": {
+  "cpu_count": 24,
+  "loadavg_start": [
+   0.94970703125,
+   2.06591796875,
+   2.63427734375
+  ],
+  "gpu_compute_apps": []
+ },
+ "phases_s": {
+  "golden_load": 0.329,
+  "model_load": 8.282,
+  "import": 1.34,
+  "open_device": 0.28,
+  "upload_weights": 0.865,
+  "close_device": 0.002
+ },
+ "mem": {
+  "after_open": {
+   "DRAM": {
+    "num_banks": 8,
+    "total_bytes_per_bank": 4071014784,
+    "allocated_bytes_per_bank": 0,
+    "free_bytes_per_bank": 4071014784,
+    "largest_free_block_bytes_per_bank": 4071014784
+   },
+   "L1": {
+    "num_banks": 110,
+    "total_bytes_per_bank": 1395840,
+    "allocated_bytes_per_bank": 0,
+    "free_bytes_per_bank": 1395840,
+    "largest_free_block_bytes_per_bank": 1395840
+   },
+   "L1_SMALL": {
+    "num_banks": 110,
+    "total_bytes_per_bank": 65536,
+    "allocated_bytes_per_bank": 0,
+    "free_bytes_per_bank": 65536,
+    "largest_free_block_bytes_per_bank": 65536
+   },
+   "TRACE": {
+    "num_banks": 8,
+    "total_bytes_per_bank": 201326592,
+    "allocated_bytes_per_bank": 0,
+    "free_bytes_per_bank": 201326592,
+    "largest_free_block_bytes_per_bank": 201326592
+   }
+  },
+  "after_weights": {
+   "DRAM": {
+    "num_banks": 8,
+    "total_bytes_per_bank": 4071014784,
+    "allocated_bytes_per_bank": 51988480,
+    "free_bytes_per_bank": 4019026304,
+    "largest_free_block_bytes_per_bank": 4019026304
+   }
+  },
+  "weights_mib_per_bank": 49.580078125
+ },
+ "cases": [
+  {
+   "kind": "synthetic",
+   "S": 1,
+   "golden": "~/tt-vggt-omega/golden/synthetic/S1/fp32.pt",
+   "status": "pass",
+   "first_call_s": 0.657,
+   "loadavg": [
+    1.84,
+    2.21,
+    2.68
+   ],
+   "gpu_compute_apps": [],
+   "timing_valid": true,
+   "eager_ms_all": [
+    7.8399,
+    7.7345,
+    7.7322
+   ],
+   "dispatch_ms_all": [
+    7.7868,
+    7.6839,
+    7.6689
+   ],
+   "eager_ms": 7.7322,
+   "breakdown_ms": {
+    "trunk": 7.3865,
+    "rest": 0.8593,
+    "instr_total_all": [
+     8.2875,
+     8.3464,
+     8.2458
+    ]
+   },
+   "sync_overhead_ms": 0.5136,
+   "repeat_identical": true,
+   "repeat_identical_all": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "input_intact": true,
+   "taps": {},
+   "mem": {
+    "after_warm": {
+     "num_banks": 8,
+     "total_bytes_per_bank": 4071014784,
+     "allocated_bytes_per_bank": 52041728,
+     "free_bytes_per_bank": 4018973056,
+     "largest_free_block_bytes_per_bank": 4018973056
+    },
+    "after_runs": {
+     "num_banks": 8,
+     "total_bytes_per_bank": 4071014784,
+     "allocated_bytes_per_bank": 52041728,
+     "free_bytes_per_bank": 4018973056,
+     "largest_free_block_bytes_per_bank": 4018973056
+    },
+    "sampled_peak_alloc_per_bank": 52107264,
+    "peak_samples": 5,
+    "leak_bytes_per_bank": 0,
+    "end": {
+     "DRAM": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 4071014784,
+      "allocated_bytes_per_bank": 52041728,
+      "free_bytes_per_bank": 4018973056,
+      "largest_free_block_bytes_per_bank": 4018973056
+     },
+     "L1": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 1395840,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 1395840,
+      "largest_free_block_bytes_per_bank": 1395840
+     },
+     "L1_SMALL": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 65536,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 65536,
+      "largest_free_block_bytes_per_bank": 65536
+     },
+     "TRACE": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 201326592,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 201326592,
+      "largest_free_block_bytes_per_bank": 201326592
+     }
+    }
+   },
+   "metrics": {
+    "pose_enc": {
+     "shape": [
+      1,
+      1,
+      9
+     ],
+     "ref_shape": [
+      1,
+      1,
+      9
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 0.9999998041116955,
+     "pcc64": 0.9999998070238033,
+     "max_abs_diff": 0.005198478698730469,
+     "max_abs_ref": 1.3667609691619873,
+     "rel": 0.0038035024528962455,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_reason": null,
+     "target_pcc64": 0.9999960748470853,
+     "target_ok": true,
+     "target_scope": "stage-isolated (golden-injected); CONTEX \u00a75 judges end-to-end at P-4",
+     "checked": true
+    }
+   },
+   "checks": [
+    {
+     "name": "pose_enc.shape",
+     "value": [
+      1,
+      1,
+      9
+     ],
+     "threshold": [
+      1,
+      1,
+      9
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "pose_enc.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "pose_enc.pcc",
+     "value": {
+      "pcc": 0.9999998041116955,
+      "pcc64": 0.9999998070238033
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "repeat_identical",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "input_intact",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    }
+   ],
+   "fail_reasons": []
+  },
+  {
+   "kind": "real",
+   "S": 1,
+   "golden": "~/tt-vggt-omega/golden/real/S1/fp32.pt",
+   "status": "pass",
+   "first_call_s": 0.005,
+   "loadavg": [
+    1.84,
+    2.21,
+    2.68
+   ],
+   "gpu_compute_apps": [],
+   "timing_valid": true,
+   "eager_ms_all": [
+    4.6625,
+    4.7813,
+    4.6616
+   ],
+   "dispatch_ms_all": [
+    4.6268,
+    4.7387,
+    4.6102
+   ],
+   "eager_ms": 4.6616,
+   "breakdown_ms": {
+    "trunk": 4.4478,
+    "rest": 0.5857,
+    "instr_total_all": [
+     5.0335,
+     5.0534,
+     5.0739
+    ]
+   },
+   "sync_overhead_ms": 0.3719,
+   "repeat_identical": true,
+   "repeat_identical_all": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "input_intact": true,
+   "taps": {},
+   "mem": {
+    "after_warm": {
+     "num_banks": 8,
+     "total_bytes_per_bank": 4071014784,
+     "allocated_bytes_per_bank": 52041728,
+     "free_bytes_per_bank": 4018973056,
+     "largest_free_block_bytes_per_bank": 4018973056
+    },
+    "after_runs": {
+     "num_banks": 8,
+     "total_bytes_per_bank": 4071014784,
+     "allocated_bytes_per_bank": 52041728,
+     "free_bytes_per_bank": 4018973056,
+     "largest_free_block_bytes_per_bank": 4018973056
+    },
+    "sampled_peak_alloc_per_bank": 52107264,
+    "peak_samples": 5,
+    "leak_bytes_per_bank": 0,
+    "end": {
+     "DRAM": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 4071014784,
+      "allocated_bytes_per_bank": 52041728,
+      "free_bytes_per_bank": 4018973056,
+      "largest_free_block_bytes_per_bank": 4018973056
+     },
+     "L1": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 1395840,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 1395840,
+      "largest_free_block_bytes_per_bank": 1395840
+     },
+     "L1_SMALL": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 65536,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 65536,
+      "largest_free_block_bytes_per_bank": 65536
+     },
+     "TRACE": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 201326592,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 201326592,
+      "largest_free_block_bytes_per_bank": 201326592
+     }
+    }
+   },
+   "metrics": {
+    "pose_enc": {
+     "shape": [
+      1,
+      1,
+      9
+     ],
+     "ref_shape": [
+      1,
+      1,
+      9
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 0.9999996322945747,
+     "pcc64": 0.9999997658818209,
+     "max_abs_diff": 0.002901315689086914,
+     "max_abs_ref": 1.056204080581665,
+     "rel": 0.0027469271729087833,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_reason": null,
+     "target_pcc64": 0.9999960748470853,
+     "target_ok": true,
+     "target_scope": "stage-isolated (golden-injected); CONTEX \u00a75 judges end-to-end at P-4",
+     "checked": true
+    }
+   },
+   "checks": [
+    {
+     "name": "pose_enc.shape",
+     "value": [
+      1,
+      1,
+      9
+     ],
+     "threshold": [
+      1,
+      1,
+      9
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "pose_enc.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "pose_enc.pcc",
+     "value": {
+      "pcc": 0.9999996322945747,
+      "pcc64": 0.9999997658818209
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "repeat_identical",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "input_intact",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    }
+   ],
+   "fail_reasons": []
+  },
+  {
+   "kind": "synthetic",
+   "S": 2,
+   "golden": "~/tt-vggt-omega/golden/synthetic/S2/fp32.pt",
+   "status": "pass",
+   "first_call_s": 5.461,
+   "loadavg": [
+    1.77,
+    2.19,
+    2.67
+   ],
+   "gpu_compute_apps": [],
+   "timing_valid": true,
+   "eager_ms_all": [
+    7.9719,
+    8.222,
+    7.9644
+   ],
+   "dispatch_ms_all": [
+    7.9194,
+    8.172,
+    7.918
+   ],
+   "eager_ms": 7.9644,
+   "breakdown_ms": {
+    "trunk": 7.2802,
+    "rest": 1.1516,
+    "instr_total_all": [
+     8.442,
+     8.4319,
+     8.4532
+    ]
+   },
+   "sync_overhead_ms": 0.4675,
+   "repeat_identical": true,
+   "repeat_identical_all": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "input_intact": true,
+   "taps": {},
+   "mem": {
+    "after_warm": {
+     "num_banks": 8,
+     "total_bytes_per_bank": 4071014784,
+     "allocated_bytes_per_bank": 52144128,
+     "free_bytes_per_bank": 4018870656,
+     "largest_free_block_bytes_per_bank": 4018675072
+    },
+    "after_runs": {
+     "num_banks": 8,
+     "total_bytes_per_bank": 4071014784,
+     "allocated_bytes_per_bank": 52144128,
+     "free_bytes_per_bank": 4018870656,
+     "largest_free_block_bytes_per_bank": 4018675072
+    },
+    "sampled_peak_alloc_per_bank": 52275200,
+    "peak_samples": 5,
+    "leak_bytes_per_bank": 0,
+    "end": {
+     "DRAM": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 4071014784,
+      "allocated_bytes_per_bank": 52144128,
+      "free_bytes_per_bank": 4018870656,
+      "largest_free_block_bytes_per_bank": 4018675072
+     },
+     "L1": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 1395840,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 1395840,
+      "largest_free_block_bytes_per_bank": 1395840
+     },
+     "L1_SMALL": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 65536,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 65536,
+      "largest_free_block_bytes_per_bank": 65536
+     },
+     "TRACE": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 201326592,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 201326592,
+      "largest_free_block_bytes_per_bank": 201326592
+     }
+    }
+   },
+   "metrics": {
+    "pose_enc": {
+     "shape": [
+      1,
+      2,
+      9
+     ],
+     "ref_shape": [
+      1,
+      2,
+      9
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 0.9999997488686323,
+     "pcc64": 0.9999997228092249,
+     "max_abs_diff": 0.0029671192169189453,
+     "max_abs_ref": 1.1477327346801758,
+     "rel": 0.002585200480271877,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_reason": null,
+     "target_pcc64": 0.9999960748470853,
+     "target_ok": true,
+     "target_scope": "stage-isolated (golden-injected); CONTEX \u00a75 judges end-to-end at P-4",
+     "checked": true
+    }
+   },
+   "checks": [
+    {
+     "name": "pose_enc.shape",
+     "value": [
+      1,
+      2,
+      9
+     ],
+     "threshold": [
+      1,
+      2,
+      9
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "pose_enc.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "pose_enc.pcc",
+     "value": {
+      "pcc": 0.9999997488686323,
+      "pcc64": 0.9999997228092249
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "repeat_identical",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "input_intact",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    }
+   ],
+   "fail_reasons": []
+  },
+  {
+   "kind": "real",
+   "S": 2,
+   "golden": "~/tt-vggt-omega/golden/real/S2/fp32.pt",
+   "status": "pass",
+   "first_call_s": 0.005,
+   "loadavg": [
+    1.77,
+    2.19,
+    2.67
+   ],
+   "gpu_compute_apps": [],
+   "timing_valid": true,
+   "eager_ms_all": [
+    4.8043,
+    4.7584,
+    4.8624
+   ],
+   "dispatch_ms_all": [
+    4.7659,
+    4.6313,
+    4.7979
+   ],
+   "eager_ms": 4.7584,
+   "breakdown_ms": {
+    "trunk": 4.4027,
+    "rest": 0.6761,
+    "instr_total_all": [
+     5.1539,
+     5.1053,
+     5.0789
+    ]
+   },
+   "sync_overhead_ms": 0.3205,
+   "repeat_identical": true,
+   "repeat_identical_all": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "input_intact": true,
+   "taps": {},
+   "mem": {
+    "after_warm": {
+     "num_banks": 8,
+     "total_bytes_per_bank": 4071014784,
+     "allocated_bytes_per_bank": 52144128,
+     "free_bytes_per_bank": 4018870656,
+     "largest_free_block_bytes_per_bank": 4018675072
+    },
+    "after_runs": {
+     "num_banks": 8,
+     "total_bytes_per_bank": 4071014784,
+     "allocated_bytes_per_bank": 52144128,
+     "free_bytes_per_bank": 4018870656,
+     "largest_free_block_bytes_per_bank": 4018675072
+    },
+    "sampled_peak_alloc_per_bank": 52275200,
+    "peak_samples": 5,
+    "leak_bytes_per_bank": 0,
+    "end": {
+     "DRAM": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 4071014784,
+      "allocated_bytes_per_bank": 52144128,
+      "free_bytes_per_bank": 4018870656,
+      "largest_free_block_bytes_per_bank": 4018675072
+     },
+     "L1": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 1395840,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 1395840,
+      "largest_free_block_bytes_per_bank": 1395840
+     },
+     "L1_SMALL": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 65536,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 65536,
+      "largest_free_block_bytes_per_bank": 65536
+     },
+     "TRACE": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 201326592,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 201326592,
+      "largest_free_block_bytes_per_bank": 201326592
+     }
+    }
+   },
+   "metrics": {
+    "pose_enc": {
+     "shape": [
+      1,
+      2,
+      9
+     ],
+     "ref_shape": [
+      1,
+      2,
+      9
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 0.9999994417945189,
+     "pcc64": 0.9999994236626886,
+     "max_abs_diff": 0.0033295154571533203,
+     "max_abs_ref": 1.0498613119125366,
+     "rel": 0.0031713859910581224,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_reason": null,
+     "target_pcc64": 0.9999960748470853,
+     "target_ok": true,
+     "target_scope": "stage-isolated (golden-injected); CONTEX \u00a75 judges end-to-end at P-4",
+     "checked": true
+    }
+   },
+   "checks": [
+    {
+     "name": "pose_enc.shape",
+     "value": [
+      1,
+      2,
+      9
+     ],
+     "threshold": [
+      1,
+      2,
+      9
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "pose_enc.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "pose_enc.pcc",
+     "value": {
+      "pcc": 0.9999994417945189,
+      "pcc64": 0.9999994236626886
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "repeat_identical",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "input_intact",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    }
+   ],
+   "fail_reasons": []
+  },
+  {
+   "kind": "synthetic",
+   "S": 3,
+   "golden": "~/tt-vggt-omega/golden/synthetic/S3/fp32.pt",
+   "status": "pass",
+   "first_call_s": 1.353,
+   "loadavg": [
+    1.71,
+    2.17,
+    2.66
+   ],
+   "gpu_compute_apps": [],
+   "timing_valid": true,
+   "eager_ms_all": [
+    5.3342,
+    5.0784,
+    4.9012
+   ],
+   "dispatch_ms_all": [
+    5.2942,
+    5.04,
+    4.86
+   ],
+   "eager_ms": 4.9012,
+   "breakdown_ms": {
+    "trunk": 4.57,
+    "rest": 0.6911,
+    "instr_total_all": [
+     5.2617,
+     5.3131,
+     5.2611
+    ]
+   },
+   "sync_overhead_ms": 0.3599,
+   "repeat_identical": true,
+   "repeat_identical_all": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "input_intact": true,
+   "taps": {},
+   "mem": {
+    "after_warm": {
+     "num_banks": 8,
+     "total_bytes_per_bank": 4071014784,
+     "allocated_bytes_per_bank": 52257280,
+     "free_bytes_per_bank": 4018757504,
+     "largest_free_block_bytes_per_bank": 4018483584
+    },
+    "after_runs": {
+     "num_banks": 8,
+     "total_bytes_per_bank": 4071014784,
+     "allocated_bytes_per_bank": 52257280,
+     "free_bytes_per_bank": 4018757504,
+     "largest_free_block_bytes_per_bank": 4018483584
+    },
+    "sampled_peak_alloc_per_bank": 52421120,
+    "peak_samples": 5,
+    "leak_bytes_per_bank": 0,
+    "end": {
+     "DRAM": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 4071014784,
+      "allocated_bytes_per_bank": 52257280,
+      "free_bytes_per_bank": 4018757504,
+      "largest_free_block_bytes_per_bank": 4018483584
+     },
+     "L1": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 1395840,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 1395840,
+      "largest_free_block_bytes_per_bank": 1395840
+     },
+     "L1_SMALL": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 65536,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 65536,
+      "largest_free_block_bytes_per_bank": 65536
+     },
+     "TRACE": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 201326592,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 201326592,
+      "largest_free_block_bytes_per_bank": 201326592
+     }
+    }
+   },
+   "metrics": {
+    "pose_enc": {
+     "shape": [
+      1,
+      3,
+      9
+     ],
+     "ref_shape": [
+      1,
+      3,
+      9
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 0.9999996214486202,
+     "pcc64": 0.999999560243999,
+     "max_abs_diff": 0.004304170608520508,
+     "max_abs_ref": 1.0412160158157349,
+     "rel": 0.004133792165258263,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_reason": null,
+     "target_pcc64": 0.9999960748470853,
+     "target_ok": true,
+     "target_scope": "stage-isolated (golden-injected); CONTEX \u00a75 judges end-to-end at P-4",
+     "checked": true
+    }
+   },
+   "checks": [
+    {
+     "name": "pose_enc.shape",
+     "value": [
+      1,
+      3,
+      9
+     ],
+     "threshold": [
+      1,
+      3,
+      9
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "pose_enc.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "pose_enc.pcc",
+     "value": {
+      "pcc": 0.9999996214486202,
+      "pcc64": 0.999999560243999
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "repeat_identical",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "input_intact",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    }
+   ],
+   "fail_reasons": []
+  },
+  {
+   "kind": "real",
+   "S": 3,
+   "golden": "~/tt-vggt-omega/golden/real/S3/fp32.pt",
+   "status": "pass",
+   "first_call_s": 0.005,
+   "loadavg": [
+    1.71,
+    2.17,
+    2.66
+   ],
+   "gpu_compute_apps": [],
+   "timing_valid": true,
+   "eager_ms_all": [
+    4.8147,
+    4.922,
+    4.804
+   ],
+   "dispatch_ms_all": [
+    4.7749,
+    4.8853,
+    4.7655
+   ],
+   "eager_ms": 4.804,
+   "breakdown_ms": {
+    "trunk": 4.4616,
+    "rest": 0.721,
+    "instr_total_all": [
+     5.1826,
+     5.1922,
+     5.2116
+    ]
+   },
+   "sync_overhead_ms": 0.3786,
+   "repeat_identical": true,
+   "repeat_identical_all": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "input_intact": true,
+   "taps": {},
+   "mem": {
+    "after_warm": {
+     "num_banks": 8,
+     "total_bytes_per_bank": 4071014784,
+     "allocated_bytes_per_bank": 52257280,
+     "free_bytes_per_bank": 4018757504,
+     "largest_free_block_bytes_per_bank": 4018483584
+    },
+    "after_runs": {
+     "num_banks": 8,
+     "total_bytes_per_bank": 4071014784,
+     "allocated_bytes_per_bank": 52257280,
+     "free_bytes_per_bank": 4018757504,
+     "largest_free_block_bytes_per_bank": 4018483584
+    },
+    "sampled_peak_alloc_per_bank": 52421120,
+    "peak_samples": 5,
+    "leak_bytes_per_bank": 0,
+    "end": {
+     "DRAM": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 4071014784,
+      "allocated_bytes_per_bank": 52257280,
+      "free_bytes_per_bank": 4018757504,
+      "largest_free_block_bytes_per_bank": 4018483584
+     },
+     "L1": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 1395840,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 1395840,
+      "largest_free_block_bytes_per_bank": 1395840
+     },
+     "L1_SMALL": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 65536,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 65536,
+      "largest_free_block_bytes_per_bank": 65536
+     },
+     "TRACE": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 201326592,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 201326592,
+      "largest_free_block_bytes_per_bank": 201326592
+     }
+    }
+   },
+   "metrics": {
+    "pose_enc": {
+     "shape": [
+      1,
+      3,
+      9
+     ],
+     "ref_shape": [
+      1,
+      3,
+      9
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 0.9999993954139975,
+     "pcc64": 0.9999993512861663,
+     "max_abs_diff": 0.004327893257141113,
+     "max_abs_ref": 1.0542776584625244,
+     "rel": 0.004105079171887766,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_reason": null,
+     "target_pcc64": 0.9999960748470853,
+     "target_ok": true,
+     "target_scope": "stage-isolated (golden-injected); CONTEX \u00a75 judges end-to-end at P-4",
+     "checked": true
+    }
+   },
+   "checks": [
+    {
+     "name": "pose_enc.shape",
+     "value": [
+      1,
+      3,
+      9
+     ],
+     "threshold": [
+      1,
+      3,
+      9
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "pose_enc.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "pose_enc.pcc",
+     "value": {
+      "pcc": 0.9999993954139975,
+      "pcc64": 0.9999993512861663
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "repeat_identical",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "input_intact",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    }
+   ],
+   "fail_reasons": []
+  },
+  {
+   "kind": "synthetic",
+   "S": 4,
+   "golden": "~/tt-vggt-omega/golden/synthetic/S4/fp32.pt",
+   "status": "pass",
+   "first_call_s": 5.435,
+   "loadavg": [
+    1.97,
+    2.22,
+    2.67
+   ],
+   "gpu_compute_apps": [],
+   "timing_valid": true,
+   "eager_ms_all": [
+    4.7718,
+    4.603,
+    8.0831
+   ],
+   "dispatch_ms_all": [
+    4.7341,
+    4.5654,
+    8.0248
+   ],
+   "eager_ms": 4.603,
+   "breakdown_ms": {
+    "trunk": 7.9097,
+    "rest": 0.8774,
+    "instr_total_all": [
+     9.133,
+     9.1594,
+     8.787
+    ]
+   },
+   "sync_overhead_ms": 4.184,
+   "repeat_identical": true,
+   "repeat_identical_all": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "input_intact": true,
+   "taps": {},
+   "mem": {
+    "after_warm": {
+     "num_banks": 8,
+     "total_bytes_per_bank": 4071014784,
+     "allocated_bytes_per_bank": 52403200,
+     "free_bytes_per_bank": 4018611584,
+     "largest_free_block_bytes_per_bank": 4018418048
+    },
+    "after_runs": {
+     "num_banks": 8,
+     "total_bytes_per_bank": 4071014784,
+     "allocated_bytes_per_bank": 52403200,
+     "free_bytes_per_bank": 4018611584,
+     "largest_free_block_bytes_per_bank": 4018418048
+    },
+    "sampled_peak_alloc_per_bank": 52632576,
+    "peak_samples": 5,
+    "leak_bytes_per_bank": 0,
+    "end": {
+     "DRAM": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 4071014784,
+      "allocated_bytes_per_bank": 52403200,
+      "free_bytes_per_bank": 4018611584,
+      "largest_free_block_bytes_per_bank": 4018418048
+     },
+     "L1": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 1395840,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 1395840,
+      "largest_free_block_bytes_per_bank": 1395840
+     },
+     "L1_SMALL": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 65536,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 65536,
+      "largest_free_block_bytes_per_bank": 65536
+     },
+     "TRACE": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 201326592,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 201326592,
+      "largest_free_block_bytes_per_bank": 201326592
+     }
+    }
+   },
+   "metrics": {
+    "pose_enc": {
+     "shape": [
+      1,
+      4,
+      9
+     ],
+     "ref_shape": [
+      1,
+      4,
+      9
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 0.9999994147334988,
+     "pcc64": 0.9999995014235608,
+     "max_abs_diff": 0.004586458206176758,
+     "max_abs_ref": 1.0151841640472412,
+     "rel": 0.004517858304538455,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_reason": null,
+     "target_pcc64": 0.9999960748470853,
+     "target_ok": true,
+     "target_scope": "stage-isolated (golden-injected); CONTEX \u00a75 judges end-to-end at P-4",
+     "checked": true
+    }
+   },
+   "checks": [
+    {
+     "name": "pose_enc.shape",
+     "value": [
+      1,
+      4,
+      9
+     ],
+     "threshold": [
+      1,
+      4,
+      9
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "pose_enc.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "pose_enc.pcc",
+     "value": {
+      "pcc": 0.9999994147334988,
+      "pcc64": 0.9999995014235608
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "repeat_identical",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "input_intact",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    }
+   ],
+   "fail_reasons": []
+  },
+  {
+   "kind": "real",
+   "S": 4,
+   "golden": "~/tt-vggt-omega/golden/real/S4/fp32.pt",
+   "status": "pass",
+   "first_call_s": 0.005,
+   "loadavg": [
+    1.97,
+    2.22,
+    2.67
+   ],
+   "gpu_compute_apps": [],
+   "timing_valid": true,
+   "eager_ms_all": [
+    4.6731,
+    4.7274,
+    4.6062
+   ],
+   "dispatch_ms_all": [
+    4.6368,
+    4.693,
+    4.5727
+   ],
+   "eager_ms": 4.6062,
+   "breakdown_ms": {
+    "trunk": 4.5718,
+    "rest": 0.6558,
+    "instr_total_all": [
+     5.2276,
+     5.2703,
+     5.2899
+    ]
+   },
+   "sync_overhead_ms": 0.6214,
+   "repeat_identical": true,
+   "repeat_identical_all": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "input_intact": true,
+   "taps": {},
+   "mem": {
+    "after_warm": {
+     "num_banks": 8,
+     "total_bytes_per_bank": 4071014784,
+     "allocated_bytes_per_bank": 52403200,
+     "free_bytes_per_bank": 4018611584,
+     "largest_free_block_bytes_per_bank": 4018418048
+    },
+    "after_runs": {
+     "num_banks": 8,
+     "total_bytes_per_bank": 4071014784,
+     "allocated_bytes_per_bank": 52403200,
+     "free_bytes_per_bank": 4018611584,
+     "largest_free_block_bytes_per_bank": 4018418048
+    },
+    "sampled_peak_alloc_per_bank": 52632576,
+    "peak_samples": 5,
+    "leak_bytes_per_bank": 0,
+    "end": {
+     "DRAM": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 4071014784,
+      "allocated_bytes_per_bank": 52403200,
+      "free_bytes_per_bank": 4018611584,
+      "largest_free_block_bytes_per_bank": 4018418048
+     },
+     "L1": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 1395840,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 1395840,
+      "largest_free_block_bytes_per_bank": 1395840
+     },
+     "L1_SMALL": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 65536,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 65536,
+      "largest_free_block_bytes_per_bank": 65536
+     },
+     "TRACE": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 201326592,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 201326592,
+      "largest_free_block_bytes_per_bank": 201326592
+     }
+    }
+   },
+   "metrics": {
+    "pose_enc": {
+     "shape": [
+      1,
+      4,
+      9
+     ],
+     "ref_shape": [
+      1,
+      4,
+      9
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 0.9999989640105913,
+     "pcc64": 0.9999988881427841,
+     "max_abs_diff": 0.005223274230957031,
+     "max_abs_ref": 1.044907569885254,
+     "rel": 0.004998790688759794,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_reason": null,
+     "target_pcc64": 0.9999960748470853,
+     "target_ok": true,
+     "target_scope": "stage-isolated (golden-injected); CONTEX \u00a75 judges end-to-end at P-4",
+     "checked": true
+    }
+   },
+   "checks": [
+    {
+     "name": "pose_enc.shape",
+     "value": [
+      1,
+      4,
+      9
+     ],
+     "threshold": [
+      1,
+      4,
+      9
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "pose_enc.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "pose_enc.pcc",
+     "value": {
+      "pcc": 0.9999989640105913,
+      "pcc64": 0.9999988881427841
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "repeat_identical",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "input_intact",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    }
+   ],
+   "fail_reasons": []
+  }
+ ],
+ "order": "special_first",
+ "targets_pcc64": {
+  "pose_enc": 0.9999960748470853,
+  "depth": 0.9988832510687939,
+  "depth_conf": 0.9996969706292793,
+  "camera_and_register_tokens": 0.9999952034843005
+ },
+ "ckpt": {
+  "path": "~/tt-vggt-omega/weights/vggt_omega_1b_416_reproduce.pt",
+  "size": 4576703488,
+  "mtime": 1796498077.7329767
+ },
+ "device": {
+  "arch": "Arch.BLACKHOLE",
+  "grid": [
+   11,
+   10
+  ],
+  "l1_small_size": 65536,
+  "trace_region_size": 1610612736
+ },
+ "parts": [
+  "camera"
+ ],
+ "knobs": {
+  "trace": "multi",
+  "attn": "matmul",
+  "matmul": "linear",
+  "softmax": "legacy",
+  "camera": "device",
+  "input": "rowmajor",
+  "gather": "matmul",
+  "interp": "exact",
+  "ln32": "kernel",
+  "prelude": "bf16",
+  "reshape": "rm",
+  "oc2_fp32": false,
+  "mm_blocks": [
+   8,
+   4,
+   4,
+   2,
+   2
+  ],
+  "sdpa_chunks": [
+   128,
+   256
+  ],
+  "large_softmax_n": 4000
+ },
+ "released": 3
+}

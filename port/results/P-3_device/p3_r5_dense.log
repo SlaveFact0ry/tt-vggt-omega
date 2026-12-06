@@ -1,0 +1,195 @@
+[p23] pid 80615 prctl(PR_SET_PTRACER_ANY) -> 0
+[p23 +0.7] phase golden_load begin
+[p23 +1.2] phase golden_load end 0.47
+[p23 +1.2] phase model_load begin
+[p23 +9.6] phase model_load end 8.35
+[p23 +9.6] phase import begin
+2026-12-06 21:21:18.946 | DEBUG    | ttnn:<module>:78 - Initial ttnn.CONFIG:
+Config{cache_path=~/.cache/ttnn,model_cache_path=~/.cache/ttnn/models,tmp_dir=/tmp/ttnn,enable_model_cache=false,enable_fast_runtime_mode=true,validate_program_args=false,throw_exception_on_fallback=false,enable_logging=false,enable_graph_report=false,enable_graph_python_stack_traces=false,enable_detailed_buffer_report=false,enable_detailed_tensor_report=false,enable_comparison_mode=false,comparison_mode_should_raise_exception=false,comparison_mode_pcc=0.9999,root_report_path=generated/ttnn/reports,report_name=std::nullopt,std::nullopt}
+[p23 +10.8] phase import end 1.26
+[p23 +10.8] phase open_device begin
+2026-12-06 21:21:19.014 | info     |          Device | Opening user mode device driver (tt_cluster.cpp:227)
+2026-12-06 21:21:19.014 | info     |             UMD | Cluster constructor started. (cluster.cpp:389)
+2026-12-06 21:21:19.014 | info     |             UMD | Creating TopologyDiscovery for architecture: blackhole (topology_discovery.cpp:96)
+2026-12-06 21:21:19.014 | info     |             UMD | Starting topology discovery. (topology_discovery.cpp:115)
+2026-12-06 21:21:19.017 | info     |             UMD | Established firmware bundle version: 19.11.0 (topology_discovery.cpp:575)
+2026-12-06 21:21:19.017 | info     |             UMD | Completed topology discovery. (topology_discovery.cpp:119)
+2026-12-06 21:21:19.033 | info     |             UMD | Opening local chip ids/PCIe ids: {0}/[0] and remote chip ids {} (cluster.cpp:173)
+2026-12-06 21:21:19.033 | info     |             UMD | IOMMU: disabled (cluster.cpp:147)
+2026-12-06 21:21:19.033 | info     |             UMD | KMD version: 2.9.0 (cluster.cpp:150)
+2026-12-06 21:21:19.033 | info     |             UMD | Cluster constructor completed. (cluster.cpp:648)
+2026-12-06 21:21:19.033 | info     |             UMD | Starting devices in cluster (cluster.cpp:1188)
+2026-12-06 21:21:19.048 | info     |             UMD | Starting devices in cluster completed. (cluster.cpp:1196)
+2026-12-06 21:21:19.165 | info     |     Distributed | Using auto discovery to generate mesh graph. (metal_env.cpp:424)
+2026-12-06 21:21:19.165 | info     |     Distributed | Constructing control plane using auto-discovery (no mesh graph descriptor). (metal_env.cpp:486)
+2026-12-06 21:21:19.166 | warning  |          Always | Unknown motherboard 'X570 AORUS PRO' for chip_id=0 (bus_id=0x8) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:119)
+2026-12-06 21:21:19.166 | info     |          Fabric | Logical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {0:1} (topology_mapper_utils.cpp:3341)
+2026-12-06 21:21:19.166 | info     |          Fabric | Physical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {0:1} (topology_mapper_utils.cpp:3349)
+[p23 +11.1] phase open_device end 0.26
+[p23 +11.1] phase upload_weights begin
+[vggt-omega] device weights + tables uploaded in 0.1s; parts ('dense',); order special_first; knobs {'trace': 'multi', 'attn': 'matmul', 'matmul': 'linear', 'softmax': 'legacy', 'camera': 'device', 'input': 'rowmajor', 'gather': 'matmul', 'interp': 'exact', 'ln32': 'kernel', 'prelude': 'bf16', 'reshape': 'rm', 'oc2_fp32': False, 'mm_blocks': [8, 4, 4, 2, 2], 'sdpa_chunks': [128, 256], 'large_softmax_n': 4000}
+[p23 +11.2] phase upload_weights end 0.08
+[p23 +11.2] case synthetic S=1 begin
+[p23 +11.2] run 0 warm begin
+[p23 +54.3] run 0 warm end 43131.9
+[p23 +54.3] run 1 timed begin
+[p23 +54.3] run 1 timed end 17.224
+[p23 +54.3] run 2 timed begin
+[p23 +54.4] run 2 timed end 16.092
+[p23 +54.4] run 3 timed begin
+[p23 +54.4] run 3 timed end 15.919
+[p23 +54.4] run 4 instr begin
+[p23 +54.4] run 4 instr end 16.008
+[p23 +54.4] run 5 instr begin
+[p23 +54.4] run 5 instr end 16.089
+[p23 +54.4] run 6 instr begin
+[p23 +54.4] run 6 instr end 16.170
+[p23 +54.4] run 7 tap begin
+[p23 +54.5] run 7 tap end 43.716
+[p23 +54.5] case synthetic S=1 end status=pass
+[p23 +54.5] case real S=1 begin
+[p23 +54.5] run 0 warm begin
+[p23 +54.5] run 0 warm end 22.6
+[p23 +54.6] run 1 timed begin
+[p23 +54.6] run 1 timed end 17.219
+[p23 +54.6] run 2 timed begin
+[p23 +54.6] run 2 timed end 16.413
+[p23 +54.6] run 3 timed begin
+[p23 +54.6] run 3 timed end 16.308
+[p23 +54.6] run 4 instr begin
+[p23 +54.6] run 4 instr end 16.499
+[p23 +54.6] run 5 instr begin
+[p23 +54.6] run 5 instr end 16.472
+[p23 +54.6] run 6 instr begin
+[p23 +54.7] run 6 instr end 16.495
+[p23 +54.7] run 7 tap begin
+[p23 +54.7] run 7 tap end 44.666
+[p23 +54.7] case real S=1 end status=pass
+[p23 +54.7] case synthetic S=2 begin
+[p23 +54.7] run 0 warm begin
+[p23 +54.8] run 0 warm end 50.2
+[p23 +54.8] run 1 timed begin
+[p23 +54.8] run 1 timed end 33.666
+[p23 +54.8] run 2 timed begin
+[p23 +54.9] run 2 timed end 31.681
+[p23 +54.9] run 3 timed begin
+[p23 +54.9] run 3 timed end 32.117
+[p23 +54.9] run 4 instr begin
+[p23 +54.9] run 4 instr end 33.741
+[p23 +54.9] run 5 instr begin
+[p23 +55.0] run 5 instr end 34.568
+[p23 +55.0] run 6 instr begin
+[p23 +55.0] run 6 instr end 34.597
+[p23 +55.0] run 7 tap begin
+[p23 +55.1] run 7 tap end 88.652
+[p23 +55.1] case synthetic S=2 end status=pass
+[p23 +55.1] case real S=2 begin
+[p23 +55.1] run 0 warm begin
+[p23 +55.2] run 0 warm end 55.7
+[p23 +55.2] run 1 timed begin
+[p23 +55.3] run 1 timed end 34.555
+[p23 +55.3] run 2 timed begin
+[p23 +55.3] run 2 timed end 33.982
+[p23 +55.3] run 3 timed begin
+[p23 +55.3] run 3 timed end 34.192
+[p23 +55.3] run 4 instr begin
+[p23 +55.4] run 4 instr end 35.280
+[p23 +55.4] run 5 instr begin
+[p23 +55.4] run 5 instr end 35.252
+[p23 +55.4] run 6 instr begin
+[p23 +55.5] run 6 instr end 35.032
+[p23 +55.5] run 7 tap begin
+[p23 +55.6] run 7 tap end 94.254
+[p23 +55.6] case real S=2 end status=pass
+[p23 +55.6] case synthetic S=3 begin
+[p23 +55.6] run 0 warm begin
+[p23 +55.7] run 0 warm end 96.6
+[p23 +55.7] run 1 timed begin
+[p23 +55.8] run 1 timed end 50.356
+[p23 +55.8] run 2 timed begin
+[p23 +55.8] run 2 timed end 48.551
+[p23 +55.8] run 3 timed begin
+[p23 +55.9] run 3 timed end 48.689
+[p23 +55.9] run 4 instr begin
+[p23 +55.9] run 4 instr end 49.863
+[p23 +55.9] run 5 instr begin
+[p23 +56.0] run 5 instr end 49.878
+[p23 +56.0] run 6 instr begin
+[p23 +56.0] run 6 instr end 51.332
+[p23 +56.0] run 7 tap begin
+[p23 +56.2] run 7 tap end 127.033
+[p23 +56.2] case synthetic S=3 end status=pass
+[p23 +56.2] case real S=3 begin
+[p23 +56.2] run 0 warm begin
+[p23 +56.3] run 0 warm end 79.5
+[p23 +56.4] run 1 timed begin
+[p23 +56.4] run 1 timed end 49.869
+[p23 +56.4] run 2 timed begin
+[p23 +56.5] run 2 timed end 47.882
+[p23 +56.5] run 3 timed begin
+[p23 +56.5] run 3 timed end 47.946
+[p23 +56.5] run 4 instr begin
+[p23 +56.6] run 4 instr end 49.213
+[p23 +56.6] run 5 instr begin
+[p23 +56.6] run 5 instr end 49.354
+[p23 +56.6] run 6 instr begin
+[p23 +56.7] run 6 instr end 49.272
+[p23 +56.7] run 7 tap begin
+[p23 +56.8] run 7 tap end 161.940
+[p23 +56.9] case real S=3 end status=pass
+[p23 +56.9] case synthetic S=4 begin
+[p23 +56.9] run 0 warm begin
+[p23 +57.0] run 0 warm end 115.7
+[p23 +57.1] run 1 timed begin
+[p23 +57.1] run 1 timed end 66.648
+[p23 +57.1] run 2 timed begin
+[p23 +57.2] run 2 timed end 63.928
+[p23 +57.2] run 3 timed begin
+[p23 +57.3] run 3 timed end 63.902
+[p23 +57.3] run 4 instr begin
+[p23 +57.3] run 4 instr end 65.905
+[p23 +57.3] run 5 instr begin
+[p23 +57.4] run 5 instr end 65.864
+[p23 +57.4] run 6 instr begin
+[p23 +57.5] run 6 instr end 65.802
+[p23 +57.5] run 7 tap begin
+[p23 +57.7] run 7 tap end 195.896
+[p23 +57.7] case synthetic S=4 end status=pass
+[p23 +57.7] case real S=4 begin
+[p23 +57.7] run 0 warm begin
+[p23 +57.8] run 0 warm end 112.5
+[p23 +57.9] run 1 timed begin
+[p23 +58.0] run 1 timed end 67.235
+[p23 +58.0] run 2 timed begin
+[p23 +58.0] run 2 timed end 66.829
+[p23 +58.0] run 3 timed begin
+[p23 +58.1] run 3 timed end 68.541
+[p23 +58.1] run 4 instr begin
+[p23 +58.2] run 4 instr end 69.518
+[p23 +58.2] run 5 instr begin
+[p23 +58.2] run 5 instr end 65.618
+[p23 +58.2] run 6 instr begin
+[p23 +58.3] run 6 instr end 65.874
+[p23 +58.3] run 7 tap begin
+[p23 +58.5] run 7 tap end 199.098
+[p23 +58.7] case real S=4 end status=pass
+[p23 +58.9] phase close_device begin
+[p23 +58.9] phase close_device end 0.00
+[p23 +58.9] device closed
+[p23 +58.9] wrote ~/tt-vggt-omega/port/results/P-3_device/p3_r5_dense.json
+[p23 +58.9] summary synthetic S=1: pass eager_ms 15.9193 repeat_identical True input_intact True pcc/pcc64 {'depth': (0.9999963823974696, 0.99999538068333), 'depth_conf': (0.9999861912709043, 0.9999818616305985)}
+[p23 +58.9] summary real S=1: pass eager_ms 16.3081 repeat_identical True input_intact True pcc/pcc64 {'depth': (0.9999669897141507, 0.9999665476441747), 'depth_conf': (0.9999921853999575, 0.9999916147716116)}
+[p23 +58.9] summary synthetic S=2: pass eager_ms 31.6811 repeat_identical True input_intact True pcc/pcc64 {'depth': (0.9999975525295342, 0.9999944729549313), 'depth_conf': (0.9999811127705851, 0.9999683132188646)}
+[p23 +58.9] summary real S=2: pass eager_ms 33.9817 repeat_identical True input_intact True pcc/pcc64 {'depth': (0.9999687506463589, 0.9999669355160049), 'depth_conf': (0.9999781538885184, 0.9999900459397236)}
+[p23 +58.9] summary synthetic S=3: pass eager_ms 48.5512 repeat_identical True input_intact True pcc/pcc64 {'depth': (0.9999925434388378, 0.9999924534585042), 'depth_conf': (1.0000123957820994, 0.9999541467778639)}
+[p23 +58.9] summary real S=3: pass eager_ms 47.8823 repeat_identical True input_intact True pcc/pcc64 {'depth': (0.9999720801347373, 0.999966269861946), 'depth_conf': (1.0000353254864787, 0.9999893038267341)}
+[p23 +58.9] summary synthetic S=4: pass eager_ms 63.9017 repeat_identical True input_intact True pcc/pcc64 {'depth': (0.9999946933264665, 0.9999918776539146), 'depth_conf': (0.999961160368395, 0.9999519062425708)}
+[p23 +58.9] summary real S=4: pass eager_ms 66.8287 repeat_identical True input_intact True pcc/pcc64 {'depth': (0.9999775882908354, 0.9999636931853416), 'depth_conf': (1.0001056546682792, 0.9999893419403696)}
+[p23 +58.9] exit 0
+2026-12-06 21:22:07.447 | info     |    BuildKernels | JIT cache stats: 155/518 hits (29.9%) [155 cached, 152 build-once dedup, 0 merged artifacts, 0 merged genfiles] (build_cache_telemetry.cpp:207)
+2026-12-06 21:22:07.447 | info     |    BuildKernels | JIT telemetry: 3 registered TelemetryTokens (build_cache_telemetry.cpp:230)
+2026-12-06 21:22:07.455 | info     |          Device | Closing user mode device drivers (tt_cluster.cpp:547)
+2026-12-06 21:22:07.455 | info     |             UMD | Closing devices in cluster (cluster.cpp:1201)
+2026-12-06 21:22:07.724 | info     |             UMD | Closing devices in cluster completed. (cluster.cpp:1210)
+2026-12-06 21:22:07.724 | info     |             UMD | Cluster destructor started. (cluster.cpp:916)
+2026-12-06 21:22:07.724 | info     |             UMD | Cluster destructor completed. (cluster.cpp:919)
