@@ -7,8 +7,21 @@ Which metric judges what (user decision of 2026-12-06, port/LOG.md 18:53 item 6)
 `pcc` is a verbatim copy of `pcc()` in tt-vggt `test_vggt.py` lines 46-53
 (float32, mean-centred, 0.0 when the denominator is 0). It judges the
 mandatory line (필수선, PCC >= 0.99, port/CONTEX.md section 5). Its own error
-on these tensors is about 5e-6 (it reached 1.0000052 on
-`camera_and_register_tokens`), harmless at 0.99.
+reads HIGH (the float32 value is larger than the true PCC) and grows with
+the number of elements: `pcc(x, x) - 1` on the golden tensors
+(port/results/P-2_tools_verify.md, finding 3) is
+
+    tensor        elements      S=1      S=2      S=4
+    cache_04      S x 1.41M     1.8e-4   3.8e-4   9.6e-4
+    cache_23      S x 1.41M     2.1e-4   5.5e-4   1.43e-3
+    bb_out_norm   S x 0.69M     2.0e-5   4.6e-5   1.35e-4
+    depth         S x 0.17M     8e-7     3.8e-6   6e-6
+
+and noisy copies show the same offset, so near 0.99 a cache layer whose true
+PCC is up to ~1.4e-3 below the line can read >= 0.99 in float32.  The device
+driver (port/device/golden_driver.py) therefore passes the mandatory line
+only when `pcc` AND `pcc64` are both >= 0.99 and names a split
+("mandatory line: float32 and float64 PCC disagree").
 
 `pcc64` is the float64 variant (as `probe/device/t5_common.pcc`). It judges
 every comparison closer to 1 than float32 `pcc` can resolve: the target line
@@ -39,7 +52,8 @@ def pcc(a: torch.Tensor, b: torch.Tensor) -> float:
 def pcc64(a: torch.Tensor, b: torch.Tensor) -> float:
     """float64 PCC: the metric for the target line (목표선), the stage-1 harness register check
     and the tight host-proof thresholds (user decision 2026-12-06; see the module docstring).
-    The mandatory line (필수선, >= 0.99) stays on the float32 `pcc`.
+    The mandatory line (필수선, >= 0.99) is the float32 `pcc`; the device driver also requires this
+    value >= 0.99 there (the float32 one reads high on large tensors; see the module docstring).
 
     Mean-centred in float64; returns nan when the denominator is 0 (as t5_common.pcc).
     """

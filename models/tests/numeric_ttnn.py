@@ -252,6 +252,26 @@ def synchronize_device(device, **kw) -> None:
     _check_kw("synchronize_device", kw)
 
 
+class BufferType:
+    """Names of ``ttnn.BufferType`` (``buffer_types.hpp``); used only by ``get_memory_view``."""
+    DRAM = "DRAM"
+    L1 = "L1"
+    SYSTEM_MEMORY = "SYSTEM_MEMORY"
+    L1_SMALL = "L1_SMALL"
+    TRACE = "TRACE"
+
+
+def get_memory_view(device, buffer_type):
+    """Static stand-in for ``ttnn.get_memory_view`` (``port/device/golden_driver.py`` records it): the
+    fields of ``MemoryView`` with plausible fixed values; nothing is allocated or tracked here, so every
+    reading is the same (allocated 0)."""
+    banks, per_bank = {"DRAM": (8, 3882 << 20), "L1": (110, 1 << 20), "L1_SMALL": (110, 64 << 10),
+                       "TRACE": (8, 1536 << 20)}.get(buffer_type, (1, 0))
+    return SimpleNamespace(num_banks=banks, total_bytes_per_bank=per_bank, total_bytes_allocated_per_bank=0,
+                           total_bytes_free_per_bank=per_bank, largest_contiguous_bytes_free_per_bank=per_bank,
+                           block_table=[])
+
+
 # ============================================================================ layout and dtype
 
 def typecast(x: Tensor, dtype, **kw) -> Tensor:
