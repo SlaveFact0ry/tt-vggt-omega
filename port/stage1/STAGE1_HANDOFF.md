@@ -52,10 +52,10 @@ def register_stage(port, tokens, p, S): # tokens (S,689,1024) fp32 TILE = 프레
 - 행 번호를 숫자로 쓰지 않습니다. `port.bb_patch`, `port.agg_special`, `port.agg_patch`와 `omega_constants`의 도우미(`bb_patch_rows`, `agg_special_rows`, `agg_patch_rows`, `camera_row`)를 씁니다.
 - 첫 피연산자의 배치가 1이고 둘째가 배치인 matmul은 쓰지 않습니다(9절).
 
-`_assemble`의 경계는 설계 기본값 (a)입니다.
-최종 fp32 LayerNorm은 `_backbone`에 있고, `assemble`은 LN 출력을 받아 행만 옮깁니다.
-tt-vggt처럼 LN까지 `assemble`에 넣는 (b)로 바꾸려면 `_backbone`의 표시된 두 줄을 옮기고, 하네스 입력 키를 `bb_out_prenorm`으로 바꿉니다(골든에 그 키가 있음).
-이 경계는 사용자 확인 대기 중입니다(설계 12.1).
+`_assemble`의 경계는 확정입니다(사용자 결정 2026-12-06, `port/LOG.md` 18:53 항목 2번).
+최종 fp32 LayerNorm은 에이전트 코드(`_backbone`)에 두고, `assemble`은 LN 출력을 받아 행만 옮깁니다.
+그래서 조립 출력의 패치 행은 입력의 패치 행과 비트 동일이고, 골든 `bb_out_norm`을 넣으면 출력이 골든 `agg_tokens_in`과 비트 동일입니다(fp32에서 행 이동뿐).
+이 판정이 깨끗하다는 것이 사용자가 든 이유입니다. 토큰 순서(`TOKEN_ORDER`)는 그대로 P-1에서 사용자가 고릅니다(3절).
 
 ## 3. `TOKEN_ORDER`
 
@@ -212,13 +212,17 @@ S마다:
 | 필드 | 뜻 | 합격 |
 | --- | --- | --- |
 | `bit_exact` | 출력 = 기대값(`torch.equal`) | assemble: 필수 |
-| `pcc` | `metrics.pcc`(tt-vggt `test_vggt.py`의 정의) | register: 0.99999 이상 |
+| `pcc64`, `pcc` | float64 `metrics.pcc64`와 float32 `metrics.pcc`(tt-vggt `test_vggt.py`의 정의) | register: `pcc64` 0.99999 이상. `pcc`는 기록만 |
 | `patch_rows_exact` | 출력의 패치 행 = 입력의 패치 행(비트) | register: 필수 |
 | `eager_repeat_identical` | eager 4회(워밍업 1 + 측정 3) 출력이 서로 비트 동일 | 필수 |
 | `input_intact` | 실행 뒤 입력 텐서가 살아 있고 값이 그대로 | 필수 |
 | `eager_ms`, `eager_ms_all` | 측정 3회의 최솟값과 전체(앞뒤 `synchronize_device`) | 기록 |
 | `trace_captured`, `replay_identical`, `replay_ms` | 캡처 성공, 재생 출력 = eager 출력(비트), 재생 시간 최솟값 | `--trace`일 때 필수 |
 | `ok` | 위 필수 검사 모두 | |
+
+PCC 규칙(사용자 결정 2026-12-06, `port/LOG.md` 18:53 항목 6번): 필수선(0.99)은 float32 `pcc`로 판정하고, 1에 더 가까운 비교는 float64 `pcc64`로 판정합니다.
+레지스터 검사의 기준 0.99999는 1에서 1e-5 떨어져 있어 float32 `pcc` 자체의 오차(이 텐서들에서 5e-6 수준, 1.0000052까지 나옴)와 같은 자릿수라서 `pcc64`로 판정합니다.
+결과 JSON에는 S마다 `pcc`와 `pcc64`가 둘 다 들어가고, 최상위의 `register_pcc_metric`이 판정에 쓴 지표를 적습니다.
 
 최상위에는 `impl`(`"placeholder (자리 구현 기준)"` 또는 경로), `order`, `knobs`, `stalls: 0`, `all_ok`, 골든 출처가 들어갑니다.
 하네스 종료 코드는 모두 합격이면 0, 검사 실패나 오류면 1, 기기를 열기 전에 거부하면 2입니다.
@@ -235,14 +239,14 @@ P-1을 끝내면 아래 틀로 `port/stage1/RESULT.md`를 씁니다.
 ## 고른 것
 
 - TOKEN_ORDER: special_first | patch_first  (omega_constants.py 한 줄을 이 값으로 바꿈)
-- _assemble 경계: (a) LN 출력을 받음 | (b) LN 포함
+- _assemble 경계: LN 출력을 받아 행만 옮김 (2026-12-06 사용자 확정, 고를 것 없음)
 - assemble 형태: <slice+concat | 0/1 gather matmul | ...> 한두 문장
 - register_stage 형태: <...> 한두 문장
 - 구현 파일: port/stage1/user_impl.py (또는 경로)
 
 ## 측정 (하네스 JSON: port/stage1/logs/<tag>_<stage>_user.json)
 
-| 단계 | S | eager ms | 재생 ms | PCC | 비트 동일 / 패치 행 | 재생 = eager |
+| 단계 | S | eager ms | 재생 ms | PCC float32 / float64 | 비트 동일 / 패치 행 | 재생 = eager |
 | --- | --- | --- | --- | --- | --- | --- |
 | assemble | 1 | | | | | |
 | register (블록 2) | 1 | | | | | |
@@ -277,3 +281,48 @@ P-1을 끝내면 아래 틀로 `port/stage1/RESULT.md`를 씁니다.
 - `~/tt-vggt`, `~/tt-metal`의 파일 수정.
 - 시스템 패키지 설치, 드라이버·펌웨어 변경.
 - 2절의 결정 변경, 최적화.
+
+## 10. 호스트 수치 검사 (보드를 열기 전)
+
+추가 2026-12-06, P-0 후속(사용자 결정 5번, `port/LOG.md` 18:53 항목).
+단계 1의 형태(`assemble`, `register_stage`)나 `TOKEN_ORDER`를 바꾼 뒤, 보드를 열기 전에 호스트에서 수식을 확인하는 테스트입니다.
+수식 검사일 뿐이고 기기 정밀도의 예고가 아닙니다.
+
+무엇을 하나:
+
+- `models/tests/test_omega_graph_numeric.py`가 실제 `TtVggtOmega` 그래프 전체(`host_embed` → 백본 → `assemble` → 집계기 → 카메라 헤드 → 조밀 헤드 → `_finish`)를 fp32 수치 가짜 `models/tests/numeric_ttnn.py` 위에서 돌려 골든과 비교합니다. 가중치는 bf16으로 반올림하지 않고 fp32 값 그대로 올립니다.
+- 그래프 비교: `bb_tokens_in`, `bb_out_norm`, `agg_tokens_in`, `cache_04/11/17/23`, 출력 4종.
+- 단계별 비교(골든 입력에서 `run_stage`로, 실패하면 단계 1 코드를 가리킴): 조립은 골든 `bb_out_norm`을 넣은 출력이 골든 `agg_tokens_in`과 비트 동일, 레지스터 단계(블록 2)는 골든 `reg2_stage_in`을 넣은 출력의 패치 행이 입력의 패치 행과 비트 동일하고 특수 행이 골든 `reg2_stage_out`과 한도 안.
+- 경우: 기본은 두 순서(생성자 인자 `order=`) × 합성 S = 1·2, `special_first` 실제 S = 4, 그리고 `order=None`(= `TOKEN_ORDER`, 그 한 줄을 고친 것이 반영됨) 합성 S = 1. `OMEGA_NUMERIC_ALL=1`이면 두 순서 × 두 입력 × S = 1~4.
+- 한도와 근거(전체 경우에서 본 최악값의 10배)는 테스트 파일 머리 주석에 있습니다.
+
+명령(사용자 구현 파일 `port/stage1/user_impl.py`):
+
+```bash
+cd ~/tt-vggt-omega && source ~/tt-vggt/env.sh
+# 두 순서 모두와 TOKEN_ORDER 한 번 (기본 경우)
+OMEGA_STAGE1_IMPL=port/stage1/user_impl.py PYTHONDONTWRITEBYTECODE=1 \
+    python -m pytest -q -s -p no:cacheprovider models/tests/test_omega_graph_numeric.py
+# 한 순서만: 끝에 -k special_first 또는 -k patch_first
+# TOKEN_ORDER 한 줄을 고친 뒤 그 경우만: 끝에 -k TOKEN_ORDER
+# 전체 경우: 앞에 OMEGA_NUMERIC_ALL=1
+```
+
+`OMEGA_STAGE1_IMPL`이 없으면 자리 구현으로 돕니다.
+사용자 파일은 `port.ttnn`을 써야 합니다. 파일 첫머리의 `import ttnn`은 이 검사에서 실패로 끝납니다(이 테스트는 실제 ttnn을 import하지 않음).
+체크포인트나 골든 경우 파일이 없으면 건너뜁니다.
+건너뛴 것은 통과가 아닌데도 pytest는 종료 코드 0으로 끝나므로, 끝의 요약 줄이 `skipped`가 아니라 `passed`인지 확인합니다(기본 경우 전체는 `20 passed`).
+
+보지 않는 것:
+
+- 타일 패딩: 0 채움, `rotary_embedding` 출력의 패딩 행, 타일 경계 밖에서 시작하는 slice와 패딩된 concat의 우회 경로(3절). 가짜는 논리 모양만 다룹니다.
+- bf16: 가중치와 bf16 텐서를 반올림하지 않습니다.
+- 기기 커널: HiFi2·HiFi4 정밀도, fp32 입력의 tf32급 반올림, op가 기기에서 받아들여지는지, 시간.
+- 트레이스: 캡처와 재생, 캡처 안의 호스트 읽기·올리기 금지(2절). 이것은 하네스(5·7절)가 기기에서 봅니다.
+- 뷰의 버퍼 공유(뷰를 해제하면 원본 버퍼도 해제되는 것)와 누수: 드라이런(`fake_ttnn.py`)이 봅니다. 이 가짜는 op마다 새 텐서를 만들고, 해제한 텐서를 다시 쓰는 것만 거부합니다.
+- 가짜 자체의 op 의미: `rotary_embedding`의 rotate-half 규약(`[-x2, x1]`)과 `nlp_create_qkv_heads`의 `[Q|K|V]` 머리 분할은 호스트 수식에서 옮겨 쓴 것이고, 기기 op와 비교한 적이 없습니다.
+
+`numeric_ttnn`이 구현하지 않은 op(`ttnn.X`, `ttnn.experimental.X`, 텐서 메서드)를 부르면 그 이름을 담은 `NotImplementedOp`가 납니다.
+결과를 바꾸는데 모델링하지 않은 키워드(`output_tensor`, `activation` 등)는 `NotImplementedError`로 거부하고, 첫 피연산자의 배치가 1이고 둘째가 배치인 matmul도 거부합니다(9절).
+구현하지 않은 op가 조용히 넘어가는 일은 없습니다. 배치만 정하는 키워드(`memory_config`, `compute_kernel_config` 등)와 `pad_value`는 받아서 무시합니다.
+op를 더할 때는 정확한 의미로만 `numeric_ttnn.py`에 넣습니다.

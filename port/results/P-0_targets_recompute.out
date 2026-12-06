@@ -1,0 +1,53 @@
+# P-0 follow-up: targets.json recomputed with float64 (user decision 6, port/LOG.md 18:53).
+# command: cd R && PYTHONDONTWRITEBYTECODE=1 .venv-gpu/bin/python -m models.demos.vggt_omega.reference.extract_golden --targets-only
+# targets.json before: sha256 1c77697c83365e2214a99e97ac036564217446ea00bb6ede1db32b258c4929f5 (copy kept outside the repo before the run)
+# targets.json after:  sha256 cb9fc332d32298f9e1e65250f09e4c64282548bb6550544d68b4127434e88827
+
+######## --targets-only stdout (times inside are from the script, ISO 8601)
+extract_golden --targets-only start 2026-12-06T19:09:10+09:00; golden root ~/tt-vggt-omega/golden
+synthetic/S1 pose_enc                     pcc 0.99999935 pcc64 0.99999928 max_abs 0.00399
+synthetic/S1 depth                        pcc 0.99997348 pcc64 0.99997296 max_abs 0.00221
+synthetic/S1 depth_conf                   pcc 0.99992094 pcc64 0.99992035 max_abs 0.00115
+synthetic/S1 camera_and_register_tokens   pcc 0.99999901 pcc64 0.99999752 max_abs 0.23349
+synthetic/S2 pose_enc                     pcc 0.99999606 pcc64 0.99999607 max_abs 0.00762
+synthetic/S2 depth                        pcc 0.99996391 pcc64 0.99996081 max_abs 0.00314
+synthetic/S2 depth_conf                   pcc 0.99986652 pcc64 0.99986282 max_abs 0.00175
+synthetic/S2 camera_and_register_tokens   pcc 0.99999783 pcc64 0.99999520 max_abs 0.37876
+synthetic/S3 pose_enc                     pcc 0.99999665 pcc64 0.99999670 max_abs 0.00639
+synthetic/S3 depth                        pcc 0.99995899 pcc64 0.99995446 max_abs 0.00359
+synthetic/S3 depth_conf                   pcc 0.99970503 pcc64 0.99969697 max_abs 0.00250
+synthetic/S3 camera_and_register_tokens   pcc 1.00000332 pcc64 0.99999746 max_abs 0.33484
+synthetic/S4 pose_enc                     pcc 0.99999864 pcc64 0.99999849 max_abs 0.00416
+synthetic/S4 depth                        pcc 0.99994884 pcc64 0.99994151 max_abs 0.00286
+synthetic/S4 depth_conf                   pcc 0.99976770 pcc64 0.99975067 max_abs 0.00180
+synthetic/S4 camera_and_register_tokens   pcc 1.00000408 pcc64 0.99999779 max_abs 0.37770
+real/S1 pose_enc                     pcc 0.99999890 pcc64 0.99999893 max_abs 0.00355
+real/S1 depth                        pcc 0.99888257 pcc64 0.99888325 max_abs 1.36771
+real/S1 depth_conf                   pcc 0.99997982 pcc64 0.99997941 max_abs 0.02509
+real/S1 camera_and_register_tokens   pcc 0.99999949 pcc64 0.99999814 max_abs 0.34668
+real/S2 pose_enc                     pcc 0.99999935 pcc64 0.99999930 max_abs 0.00311
+real/S2 depth                        pcc 0.99906333 pcc64 0.99906068 max_abs 2.62497
+real/S2 depth_conf                   pcc 0.99988925 pcc64 0.99990872 max_abs 0.15290
+real/S2 camera_and_register_tokens   pcc 1.00000111 pcc64 0.99999799 max_abs 0.27516
+real/S3 pose_enc                     pcc 0.99999970 pcc64 0.99999961 max_abs 0.00152
+real/S3 depth                        pcc 0.99896912 pcc64 0.99896365 max_abs 4.49635
+real/S3 depth_conf                   pcc 0.99998040 pcc64 0.99993985 max_abs 0.24588
+real/S3 camera_and_register_tokens   pcc 1.00000468 pcc64 0.99999854 max_abs 0.27998
+real/S4 pose_enc                     pcc 0.99999991 pcc64 0.99999978 max_abs 0.00130
+real/S4 depth                        pcc 0.99910310 pcc64 0.99909445 max_abs 4.99278
+real/S4 depth_conf                   pcc 0.99992399 pcc64 0.99989786 max_abs 0.37626
+real/S4 camera_and_register_tokens   pcc 1.00000519 pcc64 0.99999866 max_abs 0.33344
+target line pcc (min over 8 cases): {"pose_enc": 0.9999960582543048, "depth": 0.9988825717196125, "depth_conf": 0.9997050348434414, "camera_and_register_tokens": 0.9999978292628394} at {"pose_enc": "synthetic/S2", "depth": "real/S1", "depth_conf": "synthetic/S3", "camera_and_register_tokens": "synthetic/S2"}
+target line pcc64 (min over 8 cases): {"pose_enc": 0.9999960748470853, "depth": 0.9988832510687939, "depth_conf": 0.9996969706292793, "camera_and_register_tokens": 0.9999952034843005} at {"pose_enc": "synthetic/S2", "depth": "real/S1", "depth_conf": "synthetic/S3", "camera_and_register_tokens": "synthetic/S2"}
+wrote ~/tt-vggt-omega/golden/targets.json; extract_golden --targets-only end 2026-12-06T19:09:10+09:00
+
+######## comparison (run 2026-12-06 19:17:11 KST, python3)
+keys before: ['synthetic', 'real', 'min_over_cases', 'argmin_over_cases', 'definition', 'modes']
+keys after:  ['synthetic', 'real', 'min_over_cases', 'argmin_over_cases', 'min_over_cases_pcc64', 'argmin_over_cases_pcc64', 'definition', 'modes']
+per-case float32 pcc and max_abs, before vs after: 64/64 exactly equal (==)
+min_over_cases equal: True | argmin_over_cases equal: True
+port/results/P-0_verify/golden_pcc.out per-case f32 and f64 (8 decimals) vs new pcc / pcc64: 32/32 equal
+pose_enc                     golden_pcc.out min f64 0.9999960748470853 (synthetic/S2) | new min_over_cases_pcc64 0.9999960748470853 (synthetic/S2) | equal True
+depth                        golden_pcc.out min f64 0.9988832510687939 (real/S1) | new min_over_cases_pcc64 0.9988832510687939 (real/S1) | equal True
+depth_conf                   golden_pcc.out min f64 0.9996969706292793 (synthetic/S3) | new min_over_cases_pcc64 0.9996969706292793 (synthetic/S3) | equal True
+camera_and_register_tokens   golden_pcc.out min f64 0.9999952034843005 (synthetic/S2) | new min_over_cases_pcc64 0.9999952034843005 (synthetic/S2) | equal True

@@ -8,6 +8,13 @@ Design: P-0 design section 5 plus the coordinator amendments (bb_out_prenorm, ex
 
 Writes under $OMEGA_GOLDEN (default R/golden): inputs/real/*.png, {synthetic,real}/S{1..4}/{fp32,shipped}.pt,
 targets.json, MANIFEST.json. Exits non-zero if any self-check fails.
+
+    ... -m models.demos.vggt_omega.reference.extract_golden --targets-only
+
+recomputes only targets.json from the saved {fp32,shipped}.pt case files (no model, no GPU, no other file
+written). targets.json holds, per case and output, the float32 `pcc` and the float64 `pcc64` (target-line
+comparisons are judged in float64 since the user decision of 2026-12-06, port/LOG.md 18:53 item 6) and the
+minimum over the 8 cases of each.
 """
 
 import argparse
@@ -37,7 +44,8 @@ IMAGE_RESOLUTION = 416      # load_and_preprocess_images(image_resolution=416), 
 PREPROCESS_MODE = "balanced"
 PATCH = 16
 
-# Real input (provisional, pending user confirmation; design section 12.4). Change here or on the CLI.
+# Real input: the user keeps this scene (2026-12-06) and wants two or three more scenes added before P-4
+# (not yet chosen). Change here or on the CLI.
 REAL_VIDEO = os.path.join(gio.UPSTREAM_PATH, "examples", "desert_road.mp4")
 REAL_FRAME_START = 120
 REAL_FRAME_STEP = 18        # 18 frames = 0.751 s at 23.976 fps; frames nested across S
@@ -402,6 +410,66 @@ def check_fp32_case(checks, case, model, t, xnp, S):
                    float((rerun - t["reg2_block_out"]).abs().max()), RECOMPUTE_TOL)
 
 
+# ----------------------------------------------------------------------------
+# target line (targets.json)
+# ----------------------------------------------------------------------------
+TARGET_METRICS = (("pcc", ""), ("pcc64", "_pcc64"))   # (entry key, suffix of the min / argmin keys)
+
+
+def target_entry(shipped: torch.Tensor, fp32: torch.Tensor) -> OrderedDict:
+    """One output of one case: shipped vs fp32 in float32 (`pcc`) and float64 (`pcc64`), and max |diff|."""
+    return OrderedDict(pcc=metrics.pcc(shipped, fp32), pcc64=metrics.pcc64(shipped, fp32),
+                       max_abs=float((shipped - fp32).abs().max()))
+
+
+def targets_document(targets: OrderedDict) -> OrderedDict:
+    """targets.json: the per-case entries, then the minimum (and its case) over the 8 cases per metric."""
+    doc = OrderedDict(targets)
+    for metric, suffix in TARGET_METRICS:
+        min_over, argmin = OrderedDict(), OrderedDict()
+        for k in gio.OUT_KEYS:
+            case, v = min(((f"{kind}/S{S}", targets[kind][str(S)][k][metric]) for kind in gio.KINDS
+                           for S in gio.S_VALUES), key=lambda cv: cv[1])
+            min_over[k], argmin[k] = v, case
+        doc["min_over_cases" + suffix] = min_over
+        doc["argmin_over_cases" + suffix] = argmin
+    doc["definition"] = ("pcc = metrics.pcc(shipped, fp32) = tt-vggt test_vggt.py:46-53 pcc (float32, mean-centred); "
+                         "pcc64 = metrics.pcc64(shipped, fp32) (float64, mean-centred); max_abs = max |shipped - fp32|; "
+                         "min_over_cases / argmin_over_cases = minimum of pcc over the 8 cases (float32, kept as "
+                         "before); min_over_cases_pcc64 / argmin_over_cases_pcc64 = minimum of pcc64 = the target "
+                         "line at 336x512 (CONTEX section 5), judged in float64 since the user decision of "
+                         "2026-12-06 (port/LOG.md 18:53 item 6); the mandatory line 0.99 stays on float32 pcc")
+    doc["modes"] = {"shipped": mode_description("shipped"), "fp32": mode_description("fp32")}
+    return doc
+
+
+def write_targets(doc: OrderedDict) -> str:
+    path = os.path.join(gio.GOLDEN_ROOT, "targets.json")
+    with open(path, "w") as f:
+        json.dump(doc, f, indent=1)
+    return path
+
+
+def targets_only() -> int:
+    """Recompute targets.json from the saved case files; nothing else is read or written."""
+    print(f"extract_golden --targets-only start {now()}; golden root {gio.GOLDEN_ROOT}", flush=True)
+    targets = OrderedDict((kind, OrderedDict()) for kind in gio.KINDS)
+    for kind in gio.KINDS:
+        for S in gio.S_VALUES:
+            fp32 = gio.load_case(kind, S, "fp32", keys=gio.OUT_KEYS)
+            shipped = gio.load_case(kind, S, "shipped", keys=gio.OUT_KEYS)
+            targets[kind][str(S)] = OrderedDict((k, target_entry(shipped[k], fp32[k])) for k in gio.OUT_KEYS)
+            for k, v in targets[kind][str(S)].items():
+                print(f"{kind}/S{S} {k:28s} pcc {v['pcc']:.8f} pcc64 {v['pcc64']:.8f} max_abs {v['max_abs']:.5f}")
+    doc = targets_document(targets)
+    path = write_targets(doc)
+    for metric, suffix in TARGET_METRICS:
+        print(f"target line {metric} (min over 8 cases): {json.dumps(doc['min_over_cases' + suffix])} "
+              f"at {json.dumps(doc['argmin_over_cases' + suffix])}")
+    print(f"wrote {path}; extract_golden --targets-only end {now()}")
+    return 0
+
+
 def roundtrip(checks, case, kind, S, precision, tensors):
     loaded = gio.load_case(kind, S, precision)
     keys_ok = [k for k in loaded if k != "meta"] == list(tensors)
@@ -419,7 +487,11 @@ def main() -> int:
     parser.add_argument("--video", default=REAL_VIDEO)
     parser.add_argument("--frame-start", type=int, default=REAL_FRAME_START)
     parser.add_argument("--frame-step", type=int, default=REAL_FRAME_STEP)
+    parser.add_argument("--targets-only", action="store_true",
+                        help="recompute targets.json from the saved golden case files (no model, no GPU) and exit")
     args = parser.parse_args()
+    if args.targets_only:
+        return targets_only()
 
     started = now()
     print(f"extract_golden start {started}; golden root {gio.GOLDEN_ROOT}", flush=True)
@@ -481,9 +553,7 @@ def main() -> int:
                 roundtrip(checks, case, kind, S, "fp32", fp32)
                 roundtrip(checks, case, kind, S, "shipped", shipped)
 
-                targets[kind][str(S)] = OrderedDict(
-                    (k, OrderedDict(pcc=metrics.pcc(shipped[k], fp32[k]),
-                                    max_abs=float((shipped[k] - fp32[k]).abs().max()))) for k in gio.OUT_KEYS)
+                targets[kind][str(S)] = OrderedDict((k, target_entry(shipped[k], fp32[k])) for k in gio.OUT_KEYS)
                 for p, t in ((p32, fp32), (psh, shipped)):
                     files[os.path.relpath(p, gio.GOLDEN_ROOT)] = OrderedDict(
                         bytes=os.path.getsize(p), sha256=sha256_file(p),
@@ -493,21 +563,8 @@ def main() -> int:
                       f"failed checks so far {len(checks.failed)}", flush=True)
                 del fp32, shipped, xnp
 
-    min_over = OrderedDict()
-    argmin = OrderedDict()
-    for k in gio.OUT_KEYS:
-        case, v = min(((f"{kind}/S{S}", targets[kind][str(S)][k]["pcc"]) for kind in gio.KINDS for S in gio.S_VALUES),
-                      key=lambda cv: cv[1])
-        min_over[k], argmin[k] = v, case
-    targets_doc = OrderedDict(targets)
-    targets_doc["min_over_cases"] = min_over
-    targets_doc["argmin_over_cases"] = argmin
-    targets_doc["definition"] = ("metrics.pcc(shipped, fp32) = tt-vggt test_vggt.py:46-53 pcc (float32, "
-                                 "mean-centred); max_abs = max |shipped - fp32|; min_over_cases = target line "
-                                 "at 336x512 (CONTEX section 5)")
-    targets_doc["modes"] = {"shipped": mode_description("shipped"), "fp32": mode_description("fp32")}
-    with open(os.path.join(gio.GOLDEN_ROOT, "targets.json"), "w") as f:
-        json.dump(targets_doc, f, indent=1)
+    targets_doc = targets_document(targets)
+    write_targets(targets_doc)
 
     finished = now()
     manifest = OrderedDict(
@@ -544,7 +601,9 @@ def main() -> int:
     with open(os.path.join(gio.GOLDEN_ROOT, "MANIFEST.json"), "w") as f:
         json.dump(manifest, f, indent=1)
 
-    print(f"target line (min over 8 cases): {json.dumps(min_over)} at {json.dumps(argmin)}")
+    for metric, suffix in TARGET_METRICS:
+        print(f"target line {metric} (min over 8 cases): {json.dumps(targets_doc['min_over_cases' + suffix])} "
+              f"at {json.dumps(targets_doc['argmin_over_cases' + suffix])}")
     print(f"fp32 run-to-run max|diff|: {json.dumps(runtorun)}")
     print(f"self-checks: {len(checks.items) - len(checks.failed)}/{len(checks.items)} passed")
     for c in checks.failed:

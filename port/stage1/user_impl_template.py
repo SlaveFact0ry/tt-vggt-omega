@@ -60,6 +60,7 @@ def register_stage(port, tokens, p, S):
        stream, run ``port._block(..., p, rope=None)`` on it, and put the result back in the special
        rows of each frame; the patch rows pass through unchanged (bit-identical).
     return: (S, 689, 1024) fp32 TILE in ``port.order``.
-    Golden: ``reg2_stage_out`` for block 2 (PCC >= 0.99999, patch rows bit-identical to the input).
+    Golden: ``reg2_stage_out`` for block 2 (float64 PCC ``metrics.pcc64`` >= 0.99999, as the harness
+       checks; patch rows bit-identical to the input).
     """
     raise NotImplementedError("P-1 (user): register stage R16")

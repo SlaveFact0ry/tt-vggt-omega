@@ -20,13 +20,13 @@ per frame, rows in ``self.order`` = ``omega_constants.TOKEN_ORDER`` unless overr
 Precision profile is tt-vggt's: bf16 weights and matmul inputs, fp32 residual stream, fp32
 scores + softmax + context, HiFi4 + fp32 accumulation on proj / fc2 / dense convs.
 
-No module-level ``import ttnn``: the ttnn module is injected (``ttnn_module``) so the shape fake
-(``models/tests/fake_ttnn.py``) and the numeric fake (``models/tests/torch_ttnn.py``) can drive
-this exact code; the default is the real ``ttnn``, imported in ``__init__``.
+No module-level ``import ttnn``: ``__init__`` imports the real one unless ``ttnn_module`` injects a host fake:
+  ``models/tests/fake_ttnn.py``     shape fake: shapes, layout rules, buffers, leaks (the dry run)
+  ``models/tests/torch_ttnn.py``    numeric fake bounded to ``_resconv`` (its host proof and mutation D5)
+  ``models/tests/numeric_ttnn.py``  exact-fp32 numeric fake: the full-graph formula check against golden
 
-Tile-padding rule (kept from tt-vggt): every reshape goes through ``_reshape`` (``pad_value=0.0``)
-and every slice that creates fresh padded rows passes ``pad_value=0.0``, so padding lanes are
-deterministic zeros across all blocks.
+Tile-padding rule (kept from tt-vggt): every reshape goes through ``_reshape`` (``pad_value=0.0``) and every slice
+that creates fresh padded rows passes ``pad_value=0.0``, so padding lanes are deterministic zeros across all blocks.
 """
 from __future__ import annotations
 
@@ -657,10 +657,10 @@ class TtVggtOmega:
         ``(S, 677, C)`` fp32, port order."""
         for p in self.dino_blocks:
             x = self._block(x, p, rope=self.rope_bb)
-        # _assemble boundary, design default (a): the fp32 final LayerNorm of all 677 rows belongs to
-        # the backbone, so `_assemble` receives the LN output and only moves rows (P-2.1 compares this
-        # with golden `bb_out_norm`).  Option (b) (tt-vggt: LN inside `_assemble`) = move the next two
-        # lines into `_assemble` before the stage-1 call and return `x` here.
+        # _assemble boundary, decided by the user (2026-12-06): the fp32 final LayerNorm of all 677 rows
+        # stays here in `_backbone` and `_assemble` receives the LN output and only moves rows, so the
+        # stage-1 check "patch rows bit-identical to the input" is clean (P-2.1 compares this output
+        # with golden `bb_out_norm`).
         xn = self._ln32(x, self.dino_norm["g"], self.dino_norm["b"], self.dino_norm["eps"])
         self._free(x)
         return xn

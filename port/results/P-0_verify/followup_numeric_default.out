@@ -1,0 +1,96 @@
+.[numeric] stage1 = placeholder (자리 구현 기준)
+[numeric] port order='special_first' -> special_first built in 2.2 s
+[numeric] special_first-synthetic-S1     stage1 assemble vs agg_tokens_in: 0 elements differ (rows in port order: [])
+.[numeric] special_first-synthetic-S2     stage1 assemble vs agg_tokens_in: 0 elements differ (rows in port order: [])
+.[numeric] port order='patch_first' -> patch_first built in 2.4 s
+[numeric] patch_first-synthetic-S1       stage1 assemble vs agg_tokens_in: 0 elements differ (rows in port order: [])
+.[numeric] patch_first-synthetic-S2       stage1 assemble vs agg_tokens_in: 0 elements differ (rows in port order: [])
+.[numeric] special_first-real-S4          stage1 assemble vs agg_tokens_in: 0 elements differ (rows in port order: [])
+.[numeric] port order=None -> special_first built in 2.4 s
+[numeric] TOKEN_ORDER-synthetic-S1       stage1 assemble vs agg_tokens_in: 0 elements differ (rows in port order: [])
+.[numeric] special_first-synthetic-S1     stage1 register patch rows bit-identical to the input: True
+[numeric] special_first-synthetic-S1     reg2_special_rows            max|d|=9.060e-06 max|ref|=4.754e+01 rel=1.906e-07 pcc64=1.0000000000 1-pcc64=3.908e-14
+.[numeric] special_first-synthetic-S2     stage1 register patch rows bit-identical to the input: True
+[numeric] special_first-synthetic-S2     reg2_special_rows            max|d|=9.537e-06 max|ref|=4.751e+01 rel=2.007e-07 pcc64=1.0000000000 1-pcc64=3.442e-14
+.[numeric] patch_first-synthetic-S1       stage1 register patch rows bit-identical to the input: True
+[numeric] patch_first-synthetic-S1       reg2_special_rows            max|d|=9.060e-06 max|ref|=4.754e+01 rel=1.906e-07 pcc64=1.0000000000 1-pcc64=3.908e-14
+.[numeric] patch_first-synthetic-S2       stage1 register patch rows bit-identical to the input: True
+[numeric] patch_first-synthetic-S2       reg2_special_rows            max|d|=9.537e-06 max|ref|=4.751e+01 rel=2.007e-07 pcc64=1.0000000000 1-pcc64=3.442e-14
+.[numeric] special_first-real-S4          stage1 register patch rows bit-identical to the input: True
+[numeric] special_first-real-S4          reg2_special_rows            max|d|=9.537e-06 max|ref|=4.884e+01 rel=1.953e-07 pcc64=1.0000000000 1-pcc64=3.630e-14
+.[numeric] TOKEN_ORDER-synthetic-S1       stage1 register patch rows bit-identical to the input: True
+[numeric] TOKEN_ORDER-synthetic-S1       reg2_special_rows            max|d|=9.060e-06 max|ref|=4.754e+01 rel=1.906e-07 pcc64=1.0000000000 1-pcc64=3.908e-14
+.[numeric] special_first-synthetic-S1     graph forward 2.0 s (order special_first)
+[numeric] special_first-synthetic-S1     bb_tokens_in                 max|d|=2.384e-05 max|ref|=8.781e+00 rel=2.715e-06 pcc64=1.0000000000 1-pcc64=2.072e-13
+[numeric] special_first-synthetic-S1     bb_out_norm                  max|d|=8.255e-06 max|ref|=1.569e+01 rel=5.261e-07 pcc64=1.0000000000 1-pcc64=8.563e-12
+[numeric] special_first-synthetic-S1     agg_tokens_in                max|d|=8.255e-06 max|ref|=2.565e+00 rel=3.218e-06 pcc64=1.0000000000 1-pcc64=8.688e-12
+[numeric] special_first-synthetic-S1     cache_04                     max|d|=2.670e-05 max|ref|=6.305e+01 rel=4.235e-07 pcc64=1.0000000000 1-pcc64=3.764e-12
+[numeric] special_first-synthetic-S1     cache_11                     max|d|=5.722e-05 max|ref|=5.463e+01 rel=1.047e-06 pcc64=1.0000000000 1-pcc64=5.514e-12
+[numeric] special_first-synthetic-S1     cache_17                     max|d|=4.826e-04 max|ref|=5.737e+01 rel=8.412e-06 pcc64=1.0000000000 1-pcc64=1.407e-11
+[numeric] special_first-synthetic-S1     cache_23                     max|d|=6.409e-04 max|ref|=2.086e+02 rel=3.072e-06 pcc64=1.0000000000 1-pcc64=1.063e-11
+[numeric] special_first-synthetic-S1     pose_enc                     max|d|=8.345e-07 max|ref|=1.367e+00 rel=6.105e-07 pcc64=1.0000000000 1-pcc64=1.743e-14
+[numeric] special_first-synthetic-S1     depth                        max|d|=2.265e-06 max|ref|=9.347e-01 rel=2.423e-06 pcc64=1.0000000000 1-pcc64=3.743e-12
+[numeric] special_first-synthetic-S1     depth_conf                   max|d|=5.960e-07 max|ref|=1.173e+00 rel=5.083e-07 pcc64=1.0000000000 1-pcc64=2.132e-11
+[numeric] special_first-synthetic-S1     camera_and_register_tokens   max|d|=3.662e-04 max|ref|=2.086e+02 rel=1.755e-06 pcc64=1.0000000000 1-pcc64=5.265e-12
+.[numeric] special_first-synthetic-S2     graph forward 4.9 s (order special_first)
+[numeric] special_first-synthetic-S2     bb_tokens_in                 max|d|=2.766e-05 max|ref|=8.781e+00 rel=3.150e-06 pcc64=1.0000000000 1-pcc64=2.005e-13
+[numeric] special_first-synthetic-S2     bb_out_norm                  max|d|=1.097e-05 max|ref|=1.569e+01 rel=6.989e-07 pcc64=1.0000000000 1-pcc64=8.750e-12
+[numeric] special_first-synthetic-S2     agg_tokens_in                max|d|=1.097e-05 max|ref|=2.565e+00 rel=4.276e-06 pcc64=1.0000000000 1-pcc64=8.870e-12
+[numeric] special_first-synthetic-S2     cache_04                     max|d|=2.670e-05 max|ref|=6.299e+01 rel=4.239e-07 pcc64=1.0000000000 1-pcc64=3.742e-12
+[numeric] special_first-synthetic-S2     cache_11                     max|d|=7.820e-05 max|ref|=5.461e+01 rel=1.432e-06 pcc64=1.0000000000 1-pcc64=6.253e-12
+[numeric] special_first-synthetic-S2     cache_17                     max|d|=8.640e-04 max|ref|=5.654e+01 rel=1.528e-05 pcc64=1.0000000000 1-pcc64=2.429e-11
+[numeric] special_first-synthetic-S2     cache_23                     max|d|=1.125e-03 max|ref|=2.091e+02 rel=5.381e-06 pcc64=1.0000000000 1-pcc64=1.215e-11
+[numeric] special_first-synthetic-S2     pose_enc                     max|d|=3.219e-06 max|ref|=1.148e+00 rel=2.804e-06 pcc64=1.0000000000 1-pcc64=7.371e-13
+[numeric] special_first-synthetic-S2     depth                        max|d|=3.159e-06 max|ref|=9.111e-01 rel=3.467e-06 pcc64=1.0000000000 1-pcc64=6.133e-12
+[numeric] special_first-synthetic-S2     depth_conf                   max|d|=9.537e-07 max|ref|=1.173e+00 rel=8.132e-07 pcc64=1.0000000000 1-pcc64=3.246e-11
+[numeric] special_first-synthetic-S2     camera_and_register_tokens   max|d|=3.815e-04 max|ref|=2.091e+02 rel=1.824e-06 pcc64=1.0000000000 1-pcc64=6.030e-12
+.[numeric] patch_first-synthetic-S1       graph forward 2.0 s (order patch_first)
+[numeric] patch_first-synthetic-S1       bb_tokens_in                 max|d|=2.384e-05 max|ref|=8.781e+00 rel=2.715e-06 pcc64=1.0000000000 1-pcc64=2.072e-13
+[numeric] patch_first-synthetic-S1       bb_out_norm                  max|d|=7.719e-06 max|ref|=1.569e+01 rel=4.919e-07 pcc64=1.0000000000 1-pcc64=8.398e-12
+[numeric] patch_first-synthetic-S1       agg_tokens_in                max|d|=6.914e-06 max|ref|=2.565e+00 rel=2.696e-06 pcc64=1.0000000000 1-pcc64=8.519e-12
+[numeric] patch_first-synthetic-S1       cache_04                     max|d|=2.670e-05 max|ref|=6.305e+01 rel=4.235e-07 pcc64=1.0000000000 1-pcc64=3.702e-12
+[numeric] patch_first-synthetic-S1       cache_11                     max|d|=3.457e-05 max|ref|=5.463e+01 rel=6.328e-07 pcc64=1.0000000000 1-pcc64=5.306e-12
+[numeric] patch_first-synthetic-S1       cache_17                     max|d|=5.207e-04 max|ref|=5.737e+01 rel=9.077e-06 pcc64=1.0000000000 1-pcc64=1.387e-11
+[numeric] patch_first-synthetic-S1       cache_23                     max|d|=6.714e-04 max|ref|=2.086e+02 rel=3.218e-06 pcc64=1.0000000000 1-pcc64=1.061e-11
+[numeric] patch_first-synthetic-S1       pose_enc                     max|d|=7.153e-07 max|ref|=1.367e+00 rel=5.233e-07 pcc64=1.0000000000 1-pcc64=1.421e-14
+[numeric] patch_first-synthetic-S1       depth                        max|d|=2.444e-06 max|ref|=9.347e-01 rel=2.615e-06 pcc64=1.0000000000 1-pcc64=4.617e-12
+[numeric] patch_first-synthetic-S1       depth_conf                   max|d|=5.960e-07 max|ref|=1.173e+00 rel=5.083e-07 pcc64=1.0000000000 1-pcc64=2.330e-11
+[numeric] patch_first-synthetic-S1       camera_and_register_tokens   max|d|=3.662e-04 max|ref|=2.086e+02 rel=1.755e-06 pcc64=1.0000000000 1-pcc64=5.254e-12
+.[numeric] patch_first-synthetic-S2       graph forward 4.8 s (order patch_first)
+[numeric] patch_first-synthetic-S2       bb_tokens_in                 max|d|=2.766e-05 max|ref|=8.781e+00 rel=3.150e-06 pcc64=1.0000000000 1-pcc64=2.005e-13
+[numeric] patch_first-synthetic-S2       bb_out_norm                  max|d|=9.865e-06 max|ref|=1.569e+01 rel=6.287e-07 pcc64=1.0000000000 1-pcc64=8.757e-12
+[numeric] patch_first-synthetic-S2       agg_tokens_in                max|d|=9.865e-06 max|ref|=2.565e+00 rel=3.846e-06 pcc64=1.0000000000 1-pcc64=8.881e-12
+[numeric] patch_first-synthetic-S2       cache_04                     max|d|=2.956e-05 max|ref|=6.299e+01 rel=4.693e-07 pcc64=1.0000000000 1-pcc64=3.757e-12
+[numeric] patch_first-synthetic-S2       cache_11                     max|d|=8.011e-05 max|ref|=5.461e+01 rel=1.467e-06 pcc64=1.0000000000 1-pcc64=6.203e-12
+[numeric] patch_first-synthetic-S2       cache_17                     max|d|=7.267e-04 max|ref|=5.654e+01 rel=1.285e-05 pcc64=1.0000000000 1-pcc64=2.402e-11
+[numeric] patch_first-synthetic-S2       cache_23                     max|d|=9.995e-04 max|ref|=2.091e+02 rel=4.779e-06 pcc64=1.0000000000 1-pcc64=1.207e-11
+[numeric] patch_first-synthetic-S2       pose_enc                     max|d|=3.099e-06 max|ref|=1.148e+00 rel=2.700e-06 pcc64=1.0000000000 1-pcc64=7.635e-13
+[numeric] patch_first-synthetic-S2       depth                        max|d|=3.099e-06 max|ref|=9.111e-01 rel=3.402e-06 pcc64=1.0000000000 1-pcc64=5.795e-12
+[numeric] patch_first-synthetic-S2       depth_conf                   max|d|=8.345e-07 max|ref|=1.173e+00 rel=7.115e-07 pcc64=1.0000000000 1-pcc64=3.255e-11
+[numeric] patch_first-synthetic-S2       camera_and_register_tokens   max|d|=3.967e-04 max|ref|=2.091e+02 rel=1.897e-06 pcc64=1.0000000000 1-pcc64=6.024e-12
+.[numeric] special_first-real-S4          graph forward 12.0 s (order special_first)
+[numeric] special_first-real-S4          bb_tokens_in                 max|d|=2.575e-05 max|ref|=1.150e+01 rel=2.238e-06 pcc64=1.0000000000 1-pcc64=3.062e-13
+[numeric] special_first-real-S4          bb_out_norm                  max|d|=8.357e-05 max|ref|=1.569e+01 rel=5.326e-06 pcc64=0.9999999999 1-pcc64=5.993e-11
+[numeric] special_first-real-S4          agg_tokens_in                max|d|=8.357e-05 max|ref|=2.981e+00 rel=2.803e-05 pcc64=0.9999999999 1-pcc64=6.194e-11
+[numeric] special_first-real-S4          cache_04                     max|d|=1.693e-04 max|ref|=6.400e+01 rel=2.645e-06 pcc64=1.0000000000 1-pcc64=2.827e-11
+[numeric] special_first-real-S4          cache_11                     max|d|=3.586e-04 max|ref|=5.653e+01 rel=6.343e-06 pcc64=0.9999999999 1-pcc64=7.849e-11
+[numeric] special_first-real-S4          cache_17                     max|d|=7.153e-03 max|ref|=5.765e+01 rel=1.241e-04 pcc64=0.9999999993 1-pcc64=6.683e-10
+[numeric] special_first-real-S4          cache_23                     max|d|=6.607e-03 max|ref|=2.348e+02 rel=2.814e-05 pcc64=0.9999999999 1-pcc64=7.564e-11
+[numeric] special_first-real-S4          pose_enc                     max|d|=5.960e-07 max|ref|=1.045e+00 rel=5.704e-07 pcc64=1.0000000000 1-pcc64=2.753e-14
+[numeric] special_first-real-S4          depth                        max|d|=1.085e-03 max|ref|=2.738e+01 rel=3.964e-05 pcc64=0.9999999999 1-pcc64=9.333e-11
+[numeric] special_first-real-S4          depth_conf                   max|d|=1.135e-04 max|ref|=6.586e+00 rel=1.723e-05 pcc64=1.0000000000 1-pcc64=1.443e-11
+[numeric] special_first-real-S4          camera_and_register_tokens   max|d|=4.425e-04 max|ref|=2.348e+02 rel=1.885e-06 pcc64=1.0000000000 1-pcc64=4.503e-12
+.[numeric] TOKEN_ORDER-synthetic-S1       graph forward 2.0 s (order special_first)
+[numeric] TOKEN_ORDER-synthetic-S1       bb_tokens_in                 max|d|=2.384e-05 max|ref|=8.781e+00 rel=2.715e-06 pcc64=1.0000000000 1-pcc64=2.072e-13
+[numeric] TOKEN_ORDER-synthetic-S1       bb_out_norm                  max|d|=8.255e-06 max|ref|=1.569e+01 rel=5.261e-07 pcc64=1.0000000000 1-pcc64=8.563e-12
+[numeric] TOKEN_ORDER-synthetic-S1       agg_tokens_in                max|d|=8.255e-06 max|ref|=2.565e+00 rel=3.218e-06 pcc64=1.0000000000 1-pcc64=8.688e-12
+[numeric] TOKEN_ORDER-synthetic-S1       cache_04                     max|d|=2.670e-05 max|ref|=6.305e+01 rel=4.235e-07 pcc64=1.0000000000 1-pcc64=3.764e-12
+[numeric] TOKEN_ORDER-synthetic-S1       cache_11                     max|d|=5.722e-05 max|ref|=5.463e+01 rel=1.047e-06 pcc64=1.0000000000 1-pcc64=5.514e-12
+[numeric] TOKEN_ORDER-synthetic-S1       cache_17                     max|d|=4.826e-04 max|ref|=5.737e+01 rel=8.412e-06 pcc64=1.0000000000 1-pcc64=1.407e-11
+[numeric] TOKEN_ORDER-synthetic-S1       cache_23                     max|d|=6.409e-04 max|ref|=2.086e+02 rel=3.072e-06 pcc64=1.0000000000 1-pcc64=1.063e-11
+[numeric] TOKEN_ORDER-synthetic-S1       pose_enc                     max|d|=8.345e-07 max|ref|=1.367e+00 rel=6.105e-07 pcc64=1.0000000000 1-pcc64=1.743e-14
+[numeric] TOKEN_ORDER-synthetic-S1       depth                        max|d|=2.265e-06 max|ref|=9.347e-01 rel=2.423e-06 pcc64=1.0000000000 1-pcc64=3.743e-12
+[numeric] TOKEN_ORDER-synthetic-S1       depth_conf                   max|d|=5.960e-07 max|ref|=1.173e+00 rel=5.083e-07 pcc64=1.0000000000 1-pcc64=2.132e-11
+[numeric] TOKEN_ORDER-synthetic-S1       camera_and_register_tokens   max|d|=3.662e-04 max|ref|=2.086e+02 rel=1.755e-06 pcc64=1.0000000000 1-pcc64=5.265e-12
+..
+20 passed in 45.01s

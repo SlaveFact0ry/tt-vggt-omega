@@ -1,0 +1,751 @@
+# Sensitivity proof of models/tests/test_omega_graph_numeric.py (P-0 follow-up). Not part of any runner.
+# Each run: a fresh copy of R/models in /tmp/claude-1000/s/883963389314/scratchpad/sens/<defect>/ (the working tree was not edited), one anchor line replaced (anchor asserted to occur exactly once), then
+#   cd <copy> && OMEGA_CKPT=R/weights/vggt_omega_1b_416_reproduce.pt OMEGA_UPSTREAM=R/vggt-omega OMEGA_GOLDEN=R/golden PYTHONPATH=<copy>:R/vggt-omega PYTHONDONTWRITEBYTECODE=1 python -m pytest -q -s -p no:cacheprovider -rfE models/tests/test_omega_graph_numeric.py
+# (default case list, placeholder stage 1, limits as committed in the test file; tt-metal env python, torch 2.11 CPU)
+# D5: models/demos/vggt_omega/tt/ttnn_vggt_omega.py  'res = x  # D5: ...' -> 'res = r  # D5 mutant'
+# D3: models/demos/vggt_omega/tt/omega_tables.py     'b = bias * bias_mask.detach().float()  # D3: ...' -> 'b = bias  # D3 mutant'
+# Times are from date (KST, 2026-12-06).
+
+######## D5
+# D5 start 19:08:07
+.[numeric] stage1 = placeholder (자리 구현 기준)
+[numeric] port order='special_first' -> special_first built in 2.2 s
+[numeric] special_first-synthetic-S1     stage1 assemble vs agg_tokens_in: 0 elements differ (rows in port order: [])
+.[numeric] special_first-synthetic-S2     stage1 assemble vs agg_tokens_in: 0 elements differ (rows in port order: [])
+.[numeric] port order='patch_first' -> patch_first built in 2.4 s
+[numeric] patch_first-synthetic-S1       stage1 assemble vs agg_tokens_in: 0 elements differ (rows in port order: [])
+.[numeric] patch_first-synthetic-S2       stage1 assemble vs agg_tokens_in: 0 elements differ (rows in port order: [])
+.[numeric] special_first-real-S4          stage1 assemble vs agg_tokens_in: 0 elements differ (rows in port order: [])
+.[numeric] port order=None -> special_first built in 2.4 s
+[numeric] TOKEN_ORDER-synthetic-S1       stage1 assemble vs agg_tokens_in: 0 elements differ (rows in port order: [])
+.[numeric] special_first-synthetic-S1     stage1 register patch rows bit-identical to the input: True
+[numeric] special_first-synthetic-S1     reg2_special_rows            max|d|=9.060e-06 max|ref|=4.754e+01 rel=1.906e-07 pcc64=1.0000000000 1-pcc64=3.908e-14
+.[numeric] special_first-synthetic-S2     stage1 register patch rows bit-identical to the input: True
+[numeric] special_first-synthetic-S2     reg2_special_rows            max|d|=9.537e-06 max|ref|=4.751e+01 rel=2.007e-07 pcc64=1.0000000000 1-pcc64=3.442e-14
+.[numeric] patch_first-synthetic-S1       stage1 register patch rows bit-identical to the input: True
+[numeric] patch_first-synthetic-S1       reg2_special_rows            max|d|=9.060e-06 max|ref|=4.754e+01 rel=1.906e-07 pcc64=1.0000000000 1-pcc64=3.908e-14
+.[numeric] patch_first-synthetic-S2       stage1 register patch rows bit-identical to the input: True
+[numeric] patch_first-synthetic-S2       reg2_special_rows            max|d|=9.537e-06 max|ref|=4.751e+01 rel=2.007e-07 pcc64=1.0000000000 1-pcc64=3.442e-14
+.[numeric] special_first-real-S4          stage1 register patch rows bit-identical to the input: True
+[numeric] special_first-real-S4          reg2_special_rows            max|d|=9.537e-06 max|ref|=4.884e+01 rel=1.953e-07 pcc64=1.0000000000 1-pcc64=3.630e-14
+.[numeric] TOKEN_ORDER-synthetic-S1       stage1 register patch rows bit-identical to the input: True
+[numeric] TOKEN_ORDER-synthetic-S1       reg2_special_rows            max|d|=9.060e-06 max|ref|=4.754e+01 rel=1.906e-07 pcc64=1.0000000000 1-pcc64=3.908e-14
+.[numeric] special_first-synthetic-S1     graph forward 2.3 s (order special_first)
+[numeric] special_first-synthetic-S1     bb_tokens_in                 max|d|=2.384e-05 max|ref|=8.781e+00 rel=2.715e-06 pcc64=1.0000000000 1-pcc64=2.072e-13
+[numeric] special_first-synthetic-S1     bb_out_norm                  max|d|=8.255e-06 max|ref|=1.569e+01 rel=5.261e-07 pcc64=1.0000000000 1-pcc64=8.563e-12
+[numeric] special_first-synthetic-S1     agg_tokens_in                max|d|=8.255e-06 max|ref|=2.565e+00 rel=3.218e-06 pcc64=1.0000000000 1-pcc64=8.688e-12
+[numeric] special_first-synthetic-S1     cache_04                     max|d|=2.670e-05 max|ref|=6.305e+01 rel=4.235e-07 pcc64=1.0000000000 1-pcc64=3.764e-12
+[numeric] special_first-synthetic-S1     cache_11                     max|d|=5.722e-05 max|ref|=5.463e+01 rel=1.047e-06 pcc64=1.0000000000 1-pcc64=5.514e-12
+[numeric] special_first-synthetic-S1     cache_17                     max|d|=4.826e-04 max|ref|=5.737e+01 rel=8.412e-06 pcc64=1.0000000000 1-pcc64=1.407e-11
+[numeric] special_first-synthetic-S1     cache_23                     max|d|=6.409e-04 max|ref|=2.086e+02 rel=3.072e-06 pcc64=1.0000000000 1-pcc64=1.063e-11
+[numeric] special_first-synthetic-S1     pose_enc                     max|d|=8.345e-07 max|ref|=1.367e+00 rel=6.105e-07 pcc64=1.0000000000 1-pcc64=1.743e-14
+[numeric] special_first-synthetic-S1     depth                        max|d|=3.588e-01 max|ref|=9.347e-01 rel=3.838e-01 pcc64=0.9364312356 1-pcc64=6.357e-02
+[numeric] special_first-synthetic-S1     depth_conf                   max|d|=6.649e-02 max|ref|=1.173e+00 rel=5.669e-02 pcc64=0.8529428208 1-pcc64=1.471e-01
+[numeric] special_first-synthetic-S1     camera_and_register_tokens   max|d|=3.662e-04 max|ref|=2.086e+02 rel=1.755e-06 pcc64=1.0000000000 1-pcc64=5.265e-12
+F[numeric] special_first-synthetic-S2     graph forward 5.2 s (order special_first)
+[numeric] special_first-synthetic-S2     bb_tokens_in                 max|d|=2.766e-05 max|ref|=8.781e+00 rel=3.150e-06 pcc64=1.0000000000 1-pcc64=2.005e-13
+[numeric] special_first-synthetic-S2     bb_out_norm                  max|d|=1.097e-05 max|ref|=1.569e+01 rel=6.989e-07 pcc64=1.0000000000 1-pcc64=8.750e-12
+[numeric] special_first-synthetic-S2     agg_tokens_in                max|d|=1.097e-05 max|ref|=2.565e+00 rel=4.276e-06 pcc64=1.0000000000 1-pcc64=8.870e-12
+[numeric] special_first-synthetic-S2     cache_04                     max|d|=2.670e-05 max|ref|=6.299e+01 rel=4.239e-07 pcc64=1.0000000000 1-pcc64=3.742e-12
+[numeric] special_first-synthetic-S2     cache_11                     max|d|=7.820e-05 max|ref|=5.461e+01 rel=1.432e-06 pcc64=1.0000000000 1-pcc64=6.253e-12
+[numeric] special_first-synthetic-S2     cache_17                     max|d|=8.640e-04 max|ref|=5.654e+01 rel=1.528e-05 pcc64=1.0000000000 1-pcc64=2.429e-11
+[numeric] special_first-synthetic-S2     cache_23                     max|d|=1.125e-03 max|ref|=2.091e+02 rel=5.381e-06 pcc64=1.0000000000 1-pcc64=1.215e-11
+[numeric] special_first-synthetic-S2     pose_enc                     max|d|=3.219e-06 max|ref|=1.148e+00 rel=2.804e-06 pcc64=1.0000000000 1-pcc64=7.371e-13
+[numeric] special_first-synthetic-S2     depth                        max|d|=3.743e-01 max|ref|=9.111e-01 rel=4.109e-01 pcc64=0.9510264408 1-pcc64=4.897e-02
+[numeric] special_first-synthetic-S2     depth_conf                   max|d|=6.354e-02 max|ref|=1.173e+00 rel=5.418e-02 pcc64=0.7966935903 1-pcc64=2.033e-01
+[numeric] special_first-synthetic-S2     camera_and_register_tokens   max|d|=3.815e-04 max|ref|=2.091e+02 rel=1.824e-06 pcc64=1.0000000000 1-pcc64=6.030e-12
+F[numeric] patch_first-synthetic-S1       graph forward 2.2 s (order patch_first)
+[numeric] patch_first-synthetic-S1       bb_tokens_in                 max|d|=2.384e-05 max|ref|=8.781e+00 rel=2.715e-06 pcc64=1.0000000000 1-pcc64=2.072e-13
+[numeric] patch_first-synthetic-S1       bb_out_norm                  max|d|=7.719e-06 max|ref|=1.569e+01 rel=4.919e-07 pcc64=1.0000000000 1-pcc64=8.398e-12
+[numeric] patch_first-synthetic-S1       agg_tokens_in                max|d|=6.914e-06 max|ref|=2.565e+00 rel=2.696e-06 pcc64=1.0000000000 1-pcc64=8.519e-12
+[numeric] patch_first-synthetic-S1       cache_04                     max|d|=2.670e-05 max|ref|=6.305e+01 rel=4.235e-07 pcc64=1.0000000000 1-pcc64=3.702e-12
+[numeric] patch_first-synthetic-S1       cache_11                     max|d|=3.457e-05 max|ref|=5.463e+01 rel=6.328e-07 pcc64=1.0000000000 1-pcc64=5.306e-12
+[numeric] patch_first-synthetic-S1       cache_17                     max|d|=5.207e-04 max|ref|=5.737e+01 rel=9.077e-06 pcc64=1.0000000000 1-pcc64=1.387e-11
+[numeric] patch_first-synthetic-S1       cache_23                     max|d|=6.714e-04 max|ref|=2.086e+02 rel=3.218e-06 pcc64=1.0000000000 1-pcc64=1.061e-11
+[numeric] patch_first-synthetic-S1       pose_enc                     max|d|=7.153e-07 max|ref|=1.367e+00 rel=5.233e-07 pcc64=1.0000000000 1-pcc64=1.421e-14
+[numeric] patch_first-synthetic-S1       depth                        max|d|=3.588e-01 max|ref|=9.347e-01 rel=3.838e-01 pcc64=0.9364311311 1-pcc64=6.357e-02
+[numeric] patch_first-synthetic-S1       depth_conf                   max|d|=6.649e-02 max|ref|=1.173e+00 rel=5.669e-02 pcc64=0.8529427505 1-pcc64=1.471e-01
+[numeric] patch_first-synthetic-S1       camera_and_register_tokens   max|d|=3.662e-04 max|ref|=2.086e+02 rel=1.755e-06 pcc64=1.0000000000 1-pcc64=5.254e-12
+F[numeric] patch_first-synthetic-S2       graph forward 5.0 s (order patch_first)
+[numeric] patch_first-synthetic-S2       bb_tokens_in                 max|d|=2.766e-05 max|ref|=8.781e+00 rel=3.150e-06 pcc64=1.0000000000 1-pcc64=2.005e-13
+[numeric] patch_first-synthetic-S2       bb_out_norm                  max|d|=9.865e-06 max|ref|=1.569e+01 rel=6.287e-07 pcc64=1.0000000000 1-pcc64=8.757e-12
+[numeric] patch_first-synthetic-S2       agg_tokens_in                max|d|=9.865e-06 max|ref|=2.565e+00 rel=3.846e-06 pcc64=1.0000000000 1-pcc64=8.881e-12
+[numeric] patch_first-synthetic-S2       cache_04                     max|d|=2.956e-05 max|ref|=6.299e+01 rel=4.693e-07 pcc64=1.0000000000 1-pcc64=3.757e-12
+[numeric] patch_first-synthetic-S2       cache_11                     max|d|=8.011e-05 max|ref|=5.461e+01 rel=1.467e-06 pcc64=1.0000000000 1-pcc64=6.203e-12
+[numeric] patch_first-synthetic-S2       cache_17                     max|d|=7.267e-04 max|ref|=5.654e+01 rel=1.285e-05 pcc64=1.0000000000 1-pcc64=2.402e-11
+[numeric] patch_first-synthetic-S2       cache_23                     max|d|=9.995e-04 max|ref|=2.091e+02 rel=4.779e-06 pcc64=1.0000000000 1-pcc64=1.207e-11
+[numeric] patch_first-synthetic-S2       pose_enc                     max|d|=3.099e-06 max|ref|=1.148e+00 rel=2.700e-06 pcc64=1.0000000000 1-pcc64=7.635e-13
+[numeric] patch_first-synthetic-S2       depth                        max|d|=3.743e-01 max|ref|=9.111e-01 rel=4.109e-01 pcc64=0.9510264140 1-pcc64=4.897e-02
+[numeric] patch_first-synthetic-S2       depth_conf                   max|d|=6.354e-02 max|ref|=1.173e+00 rel=5.418e-02 pcc64=0.7966936606 1-pcc64=2.033e-01
+[numeric] patch_first-synthetic-S2       camera_and_register_tokens   max|d|=3.967e-04 max|ref|=2.091e+02 rel=1.897e-06 pcc64=1.0000000000 1-pcc64=6.024e-12
+F[numeric] special_first-real-S4          graph forward 11.7 s (order special_first)
+[numeric] special_first-real-S4          bb_tokens_in                 max|d|=2.575e-05 max|ref|=1.150e+01 rel=2.238e-06 pcc64=1.0000000000 1-pcc64=3.062e-13
+[numeric] special_first-real-S4          bb_out_norm                  max|d|=8.357e-05 max|ref|=1.569e+01 rel=5.326e-06 pcc64=0.9999999999 1-pcc64=5.993e-11
+[numeric] special_first-real-S4          agg_tokens_in                max|d|=8.357e-05 max|ref|=2.981e+00 rel=2.803e-05 pcc64=0.9999999999 1-pcc64=6.194e-11
+[numeric] special_first-real-S4          cache_04                     max|d|=1.693e-04 max|ref|=6.400e+01 rel=2.645e-06 pcc64=1.0000000000 1-pcc64=2.827e-11
+[numeric] special_first-real-S4          cache_11                     max|d|=3.586e-04 max|ref|=5.653e+01 rel=6.343e-06 pcc64=0.9999999999 1-pcc64=7.849e-11
+[numeric] special_first-real-S4          cache_17                     max|d|=7.153e-03 max|ref|=5.765e+01 rel=1.241e-04 pcc64=0.9999999993 1-pcc64=6.683e-10
+[numeric] special_first-real-S4          cache_23                     max|d|=6.607e-03 max|ref|=2.348e+02 rel=2.814e-05 pcc64=0.9999999999 1-pcc64=7.564e-11
+[numeric] special_first-real-S4          pose_enc                     max|d|=5.960e-07 max|ref|=1.045e+00 rel=5.704e-07 pcc64=1.0000000000 1-pcc64=2.753e-14
+[numeric] special_first-real-S4          depth                        max|d|=2.629e+01 max|ref|=2.738e+01 rel=9.603e-01 pcc64=0.4017781539 1-pcc64=5.982e-01
+[numeric] special_first-real-S4          depth_conf                   max|d|=4.854e+00 max|ref|=6.586e+00 rel=7.369e-01 pcc64=0.2605163000 1-pcc64=7.395e-01
+[numeric] special_first-real-S4          camera_and_register_tokens   max|d|=4.425e-04 max|ref|=2.348e+02 rel=1.885e-06 pcc64=1.0000000000 1-pcc64=4.503e-12
+F[numeric] TOKEN_ORDER-synthetic-S1       graph forward 2.0 s (order special_first)
+[numeric] TOKEN_ORDER-synthetic-S1       bb_tokens_in                 max|d|=2.384e-05 max|ref|=8.781e+00 rel=2.715e-06 pcc64=1.0000000000 1-pcc64=2.072e-13
+[numeric] TOKEN_ORDER-synthetic-S1       bb_out_norm                  max|d|=8.255e-06 max|ref|=1.569e+01 rel=5.261e-07 pcc64=1.0000000000 1-pcc64=8.563e-12
+[numeric] TOKEN_ORDER-synthetic-S1       agg_tokens_in                max|d|=8.255e-06 max|ref|=2.565e+00 rel=3.218e-06 pcc64=1.0000000000 1-pcc64=8.688e-12
+[numeric] TOKEN_ORDER-synthetic-S1       cache_04                     max|d|=2.670e-05 max|ref|=6.305e+01 rel=4.235e-07 pcc64=1.0000000000 1-pcc64=3.764e-12
+[numeric] TOKEN_ORDER-synthetic-S1       cache_11                     max|d|=5.722e-05 max|ref|=5.463e+01 rel=1.047e-06 pcc64=1.0000000000 1-pcc64=5.514e-12
+[numeric] TOKEN_ORDER-synthetic-S1       cache_17                     max|d|=4.826e-04 max|ref|=5.737e+01 rel=8.412e-06 pcc64=1.0000000000 1-pcc64=1.407e-11
+[numeric] TOKEN_ORDER-synthetic-S1       cache_23                     max|d|=6.409e-04 max|ref|=2.086e+02 rel=3.072e-06 pcc64=1.0000000000 1-pcc64=1.063e-11
+[numeric] TOKEN_ORDER-synthetic-S1       pose_enc                     max|d|=8.345e-07 max|ref|=1.367e+00 rel=6.105e-07 pcc64=1.0000000000 1-pcc64=1.743e-14
+[numeric] TOKEN_ORDER-synthetic-S1       depth                        max|d|=3.588e-01 max|ref|=9.347e-01 rel=3.838e-01 pcc64=0.9364312356 1-pcc64=6.357e-02
+[numeric] TOKEN_ORDER-synthetic-S1       depth_conf                   max|d|=6.649e-02 max|ref|=1.173e+00 rel=5.669e-02 pcc64=0.8529428208 1-pcc64=1.471e-01
+[numeric] TOKEN_ORDER-synthetic-S1       camera_and_register_tokens   max|d|=3.662e-04 max|ref|=2.086e+02 rel=1.755e-06 pcc64=1.0000000000 1-pcc64=5.265e-12
+F.
+=================================== FAILURES ===================================
+____________ test_graph_matches_golden[special_first-synthetic-S1] _____________
+
+ports = <function ports.<locals>.get at 0x701cf6193ac0>, order = 'special_first'
+kind = 'synthetic', S = 1
+
+    @CASE
+    def test_graph_matches_golden(ports, order, kind, S):
+        g = _golden(kind, S)
+        port = ports(order)
+        assert port.order == K.resolve_order(order)
+        tag = _case_id(order, kind, S)
+        port.taps = {}
+        t0 = time.perf_counter()
+        try:
+            out = port(g["images"].float())
+            taps = port.taps
+        finally:
+            port.taps = None
+        print(f"[numeric] {tag:30s} graph forward {time.perf_counter() - t0:.1f} s (order {port.order})")
+        o = port.order
+        pairs = [("bb_tokens_in", T.from_port_order(taps["bb_tokens_in"], K.BB_N_SPECIAL, o)),
+                 ("bb_out_norm", T.from_port_order(taps["bb_out_norm"], K.BB_N_SPECIAL, o)),
+                 ("agg_tokens_in", T.from_port_order(taps["agg_tokens_in"], K.AGG_N_SPECIAL, o))]
+        pairs += [(f"cache_{i:02d}", T.from_port_order(taps[f"cache_{i:02d}"], K.AGG_N_SPECIAL, o)) for i in K.CACHE_LAYERS]
+        pairs += [(k, out[k]) for k in gio.OUT_KEYS]
+        failures = [f for f in (_compare(tag, name, got, g[name].float()) for name, got in pairs) if f]
+>       assert not failures, f"numeric graph mismatch ({tag}): " + " || ".join(failures)
+E       AssertionError: numeric graph mismatch (special_first-synthetic-S1): depth: rel=3.838e-01 (max 6e-04), 1-pcc64=6.357e-02 (max 1e-09) || depth_conf: rel=5.669e-02 (max 6e-04), 1-pcc64=1.471e-01 (max 1e-09)
+E       assert not ['depth: rel=3.838e-01 (max 6e-04), 1-pcc64=6.357e-02 (max 1e-09)', 'depth_conf: rel=5.669e-02 (max 6e-04), 1-pcc64=1.471e-01 (max 1e-09)']
+
+models/tests/test_omega_graph_numeric.py:340: AssertionError
+____________ test_graph_matches_golden[special_first-synthetic-S2] _____________
+
+ports = <function ports.<locals>.get at 0x701cf6193ac0>, order = 'special_first'
+kind = 'synthetic', S = 2
+
+    @CASE
+    def test_graph_matches_golden(ports, order, kind, S):
+        g = _golden(kind, S)
+        port = ports(order)
+        assert port.order == K.resolve_order(order)
+        tag = _case_id(order, kind, S)
+        port.taps = {}
+        t0 = time.perf_counter()
+        try:
+            out = port(g["images"].float())
+            taps = port.taps
+        finally:
+            port.taps = None
+        print(f"[numeric] {tag:30s} graph forward {time.perf_counter() - t0:.1f} s (order {port.order})")
+        o = port.order
+        pairs = [("bb_tokens_in", T.from_port_order(taps["bb_tokens_in"], K.BB_N_SPECIAL, o)),
+                 ("bb_out_norm", T.from_port_order(taps["bb_out_norm"], K.BB_N_SPECIAL, o)),
+                 ("agg_tokens_in", T.from_port_order(taps["agg_tokens_in"], K.AGG_N_SPECIAL, o))]
+        pairs += [(f"cache_{i:02d}", T.from_port_order(taps[f"cache_{i:02d}"], K.AGG_N_SPECIAL, o)) for i in K.CACHE_LAYERS]
+        pairs += [(k, out[k]) for k in gio.OUT_KEYS]
+        failures = [f for f in (_compare(tag, name, got, g[name].float()) for name, got in pairs) if f]
+>       assert not failures, f"numeric graph mismatch ({tag}): " + " || ".join(failures)
+E       AssertionError: numeric graph mismatch (special_first-synthetic-S2): depth: rel=4.109e-01 (max 6e-04), 1-pcc64=4.897e-02 (max 1e-09) || depth_conf: rel=5.418e-02 (max 6e-04), 1-pcc64=2.033e-01 (max 1e-09)
+E       assert not ['depth: rel=4.109e-01 (max 6e-04), 1-pcc64=4.897e-02 (max 1e-09)', 'depth_conf: rel=5.418e-02 (max 6e-04), 1-pcc64=2.033e-01 (max 1e-09)']
+
+models/tests/test_omega_graph_numeric.py:340: AssertionError
+_____________ test_graph_matches_golden[patch_first-synthetic-S1] ______________
+
+ports = <function ports.<locals>.get at 0x701cf6193ac0>, order = 'patch_first'
+kind = 'synthetic', S = 1
+
+    @CASE
+    def test_graph_matches_golden(ports, order, kind, S):
+        g = _golden(kind, S)
+        port = ports(order)
+        assert port.order == K.resolve_order(order)
+        tag = _case_id(order, kind, S)
+        port.taps = {}
+        t0 = time.perf_counter()
+        try:
+            out = port(g["images"].float())
+            taps = port.taps
+        finally:
+            port.taps = None
+        print(f"[numeric] {tag:30s} graph forward {time.perf_counter() - t0:.1f} s (order {port.order})")
+        o = port.order
+        pairs = [("bb_tokens_in", T.from_port_order(taps["bb_tokens_in"], K.BB_N_SPECIAL, o)),
+                 ("bb_out_norm", T.from_port_order(taps["bb_out_norm"], K.BB_N_SPECIAL, o)),
+                 ("agg_tokens_in", T.from_port_order(taps["agg_tokens_in"], K.AGG_N_SPECIAL, o))]
+        pairs += [(f"cache_{i:02d}", T.from_port_order(taps[f"cache_{i:02d}"], K.AGG_N_SPECIAL, o)) for i in K.CACHE_LAYERS]
+        pairs += [(k, out[k]) for k in gio.OUT_KEYS]
+        failures = [f for f in (_compare(tag, name, got, g[name].float()) for name, got in pairs) if f]
+>       assert not failures, f"numeric graph mismatch ({tag}): " + " || ".join(failures)
+E       AssertionError: numeric graph mismatch (patch_first-synthetic-S1): depth: rel=3.838e-01 (max 6e-04), 1-pcc64=6.357e-02 (max 1e-09) || depth_conf: rel=5.669e-02 (max 6e-04), 1-pcc64=1.471e-01 (max 1e-09)
+E       assert not ['depth: rel=3.838e-01 (max 6e-04), 1-pcc64=6.357e-02 (max 1e-09)', 'depth_conf: rel=5.669e-02 (max 6e-04), 1-pcc64=1.471e-01 (max 1e-09)']
+
+models/tests/test_omega_graph_numeric.py:340: AssertionError
+_____________ test_graph_matches_golden[patch_first-synthetic-S2] ______________
+
+ports = <function ports.<locals>.get at 0x701cf6193ac0>, order = 'patch_first'
+kind = 'synthetic', S = 2
+
+    @CASE
+    def test_graph_matches_golden(ports, order, kind, S):
+        g = _golden(kind, S)
+        port = ports(order)
+        assert port.order == K.resolve_order(order)
+        tag = _case_id(order, kind, S)
+        port.taps = {}
+        t0 = time.perf_counter()
+        try:
+            out = port(g["images"].float())
+            taps = port.taps
+        finally:
+            port.taps = None
+        print(f"[numeric] {tag:30s} graph forward {time.perf_counter() - t0:.1f} s (order {port.order})")
+        o = port.order
+        pairs = [("bb_tokens_in", T.from_port_order(taps["bb_tokens_in"], K.BB_N_SPECIAL, o)),
+                 ("bb_out_norm", T.from_port_order(taps["bb_out_norm"], K.BB_N_SPECIAL, o)),
+                 ("agg_tokens_in", T.from_port_order(taps["agg_tokens_in"], K.AGG_N_SPECIAL, o))]
+        pairs += [(f"cache_{i:02d}", T.from_port_order(taps[f"cache_{i:02d}"], K.AGG_N_SPECIAL, o)) for i in K.CACHE_LAYERS]
+        pairs += [(k, out[k]) for k in gio.OUT_KEYS]
+        failures = [f for f in (_compare(tag, name, got, g[name].float()) for name, got in pairs) if f]
+>       assert not failures, f"numeric graph mismatch ({tag}): " + " || ".join(failures)
+E       AssertionError: numeric graph mismatch (patch_first-synthetic-S2): depth: rel=4.109e-01 (max 6e-04), 1-pcc64=4.897e-02 (max 1e-09) || depth_conf: rel=5.418e-02 (max 6e-04), 1-pcc64=2.033e-01 (max 1e-09)
+E       assert not ['depth: rel=4.109e-01 (max 6e-04), 1-pcc64=4.897e-02 (max 1e-09)', 'depth_conf: rel=5.418e-02 (max 6e-04), 1-pcc64=2.033e-01 (max 1e-09)']
+
+models/tests/test_omega_graph_numeric.py:340: AssertionError
+_______________ test_graph_matches_golden[special_first-real-S4] _______________
+
+ports = <function ports.<locals>.get at 0x701cf6193ac0>, order = 'special_first'
+kind = 'real', S = 4
+
+    @CASE
+    def test_graph_matches_golden(ports, order, kind, S):
+        g = _golden(kind, S)
+        port = ports(order)
+        assert port.order == K.resolve_order(order)
+        tag = _case_id(order, kind, S)
+        port.taps = {}
+        t0 = time.perf_counter()
+        try:
+            out = port(g["images"].float())
+            taps = port.taps
+        finally:
+            port.taps = None
+        print(f"[numeric] {tag:30s} graph forward {time.perf_counter() - t0:.1f} s (order {port.order})")
+        o = port.order
+        pairs = [("bb_tokens_in", T.from_port_order(taps["bb_tokens_in"], K.BB_N_SPECIAL, o)),
+                 ("bb_out_norm", T.from_port_order(taps["bb_out_norm"], K.BB_N_SPECIAL, o)),
+                 ("agg_tokens_in", T.from_port_order(taps["agg_tokens_in"], K.AGG_N_SPECIAL, o))]
+        pairs += [(f"cache_{i:02d}", T.from_port_order(taps[f"cache_{i:02d}"], K.AGG_N_SPECIAL, o)) for i in K.CACHE_LAYERS]
+        pairs += [(k, out[k]) for k in gio.OUT_KEYS]
+        failures = [f for f in (_compare(tag, name, got, g[name].float()) for name, got in pairs) if f]
+>       assert not failures, f"numeric graph mismatch ({tag}): " + " || ".join(failures)
+E       AssertionError: numeric graph mismatch (special_first-real-S4): depth: rel=9.603e-01 (max 6e-04), 1-pcc64=5.982e-01 (max 1e-09) || depth_conf: rel=7.369e-01 (max 6e-04), 1-pcc64=7.395e-01 (max 1e-09)
+E       assert not ['depth: rel=9.603e-01 (max 6e-04), 1-pcc64=5.982e-01 (max 1e-09)', 'depth_conf: rel=7.369e-01 (max 6e-04), 1-pcc64=7.395e-01 (max 1e-09)']
+
+models/tests/test_omega_graph_numeric.py:340: AssertionError
+_____________ test_graph_matches_golden[TOKEN_ORDER-synthetic-S1] ______________
+
+ports = <function ports.<locals>.get at 0x701cf6193ac0>, order = None
+kind = 'synthetic', S = 1
+
+    @CASE
+    def test_graph_matches_golden(ports, order, kind, S):
+        g = _golden(kind, S)
+        port = ports(order)
+        assert port.order == K.resolve_order(order)
+        tag = _case_id(order, kind, S)
+        port.taps = {}
+        t0 = time.perf_counter()
+        try:
+            out = port(g["images"].float())
+            taps = port.taps
+        finally:
+            port.taps = None
+        print(f"[numeric] {tag:30s} graph forward {time.perf_counter() - t0:.1f} s (order {port.order})")
+        o = port.order
+        pairs = [("bb_tokens_in", T.from_port_order(taps["bb_tokens_in"], K.BB_N_SPECIAL, o)),
+                 ("bb_out_norm", T.from_port_order(taps["bb_out_norm"], K.BB_N_SPECIAL, o)),
+                 ("agg_tokens_in", T.from_port_order(taps["agg_tokens_in"], K.AGG_N_SPECIAL, o))]
+        pairs += [(f"cache_{i:02d}", T.from_port_order(taps[f"cache_{i:02d}"], K.AGG_N_SPECIAL, o)) for i in K.CACHE_LAYERS]
+        pairs += [(k, out[k]) for k in gio.OUT_KEYS]
+        failures = [f for f in (_compare(tag, name, got, g[name].float()) for name, got in pairs) if f]
+>       assert not failures, f"numeric graph mismatch ({tag}): " + " || ".join(failures)
+E       AssertionError: numeric graph mismatch (TOKEN_ORDER-synthetic-S1): depth: rel=3.838e-01 (max 6e-04), 1-pcc64=6.357e-02 (max 1e-09) || depth_conf: rel=5.669e-02 (max 6e-04), 1-pcc64=1.471e-01 (max 1e-09)
+E       assert not ['depth: rel=3.838e-01 (max 6e-04), 1-pcc64=6.357e-02 (max 1e-09)', 'depth_conf: rel=5.669e-02 (max 6e-04), 1-pcc64=1.471e-01 (max 1e-09)']
+
+models/tests/test_omega_graph_numeric.py:340: AssertionError
+=========================== short test summary info ============================
+FAILED models/tests/test_omega_graph_numeric.py::test_graph_matches_golden[special_first-synthetic-S1]
+FAILED models/tests/test_omega_graph_numeric.py::test_graph_matches_golden[special_first-synthetic-S2]
+FAILED models/tests/test_omega_graph_numeric.py::test_graph_matches_golden[patch_first-synthetic-S1]
+FAILED models/tests/test_omega_graph_numeric.py::test_graph_matches_golden[patch_first-synthetic-S2]
+FAILED models/tests/test_omega_graph_numeric.py::test_graph_matches_golden[special_first-real-S4]
+FAILED models/tests/test_omega_graph_numeric.py::test_graph_matches_golden[TOKEN_ORDER-synthetic-S1]
+6 failed, 14 passed in 45.82s
+# D5 exit 1 end 19:08:54
+
+######## D3
+# D3 start 19:08:54
+.[numeric] stage1 = placeholder (자리 구현 기준)
+[numeric] port order='special_first' -> special_first built in 2.2 s
+[numeric] special_first-synthetic-S1     stage1 assemble vs agg_tokens_in: 0 elements differ (rows in port order: [])
+.[numeric] special_first-synthetic-S2     stage1 assemble vs agg_tokens_in: 0 elements differ (rows in port order: [])
+.[numeric] port order='patch_first' -> patch_first built in 2.4 s
+[numeric] patch_first-synthetic-S1       stage1 assemble vs agg_tokens_in: 0 elements differ (rows in port order: [])
+.[numeric] patch_first-synthetic-S2       stage1 assemble vs agg_tokens_in: 0 elements differ (rows in port order: [])
+.[numeric] special_first-real-S4          stage1 assemble vs agg_tokens_in: 0 elements differ (rows in port order: [])
+.[numeric] port order=None -> special_first built in 2.4 s
+[numeric] TOKEN_ORDER-synthetic-S1       stage1 assemble vs agg_tokens_in: 0 elements differ (rows in port order: [])
+.[numeric] special_first-synthetic-S1     stage1 register patch rows bit-identical to the input: True
+[numeric] special_first-synthetic-S1     reg2_special_rows            max|d|=9.505e-02 max|ref|=4.754e+01 rel=1.999e-03 pcc64=0.9999654322 1-pcc64=3.457e-05
+F[numeric] special_first-synthetic-S2     stage1 register patch rows bit-identical to the input: True
+[numeric] special_first-synthetic-S2     reg2_special_rows            max|d|=1.116e-01 max|ref|=4.751e+01 rel=2.350e-03 pcc64=0.9999569346 1-pcc64=4.307e-05
+F[numeric] patch_first-synthetic-S1       stage1 register patch rows bit-identical to the input: True
+[numeric] patch_first-synthetic-S1       reg2_special_rows            max|d|=9.505e-02 max|ref|=4.754e+01 rel=1.999e-03 pcc64=0.9999654322 1-pcc64=3.457e-05
+F[numeric] patch_first-synthetic-S2       stage1 register patch rows bit-identical to the input: True
+[numeric] patch_first-synthetic-S2       reg2_special_rows            max|d|=1.116e-01 max|ref|=4.751e+01 rel=2.350e-03 pcc64=0.9999569346 1-pcc64=4.307e-05
+F[numeric] special_first-real-S4          stage1 register patch rows bit-identical to the input: True
+[numeric] special_first-real-S4          reg2_special_rows            max|d|=7.167e-02 max|ref|=4.884e+01 rel=1.468e-03 pcc64=0.9999824604 1-pcc64=1.754e-05
+F[numeric] TOKEN_ORDER-synthetic-S1       stage1 register patch rows bit-identical to the input: True
+[numeric] TOKEN_ORDER-synthetic-S1       reg2_special_rows            max|d|=9.505e-02 max|ref|=4.754e+01 rel=1.999e-03 pcc64=0.9999654322 1-pcc64=3.457e-05
+F[numeric] special_first-synthetic-S1     graph forward 2.1 s (order special_first)
+[numeric] special_first-synthetic-S1     bb_tokens_in                 max|d|=2.384e-05 max|ref|=8.781e+00 rel=2.715e-06 pcc64=1.0000000000 1-pcc64=2.072e-13
+[numeric] special_first-synthetic-S1     bb_out_norm                  max|d|=8.255e-06 max|ref|=1.569e+01 rel=5.261e-07 pcc64=1.0000000000 1-pcc64=8.563e-12
+[numeric] special_first-synthetic-S1     agg_tokens_in                max|d|=8.255e-06 max|ref|=2.565e+00 rel=3.218e-06 pcc64=1.0000000000 1-pcc64=8.688e-12
+[numeric] special_first-synthetic-S1     cache_04                     max|d|=1.139e+00 max|ref|=6.305e+01 rel=1.806e-02 pcc64=0.9977839752 1-pcc64=2.216e-03
+[numeric] special_first-synthetic-S1     cache_11                     max|d|=8.147e-01 max|ref|=5.463e+01 rel=1.491e-02 pcc64=0.9931907986 1-pcc64=6.809e-03
+[numeric] special_first-synthetic-S1     cache_17                     max|d|=4.440e+00 max|ref|=5.737e+01 rel=7.741e-02 pcc64=0.9812885988 1-pcc64=1.871e-02
+[numeric] special_first-synthetic-S1     cache_23                     max|d|=2.021e+01 max|ref|=2.086e+02 rel=9.686e-02 pcc64=0.9952442275 1-pcc64=4.756e-03
+[numeric] special_first-synthetic-S1     pose_enc                     max|d|=1.648e-01 max|ref|=1.367e+00 rel=1.205e-01 pcc64=0.9969931722 1-pcc64=3.007e-03
+[numeric] special_first-synthetic-S1     depth                        max|d|=6.448e-02 max|ref|=9.347e-01 rel=6.899e-02 pcc64=0.9951436600 1-pcc64=4.856e-03
+[numeric] special_first-synthetic-S1     depth_conf                   max|d|=1.387e-02 max|ref|=1.173e+00 rel=1.183e-02 pcc64=0.9831135035 1-pcc64=1.689e-02
+[numeric] special_first-synthetic-S1     camera_and_register_tokens   max|d|=2.021e+01 max|ref|=2.086e+02 rel=9.686e-02 pcc64=0.9917878550 1-pcc64=8.212e-03
+F[numeric] special_first-synthetic-S2     graph forward 4.9 s (order special_first)
+[numeric] special_first-synthetic-S2     bb_tokens_in                 max|d|=2.766e-05 max|ref|=8.781e+00 rel=3.150e-06 pcc64=1.0000000000 1-pcc64=2.005e-13
+[numeric] special_first-synthetic-S2     bb_out_norm                  max|d|=1.097e-05 max|ref|=1.569e+01 rel=6.989e-07 pcc64=1.0000000000 1-pcc64=8.750e-12
+[numeric] special_first-synthetic-S2     agg_tokens_in                max|d|=1.097e-05 max|ref|=2.565e+00 rel=4.276e-06 pcc64=1.0000000000 1-pcc64=8.870e-12
+[numeric] special_first-synthetic-S2     cache_04                     max|d|=1.201e+00 max|ref|=6.299e+01 rel=1.906e-02 pcc64=0.9978325795 1-pcc64=2.167e-03
+[numeric] special_first-synthetic-S2     cache_11                     max|d|=9.465e-01 max|ref|=5.461e+01 rel=1.733e-02 pcc64=0.9932124250 1-pcc64=6.788e-03
+[numeric] special_first-synthetic-S2     cache_17                     max|d|=6.672e+00 max|ref|=5.654e+01 rel=1.180e-01 pcc64=0.9806481978 1-pcc64=1.935e-02
+[numeric] special_first-synthetic-S2     cache_23                     max|d|=1.914e+01 max|ref|=2.091e+02 rel=9.153e-02 pcc64=0.9953489562 1-pcc64=4.651e-03
+[numeric] special_first-synthetic-S2     pose_enc                     max|d|=6.020e-02 max|ref|=1.148e+00 rel=5.245e-02 pcc64=0.9997355195 1-pcc64=2.645e-04
+[numeric] special_first-synthetic-S2     depth                        max|d|=6.621e-02 max|ref|=9.111e-01 rel=7.268e-02 pcc64=0.9961827365 1-pcc64=3.817e-03
+[numeric] special_first-synthetic-S2     depth_conf                   max|d|=1.512e-02 max|ref|=1.173e+00 rel=1.289e-02 pcc64=0.9812552382 1-pcc64=1.874e-02
+[numeric] special_first-synthetic-S2     camera_and_register_tokens   max|d|=1.914e+01 max|ref|=2.091e+02 rel=9.153e-02 pcc64=0.9953851216 1-pcc64=4.615e-03
+F[numeric] patch_first-synthetic-S1       graph forward 2.2 s (order patch_first)
+[numeric] patch_first-synthetic-S1       bb_tokens_in                 max|d|=2.384e-05 max|ref|=8.781e+00 rel=2.715e-06 pcc64=1.0000000000 1-pcc64=2.072e-13
+[numeric] patch_first-synthetic-S1       bb_out_norm                  max|d|=7.719e-06 max|ref|=1.569e+01 rel=4.919e-07 pcc64=1.0000000000 1-pcc64=8.398e-12
+[numeric] patch_first-synthetic-S1       agg_tokens_in                max|d|=6.914e-06 max|ref|=2.565e+00 rel=2.696e-06 pcc64=1.0000000000 1-pcc64=8.519e-12
+[numeric] patch_first-synthetic-S1       cache_04                     max|d|=1.139e+00 max|ref|=6.305e+01 rel=1.806e-02 pcc64=0.9977839747 1-pcc64=2.216e-03
+[numeric] patch_first-synthetic-S1       cache_11                     max|d|=8.147e-01 max|ref|=5.463e+01 rel=1.491e-02 pcc64=0.9931907966 1-pcc64=6.809e-03
+[numeric] patch_first-synthetic-S1       cache_17                     max|d|=4.440e+00 max|ref|=5.737e+01 rel=7.740e-02 pcc64=0.9812886086 1-pcc64=1.871e-02
+[numeric] patch_first-synthetic-S1       cache_23                     max|d|=2.021e+01 max|ref|=2.086e+02 rel=9.686e-02 pcc64=0.9952442292 1-pcc64=4.756e-03
+[numeric] patch_first-synthetic-S1       pose_enc                     max|d|=1.648e-01 max|ref|=1.367e+00 rel=1.205e-01 pcc64=0.9969931638 1-pcc64=3.007e-03
+[numeric] patch_first-synthetic-S1       depth                        max|d|=6.448e-02 max|ref|=9.347e-01 rel=6.899e-02 pcc64=0.9951436802 1-pcc64=4.856e-03
+[numeric] patch_first-synthetic-S1       depth_conf                   max|d|=1.387e-02 max|ref|=1.173e+00 rel=1.183e-02 pcc64=0.9831135563 1-pcc64=1.689e-02
+[numeric] patch_first-synthetic-S1       camera_and_register_tokens   max|d|=2.021e+01 max|ref|=2.086e+02 rel=9.686e-02 pcc64=0.9917878565 1-pcc64=8.212e-03
+F[numeric] patch_first-synthetic-S2       graph forward 4.9 s (order patch_first)
+[numeric] patch_first-synthetic-S2       bb_tokens_in                 max|d|=2.766e-05 max|ref|=8.781e+00 rel=3.150e-06 pcc64=1.0000000000 1-pcc64=2.005e-13
+[numeric] patch_first-synthetic-S2       bb_out_norm                  max|d|=9.865e-06 max|ref|=1.569e+01 rel=6.287e-07 pcc64=1.0000000000 1-pcc64=8.757e-12
+[numeric] patch_first-synthetic-S2       agg_tokens_in                max|d|=9.865e-06 max|ref|=2.565e+00 rel=3.846e-06 pcc64=1.0000000000 1-pcc64=8.881e-12
+[numeric] patch_first-synthetic-S2       cache_04                     max|d|=1.201e+00 max|ref|=6.299e+01 rel=1.906e-02 pcc64=0.9978325801 1-pcc64=2.167e-03
+[numeric] patch_first-synthetic-S2       cache_11                     max|d|=9.465e-01 max|ref|=5.461e+01 rel=1.733e-02 pcc64=0.9932124260 1-pcc64=6.788e-03
+[numeric] patch_first-synthetic-S2       cache_17                     max|d|=6.672e+00 max|ref|=5.654e+01 rel=1.180e-01 pcc64=0.9806481899 1-pcc64=1.935e-02
+[numeric] patch_first-synthetic-S2       cache_23                     max|d|=1.914e+01 max|ref|=2.091e+02 rel=9.153e-02 pcc64=0.9953489546 1-pcc64=4.651e-03
+[numeric] patch_first-synthetic-S2       pose_enc                     max|d|=6.020e-02 max|ref|=1.148e+00 rel=5.245e-02 pcc64=0.9997355193 1-pcc64=2.645e-04
+[numeric] patch_first-synthetic-S2       depth                        max|d|=6.621e-02 max|ref|=9.111e-01 rel=7.268e-02 pcc64=0.9961827427 1-pcc64=3.817e-03
+[numeric] patch_first-synthetic-S2       depth_conf                   max|d|=1.512e-02 max|ref|=1.173e+00 rel=1.289e-02 pcc64=0.9812552816 1-pcc64=1.874e-02
+[numeric] patch_first-synthetic-S2       camera_and_register_tokens   max|d|=1.914e+01 max|ref|=2.091e+02 rel=9.153e-02 pcc64=0.9953851208 1-pcc64=4.615e-03
+F[numeric] special_first-real-S4          graph forward 12.4 s (order special_first)
+[numeric] special_first-real-S4          bb_tokens_in                 max|d|=2.575e-05 max|ref|=1.150e+01 rel=2.238e-06 pcc64=1.0000000000 1-pcc64=3.062e-13
+[numeric] special_first-real-S4          bb_out_norm                  max|d|=8.357e-05 max|ref|=1.569e+01 rel=5.326e-06 pcc64=0.9999999999 1-pcc64=5.993e-11
+[numeric] special_first-real-S4          agg_tokens_in                max|d|=8.357e-05 max|ref|=2.981e+00 rel=2.803e-05 pcc64=0.9999999999 1-pcc64=6.194e-11
+[numeric] special_first-real-S4          cache_04                     max|d|=1.274e+00 max|ref|=6.400e+01 rel=1.991e-02 pcc64=0.9972851746 1-pcc64=2.715e-03
+[numeric] special_first-real-S4          cache_11                     max|d|=1.304e+00 max|ref|=5.653e+01 rel=2.307e-02 pcc64=0.9913302761 1-pcc64=8.670e-03
+[numeric] special_first-real-S4          cache_17                     max|d|=9.023e+00 max|ref|=5.765e+01 rel=1.565e-01 pcc64=0.9883452201 1-pcc64=1.165e-02
+[numeric] special_first-real-S4          cache_23                     max|d|=1.722e+01 max|ref|=2.348e+02 rel=7.335e-02 pcc64=0.9951073828 1-pcc64=4.893e-03
+[numeric] special_first-real-S4          pose_enc                     max|d|=4.187e-02 max|ref|=1.045e+00 rel=4.007e-02 pcc64=0.9998660663 1-pcc64=1.339e-04
+[numeric] special_first-real-S4          depth                        max|d|=7.641e+00 max|ref|=2.738e+01 rel=2.791e-01 pcc64=0.9968901128 1-pcc64=3.110e-03
+[numeric] special_first-real-S4          depth_conf                   max|d|=8.718e-01 max|ref|=6.586e+00 rel=1.324e-01 pcc64=0.9942132329 1-pcc64=5.787e-03
+[numeric] special_first-real-S4          camera_and_register_tokens   max|d|=1.561e+01 max|ref|=2.348e+02 rel=6.649e-02 pcc64=0.9970458700 1-pcc64=2.954e-03
+F[numeric] TOKEN_ORDER-synthetic-S1       graph forward 2.0 s (order special_first)
+[numeric] TOKEN_ORDER-synthetic-S1       bb_tokens_in                 max|d|=2.384e-05 max|ref|=8.781e+00 rel=2.715e-06 pcc64=1.0000000000 1-pcc64=2.072e-13
+[numeric] TOKEN_ORDER-synthetic-S1       bb_out_norm                  max|d|=8.255e-06 max|ref|=1.569e+01 rel=5.261e-07 pcc64=1.0000000000 1-pcc64=8.563e-12
+[numeric] TOKEN_ORDER-synthetic-S1       agg_tokens_in                max|d|=8.255e-06 max|ref|=2.565e+00 rel=3.218e-06 pcc64=1.0000000000 1-pcc64=8.688e-12
+[numeric] TOKEN_ORDER-synthetic-S1       cache_04                     max|d|=1.139e+00 max|ref|=6.305e+01 rel=1.806e-02 pcc64=0.9977839752 1-pcc64=2.216e-03
+[numeric] TOKEN_ORDER-synthetic-S1       cache_11                     max|d|=8.147e-01 max|ref|=5.463e+01 rel=1.491e-02 pcc64=0.9931907986 1-pcc64=6.809e-03
+[numeric] TOKEN_ORDER-synthetic-S1       cache_17                     max|d|=4.440e+00 max|ref|=5.737e+01 rel=7.741e-02 pcc64=0.9812885988 1-pcc64=1.871e-02
+[numeric] TOKEN_ORDER-synthetic-S1       cache_23                     max|d|=2.021e+01 max|ref|=2.086e+02 rel=9.686e-02 pcc64=0.9952442275 1-pcc64=4.756e-03
+[numeric] TOKEN_ORDER-synthetic-S1       pose_enc                     max|d|=1.648e-01 max|ref|=1.367e+00 rel=1.205e-01 pcc64=0.9969931722 1-pcc64=3.007e-03
+[numeric] TOKEN_ORDER-synthetic-S1       depth                        max|d|=6.448e-02 max|ref|=9.347e-01 rel=6.899e-02 pcc64=0.9951436600 1-pcc64=4.856e-03
+[numeric] TOKEN_ORDER-synthetic-S1       depth_conf                   max|d|=1.387e-02 max|ref|=1.173e+00 rel=1.183e-02 pcc64=0.9831135035 1-pcc64=1.689e-02
+[numeric] TOKEN_ORDER-synthetic-S1       camera_and_register_tokens   max|d|=2.021e+01 max|ref|=2.086e+02 rel=9.686e-02 pcc64=0.9917878550 1-pcc64=8.212e-03
+F.
+=================================== FAILURES ===================================
+______ test_stage1_register_keeps_patch_rows[special_first-synthetic-S1] _______
+
+ports = <function ports.<locals>.get at 0x79819dab7ac0>, order = 'special_first'
+kind = 'synthetic', S = 1
+
+    @CASE
+    def test_stage1_register_keeps_patch_rows(ports, order, kind, S):
+        g = _golden(kind, S)
+        port = ports(order)
+        x = T.to_port_order(g["reg2_stage_in"].float(), K.AGG_N_SPECIAL, port.order)
+        ref = T.to_port_order(g["reg2_stage_out"].float(), K.AGG_N_SPECIAL, port.order)
+        got = port.run_stage("register", {"tokens": x}, S, block=2)["tokens"]
+        tag = _case_id(order, kind, S)
+        assert tuple(got.shape) == tuple(ref.shape), f"stage1 register ({tag}): shape {tuple(got.shape)} != {tuple(ref.shape)}"
+        pr, sr = K.agg_patch_rows(port.order), K.agg_special_rows(port.order)
+        patch_exact = torch.equal(got[:, pr.start:pr.stop], x[:, pr.start:pr.stop])
+        print(f"[numeric] {tag:30s} stage1 register patch rows bit-identical to the input: {patch_exact}")
+        failure = _compare(tag, "reg2_special_rows", got[:, sr.start:sr.stop], ref[:, sr.start:sr.stop])
+>       assert patch_exact and failure is None, (
+            f"stage1 register mismatch ({tag}, order {port.order}): patch rows bit-identical {patch_exact}; "
+            f"special rows {failure or 'ok'}")
+E       AssertionError: stage1 register mismatch (special_first-synthetic-S1, order special_first): patch rows bit-identical True; special rows reg2_special_rows: rel=1.999e-03 (max 3e-06), 1-pcc64=3.457e-05 (max 5e-13)
+E       assert (True and 'reg2_special_rows: rel=1.999e-03 (max 3e-06), 1-pcc64=3.457e-05 (max 5e-13)' is None)
+
+models/tests/test_omega_graph_numeric.py:312: AssertionError
+______ test_stage1_register_keeps_patch_rows[special_first-synthetic-S2] _______
+
+ports = <function ports.<locals>.get at 0x79819dab7ac0>, order = 'special_first'
+kind = 'synthetic', S = 2
+
+    @CASE
+    def test_stage1_register_keeps_patch_rows(ports, order, kind, S):
+        g = _golden(kind, S)
+        port = ports(order)
+        x = T.to_port_order(g["reg2_stage_in"].float(), K.AGG_N_SPECIAL, port.order)
+        ref = T.to_port_order(g["reg2_stage_out"].float(), K.AGG_N_SPECIAL, port.order)
+        got = port.run_stage("register", {"tokens": x}, S, block=2)["tokens"]
+        tag = _case_id(order, kind, S)
+        assert tuple(got.shape) == tuple(ref.shape), f"stage1 register ({tag}): shape {tuple(got.shape)} != {tuple(ref.shape)}"
+        pr, sr = K.agg_patch_rows(port.order), K.agg_special_rows(port.order)
+        patch_exact = torch.equal(got[:, pr.start:pr.stop], x[:, pr.start:pr.stop])
+        print(f"[numeric] {tag:30s} stage1 register patch rows bit-identical to the input: {patch_exact}")
+        failure = _compare(tag, "reg2_special_rows", got[:, sr.start:sr.stop], ref[:, sr.start:sr.stop])
+>       assert patch_exact and failure is None, (
+            f"stage1 register mismatch ({tag}, order {port.order}): patch rows bit-identical {patch_exact}; "
+            f"special rows {failure or 'ok'}")
+E       AssertionError: stage1 register mismatch (special_first-synthetic-S2, order special_first): patch rows bit-identical True; special rows reg2_special_rows: rel=2.350e-03 (max 3e-06), 1-pcc64=4.307e-05 (max 5e-13)
+E       assert (True and 'reg2_special_rows: rel=2.350e-03 (max 3e-06), 1-pcc64=4.307e-05 (max 5e-13)' is None)
+
+models/tests/test_omega_graph_numeric.py:312: AssertionError
+_______ test_stage1_register_keeps_patch_rows[patch_first-synthetic-S1] ________
+
+ports = <function ports.<locals>.get at 0x79819dab7ac0>, order = 'patch_first'
+kind = 'synthetic', S = 1
+
+    @CASE
+    def test_stage1_register_keeps_patch_rows(ports, order, kind, S):
+        g = _golden(kind, S)
+        port = ports(order)
+        x = T.to_port_order(g["reg2_stage_in"].float(), K.AGG_N_SPECIAL, port.order)
+        ref = T.to_port_order(g["reg2_stage_out"].float(), K.AGG_N_SPECIAL, port.order)
+        got = port.run_stage("register", {"tokens": x}, S, block=2)["tokens"]
+        tag = _case_id(order, kind, S)
+        assert tuple(got.shape) == tuple(ref.shape), f"stage1 register ({tag}): shape {tuple(got.shape)} != {tuple(ref.shape)}"
+        pr, sr = K.agg_patch_rows(port.order), K.agg_special_rows(port.order)
+        patch_exact = torch.equal(got[:, pr.start:pr.stop], x[:, pr.start:pr.stop])
+        print(f"[numeric] {tag:30s} stage1 register patch rows bit-identical to the input: {patch_exact}")
+        failure = _compare(tag, "reg2_special_rows", got[:, sr.start:sr.stop], ref[:, sr.start:sr.stop])
+>       assert patch_exact and failure is None, (
+            f"stage1 register mismatch ({tag}, order {port.order}): patch rows bit-identical {patch_exact}; "
+            f"special rows {failure or 'ok'}")
+E       AssertionError: stage1 register mismatch (patch_first-synthetic-S1, order patch_first): patch rows bit-identical True; special rows reg2_special_rows: rel=1.999e-03 (max 3e-06), 1-pcc64=3.457e-05 (max 5e-13)
+E       assert (True and 'reg2_special_rows: rel=1.999e-03 (max 3e-06), 1-pcc64=3.457e-05 (max 5e-13)' is None)
+
+models/tests/test_omega_graph_numeric.py:312: AssertionError
+_______ test_stage1_register_keeps_patch_rows[patch_first-synthetic-S2] ________
+
+ports = <function ports.<locals>.get at 0x79819dab7ac0>, order = 'patch_first'
+kind = 'synthetic', S = 2
+
+    @CASE
+    def test_stage1_register_keeps_patch_rows(ports, order, kind, S):
+        g = _golden(kind, S)
+        port = ports(order)
+        x = T.to_port_order(g["reg2_stage_in"].float(), K.AGG_N_SPECIAL, port.order)
+        ref = T.to_port_order(g["reg2_stage_out"].float(), K.AGG_N_SPECIAL, port.order)
+        got = port.run_stage("register", {"tokens": x}, S, block=2)["tokens"]
+        tag = _case_id(order, kind, S)
+        assert tuple(got.shape) == tuple(ref.shape), f"stage1 register ({tag}): shape {tuple(got.shape)} != {tuple(ref.shape)}"
+        pr, sr = K.agg_patch_rows(port.order), K.agg_special_rows(port.order)
+        patch_exact = torch.equal(got[:, pr.start:pr.stop], x[:, pr.start:pr.stop])
+        print(f"[numeric] {tag:30s} stage1 register patch rows bit-identical to the input: {patch_exact}")
+        failure = _compare(tag, "reg2_special_rows", got[:, sr.start:sr.stop], ref[:, sr.start:sr.stop])
+>       assert patch_exact and failure is None, (
+            f"stage1 register mismatch ({tag}, order {port.order}): patch rows bit-identical {patch_exact}; "
+            f"special rows {failure or 'ok'}")
+E       AssertionError: stage1 register mismatch (patch_first-synthetic-S2, order patch_first): patch rows bit-identical True; special rows reg2_special_rows: rel=2.350e-03 (max 3e-06), 1-pcc64=4.307e-05 (max 5e-13)
+E       assert (True and 'reg2_special_rows: rel=2.350e-03 (max 3e-06), 1-pcc64=4.307e-05 (max 5e-13)' is None)
+
+models/tests/test_omega_graph_numeric.py:312: AssertionError
+_________ test_stage1_register_keeps_patch_rows[special_first-real-S4] _________
+
+ports = <function ports.<locals>.get at 0x79819dab7ac0>, order = 'special_first'
+kind = 'real', S = 4
+
+    @CASE
+    def test_stage1_register_keeps_patch_rows(ports, order, kind, S):
+        g = _golden(kind, S)
+        port = ports(order)
+        x = T.to_port_order(g["reg2_stage_in"].float(), K.AGG_N_SPECIAL, port.order)
+        ref = T.to_port_order(g["reg2_stage_out"].float(), K.AGG_N_SPECIAL, port.order)
+        got = port.run_stage("register", {"tokens": x}, S, block=2)["tokens"]
+        tag = _case_id(order, kind, S)
+        assert tuple(got.shape) == tuple(ref.shape), f"stage1 register ({tag}): shape {tuple(got.shape)} != {tuple(ref.shape)}"
+        pr, sr = K.agg_patch_rows(port.order), K.agg_special_rows(port.order)
+        patch_exact = torch.equal(got[:, pr.start:pr.stop], x[:, pr.start:pr.stop])
+        print(f"[numeric] {tag:30s} stage1 register patch rows bit-identical to the input: {patch_exact}")
+        failure = _compare(tag, "reg2_special_rows", got[:, sr.start:sr.stop], ref[:, sr.start:sr.stop])
+>       assert patch_exact and failure is None, (
+            f"stage1 register mismatch ({tag}, order {port.order}): patch rows bit-identical {patch_exact}; "
+            f"special rows {failure or 'ok'}")
+E       AssertionError: stage1 register mismatch (special_first-real-S4, order special_first): patch rows bit-identical True; special rows reg2_special_rows: rel=1.468e-03 (max 3e-06), 1-pcc64=1.754e-05 (max 5e-13)
+E       assert (True and 'reg2_special_rows: rel=1.468e-03 (max 3e-06), 1-pcc64=1.754e-05 (max 5e-13)' is None)
+
+models/tests/test_omega_graph_numeric.py:312: AssertionError
+_______ test_stage1_register_keeps_patch_rows[TOKEN_ORDER-synthetic-S1] ________
+
+ports = <function ports.<locals>.get at 0x79819dab7ac0>, order = None
+kind = 'synthetic', S = 1
+
+    @CASE
+    def test_stage1_register_keeps_patch_rows(ports, order, kind, S):
+        g = _golden(kind, S)
+        port = ports(order)
+        x = T.to_port_order(g["reg2_stage_in"].float(), K.AGG_N_SPECIAL, port.order)
+        ref = T.to_port_order(g["reg2_stage_out"].float(), K.AGG_N_SPECIAL, port.order)
+        got = port.run_stage("register", {"tokens": x}, S, block=2)["tokens"]
+        tag = _case_id(order, kind, S)
+        assert tuple(got.shape) == tuple(ref.shape), f"stage1 register ({tag}): shape {tuple(got.shape)} != {tuple(ref.shape)}"
+        pr, sr = K.agg_patch_rows(port.order), K.agg_special_rows(port.order)
+        patch_exact = torch.equal(got[:, pr.start:pr.stop], x[:, pr.start:pr.stop])
+        print(f"[numeric] {tag:30s} stage1 register patch rows bit-identical to the input: {patch_exact}")
+        failure = _compare(tag, "reg2_special_rows", got[:, sr.start:sr.stop], ref[:, sr.start:sr.stop])
+>       assert patch_exact and failure is None, (
+            f"stage1 register mismatch ({tag}, order {port.order}): patch rows bit-identical {patch_exact}; "
+            f"special rows {failure or 'ok'}")
+E       AssertionError: stage1 register mismatch (TOKEN_ORDER-synthetic-S1, order special_first): patch rows bit-identical True; special rows reg2_special_rows: rel=1.999e-03 (max 3e-06), 1-pcc64=3.457e-05 (max 5e-13)
+E       assert (True and 'reg2_special_rows: rel=1.999e-03 (max 3e-06), 1-pcc64=3.457e-05 (max 5e-13)' is None)
+
+models/tests/test_omega_graph_numeric.py:312: AssertionError
+____________ test_graph_matches_golden[special_first-synthetic-S1] _____________
+
+ports = <function ports.<locals>.get at 0x79819dab7ac0>, order = 'special_first'
+kind = 'synthetic', S = 1
+
+    @CASE
+    def test_graph_matches_golden(ports, order, kind, S):
+        g = _golden(kind, S)
+        port = ports(order)
+        assert port.order == K.resolve_order(order)
+        tag = _case_id(order, kind, S)
+        port.taps = {}
+        t0 = time.perf_counter()
+        try:
+            out = port(g["images"].float())
+            taps = port.taps
+        finally:
+            port.taps = None
+        print(f"[numeric] {tag:30s} graph forward {time.perf_counter() - t0:.1f} s (order {port.order})")
+        o = port.order
+        pairs = [("bb_tokens_in", T.from_port_order(taps["bb_tokens_in"], K.BB_N_SPECIAL, o)),
+                 ("bb_out_norm", T.from_port_order(taps["bb_out_norm"], K.BB_N_SPECIAL, o)),
+                 ("agg_tokens_in", T.from_port_order(taps["agg_tokens_in"], K.AGG_N_SPECIAL, o))]
+        pairs += [(f"cache_{i:02d}", T.from_port_order(taps[f"cache_{i:02d}"], K.AGG_N_SPECIAL, o)) for i in K.CACHE_LAYERS]
+        pairs += [(k, out[k]) for k in gio.OUT_KEYS]
+        failures = [f for f in (_compare(tag, name, got, g[name].float()) for name, got in pairs) if f]
+>       assert not failures, f"numeric graph mismatch ({tag}): " + " || ".join(failures)
+E       AssertionError: numeric graph mismatch (special_first-synthetic-S1): cache_04: rel=1.806e-02 (max 2e-03), 1-pcc64=2.216e-03 (max 7e-09) || cache_11: rel=1.491e-02 (max 2e-03), 1-pcc64=6.809e-03 (max 7e-09) || cache_17: rel=7.741e-02 (max 2e-03), 1-pcc64=1.871e-02 (max 7e-09) || cache_23: rel=9.686e-02 (max 2e-03), 1-pcc64=4.756e-03 (max 7e-09) || pose_enc: rel=1.205e-01 (max 6e-04), 1-pcc64=3.007e-03 (max 1e-09) || depth: rel=6.899e-02 (max 6e-04), 1-pcc64=4.856e-03 (max 1e-09) || depth_conf: rel=1.183e-02 (max 6e-04), 1-pcc64=1.689e-02 (max 1e-09) || camera_and_register_tokens: rel=9.686e-02 (max 6e-04), 1-pcc64=8.212e-03 (max 1e-09)
+E       assert not ['cache_04: rel=1.806e-02 (max 2e-03), 1-pcc64=2.216e-03 (max 7e-09)', 'cache_11: rel=1.491e-02 (max 2e-03), 1-pcc64=6...01 (max 6e-04), 1-pcc64=3.007e-03 (max 1e-09)', 'depth: rel=6.899e-02 (max 6e-04), 1-pcc64=4.856e-03 (max 1e-09)', ...]
+
+models/tests/test_omega_graph_numeric.py:340: AssertionError
+____________ test_graph_matches_golden[special_first-synthetic-S2] _____________
+
+ports = <function ports.<locals>.get at 0x79819dab7ac0>, order = 'special_first'
+kind = 'synthetic', S = 2
+
+    @CASE
+    def test_graph_matches_golden(ports, order, kind, S):
+        g = _golden(kind, S)
+        port = ports(order)
+        assert port.order == K.resolve_order(order)
+        tag = _case_id(order, kind, S)
+        port.taps = {}
+        t0 = time.perf_counter()
+        try:
+            out = port(g["images"].float())
+            taps = port.taps
+        finally:
+            port.taps = None
+        print(f"[numeric] {tag:30s} graph forward {time.perf_counter() - t0:.1f} s (order {port.order})")
+        o = port.order
+        pairs = [("bb_tokens_in", T.from_port_order(taps["bb_tokens_in"], K.BB_N_SPECIAL, o)),
+                 ("bb_out_norm", T.from_port_order(taps["bb_out_norm"], K.BB_N_SPECIAL, o)),
+                 ("agg_tokens_in", T.from_port_order(taps["agg_tokens_in"], K.AGG_N_SPECIAL, o))]
+        pairs += [(f"cache_{i:02d}", T.from_port_order(taps[f"cache_{i:02d}"], K.AGG_N_SPECIAL, o)) for i in K.CACHE_LAYERS]
+        pairs += [(k, out[k]) for k in gio.OUT_KEYS]
+        failures = [f for f in (_compare(tag, name, got, g[name].float()) for name, got in pairs) if f]
+>       assert not failures, f"numeric graph mismatch ({tag}): " + " || ".join(failures)
+E       AssertionError: numeric graph mismatch (special_first-synthetic-S2): cache_04: rel=1.906e-02 (max 2e-03), 1-pcc64=2.167e-03 (max 7e-09) || cache_11: rel=1.733e-02 (max 2e-03), 1-pcc64=6.788e-03 (max 7e-09) || cache_17: rel=1.180e-01 (max 2e-03), 1-pcc64=1.935e-02 (max 7e-09) || cache_23: rel=9.153e-02 (max 2e-03), 1-pcc64=4.651e-03 (max 7e-09) || pose_enc: rel=5.245e-02 (max 6e-04), 1-pcc64=2.645e-04 (max 1e-09) || depth: rel=7.268e-02 (max 6e-04), 1-pcc64=3.817e-03 (max 1e-09) || depth_conf: rel=1.289e-02 (max 6e-04), 1-pcc64=1.874e-02 (max 1e-09) || camera_and_register_tokens: rel=9.153e-02 (max 6e-04), 1-pcc64=4.615e-03 (max 1e-09)
+E       assert not ['cache_04: rel=1.906e-02 (max 2e-03), 1-pcc64=2.167e-03 (max 7e-09)', 'cache_11: rel=1.733e-02 (max 2e-03), 1-pcc64=6...02 (max 6e-04), 1-pcc64=2.645e-04 (max 1e-09)', 'depth: rel=7.268e-02 (max 6e-04), 1-pcc64=3.817e-03 (max 1e-09)', ...]
+
+models/tests/test_omega_graph_numeric.py:340: AssertionError
+_____________ test_graph_matches_golden[patch_first-synthetic-S1] ______________
+
+ports = <function ports.<locals>.get at 0x79819dab7ac0>, order = 'patch_first'
+kind = 'synthetic', S = 1
+
+    @CASE
+    def test_graph_matches_golden(ports, order, kind, S):
+        g = _golden(kind, S)
+        port = ports(order)
+        assert port.order == K.resolve_order(order)
+        tag = _case_id(order, kind, S)
+        port.taps = {}
+        t0 = time.perf_counter()
+        try:
+            out = port(g["images"].float())
+            taps = port.taps
+        finally:
+            port.taps = None
+        print(f"[numeric] {tag:30s} graph forward {time.perf_counter() - t0:.1f} s (order {port.order})")
+        o = port.order
+        pairs = [("bb_tokens_in", T.from_port_order(taps["bb_tokens_in"], K.BB_N_SPECIAL, o)),
+                 ("bb_out_norm", T.from_port_order(taps["bb_out_norm"], K.BB_N_SPECIAL, o)),
+                 ("agg_tokens_in", T.from_port_order(taps["agg_tokens_in"], K.AGG_N_SPECIAL, o))]
+        pairs += [(f"cache_{i:02d}", T.from_port_order(taps[f"cache_{i:02d}"], K.AGG_N_SPECIAL, o)) for i in K.CACHE_LAYERS]
+        pairs += [(k, out[k]) for k in gio.OUT_KEYS]
+        failures = [f for f in (_compare(tag, name, got, g[name].float()) for name, got in pairs) if f]
+>       assert not failures, f"numeric graph mismatch ({tag}): " + " || ".join(failures)
+E       AssertionError: numeric graph mismatch (patch_first-synthetic-S1): cache_04: rel=1.806e-02 (max 2e-03), 1-pcc64=2.216e-03 (max 7e-09) || cache_11: rel=1.491e-02 (max 2e-03), 1-pcc64=6.809e-03 (max 7e-09) || cache_17: rel=7.740e-02 (max 2e-03), 1-pcc64=1.871e-02 (max 7e-09) || cache_23: rel=9.686e-02 (max 2e-03), 1-pcc64=4.756e-03 (max 7e-09) || pose_enc: rel=1.205e-01 (max 6e-04), 1-pcc64=3.007e-03 (max 1e-09) || depth: rel=6.899e-02 (max 6e-04), 1-pcc64=4.856e-03 (max 1e-09) || depth_conf: rel=1.183e-02 (max 6e-04), 1-pcc64=1.689e-02 (max 1e-09) || camera_and_register_tokens: rel=9.686e-02 (max 6e-04), 1-pcc64=8.212e-03 (max 1e-09)
+E       assert not ['cache_04: rel=1.806e-02 (max 2e-03), 1-pcc64=2.216e-03 (max 7e-09)', 'cache_11: rel=1.491e-02 (max 2e-03), 1-pcc64=6...01 (max 6e-04), 1-pcc64=3.007e-03 (max 1e-09)', 'depth: rel=6.899e-02 (max 6e-04), 1-pcc64=4.856e-03 (max 1e-09)', ...]
+
+models/tests/test_omega_graph_numeric.py:340: AssertionError
+_____________ test_graph_matches_golden[patch_first-synthetic-S2] ______________
+
+ports = <function ports.<locals>.get at 0x79819dab7ac0>, order = 'patch_first'
+kind = 'synthetic', S = 2
+
+    @CASE
+    def test_graph_matches_golden(ports, order, kind, S):
+        g = _golden(kind, S)
+        port = ports(order)
+        assert port.order == K.resolve_order(order)
+        tag = _case_id(order, kind, S)
+        port.taps = {}
+        t0 = time.perf_counter()
+        try:
+            out = port(g["images"].float())
+            taps = port.taps
+        finally:
+            port.taps = None
+        print(f"[numeric] {tag:30s} graph forward {time.perf_counter() - t0:.1f} s (order {port.order})")
+        o = port.order
+        pairs = [("bb_tokens_in", T.from_port_order(taps["bb_tokens_in"], K.BB_N_SPECIAL, o)),
+                 ("bb_out_norm", T.from_port_order(taps["bb_out_norm"], K.BB_N_SPECIAL, o)),
+                 ("agg_tokens_in", T.from_port_order(taps["agg_tokens_in"], K.AGG_N_SPECIAL, o))]
+        pairs += [(f"cache_{i:02d}", T.from_port_order(taps[f"cache_{i:02d}"], K.AGG_N_SPECIAL, o)) for i in K.CACHE_LAYERS]
+        pairs += [(k, out[k]) for k in gio.OUT_KEYS]
+        failures = [f for f in (_compare(tag, name, got, g[name].float()) for name, got in pairs) if f]
+>       assert not failures, f"numeric graph mismatch ({tag}): " + " || ".join(failures)
+E       AssertionError: numeric graph mismatch (patch_first-synthetic-S2): cache_04: rel=1.906e-02 (max 2e-03), 1-pcc64=2.167e-03 (max 7e-09) || cache_11: rel=1.733e-02 (max 2e-03), 1-pcc64=6.788e-03 (max 7e-09) || cache_17: rel=1.180e-01 (max 2e-03), 1-pcc64=1.935e-02 (max 7e-09) || cache_23: rel=9.153e-02 (max 2e-03), 1-pcc64=4.651e-03 (max 7e-09) || pose_enc: rel=5.245e-02 (max 6e-04), 1-pcc64=2.645e-04 (max 1e-09) || depth: rel=7.268e-02 (max 6e-04), 1-pcc64=3.817e-03 (max 1e-09) || depth_conf: rel=1.289e-02 (max 6e-04), 1-pcc64=1.874e-02 (max 1e-09) || camera_and_register_tokens: rel=9.153e-02 (max 6e-04), 1-pcc64=4.615e-03 (max 1e-09)
+E       assert not ['cache_04: rel=1.906e-02 (max 2e-03), 1-pcc64=2.167e-03 (max 7e-09)', 'cache_11: rel=1.733e-02 (max 2e-03), 1-pcc64=6...02 (max 6e-04), 1-pcc64=2.645e-04 (max 1e-09)', 'depth: rel=7.268e-02 (max 6e-04), 1-pcc64=3.817e-03 (max 1e-09)', ...]
+
+models/tests/test_omega_graph_numeric.py:340: AssertionError
+_______________ test_graph_matches_golden[special_first-real-S4] _______________
+
+ports = <function ports.<locals>.get at 0x79819dab7ac0>, order = 'special_first'
+kind = 'real', S = 4
+
+    @CASE
+    def test_graph_matches_golden(ports, order, kind, S):
+        g = _golden(kind, S)
+        port = ports(order)
+        assert port.order == K.resolve_order(order)
+        tag = _case_id(order, kind, S)
+        port.taps = {}
+        t0 = time.perf_counter()
+        try:
+            out = port(g["images"].float())
+            taps = port.taps
+        finally:
+            port.taps = None
+        print(f"[numeric] {tag:30s} graph forward {time.perf_counter() - t0:.1f} s (order {port.order})")
+        o = port.order
+        pairs = [("bb_tokens_in", T.from_port_order(taps["bb_tokens_in"], K.BB_N_SPECIAL, o)),
+                 ("bb_out_norm", T.from_port_order(taps["bb_out_norm"], K.BB_N_SPECIAL, o)),
+                 ("agg_tokens_in", T.from_port_order(taps["agg_tokens_in"], K.AGG_N_SPECIAL, o))]
+        pairs += [(f"cache_{i:02d}", T.from_port_order(taps[f"cache_{i:02d}"], K.AGG_N_SPECIAL, o)) for i in K.CACHE_LAYERS]
+        pairs += [(k, out[k]) for k in gio.OUT_KEYS]
+        failures = [f for f in (_compare(tag, name, got, g[name].float()) for name, got in pairs) if f]
+>       assert not failures, f"numeric graph mismatch ({tag}): " + " || ".join(failures)
+E       AssertionError: numeric graph mismatch (special_first-real-S4): cache_04: rel=1.991e-02 (max 2e-03), 1-pcc64=2.715e-03 (max 7e-09) || cache_11: rel=2.307e-02 (max 2e-03), 1-pcc64=8.670e-03 (max 7e-09) || cache_17: rel=1.565e-01 (max 2e-03), 1-pcc64=1.165e-02 (max 7e-09) || cache_23: rel=7.335e-02 (max 2e-03), 1-pcc64=4.893e-03 (max 7e-09) || pose_enc: rel=4.007e-02 (max 6e-04), 1-pcc64=1.339e-04 (max 1e-09) || depth: rel=2.791e-01 (max 6e-04), 1-pcc64=3.110e-03 (max 1e-09) || depth_conf: rel=1.324e-01 (max 6e-04), 1-pcc64=5.787e-03 (max 1e-09) || camera_and_register_tokens: rel=6.649e-02 (max 6e-04), 1-pcc64=2.954e-03 (max 1e-09)
+E       assert not ['cache_04: rel=1.991e-02 (max 2e-03), 1-pcc64=2.715e-03 (max 7e-09)', 'cache_11: rel=2.307e-02 (max 2e-03), 1-pcc64=8...02 (max 6e-04), 1-pcc64=1.339e-04 (max 1e-09)', 'depth: rel=2.791e-01 (max 6e-04), 1-pcc64=3.110e-03 (max 1e-09)', ...]
+
+models/tests/test_omega_graph_numeric.py:340: AssertionError
+_____________ test_graph_matches_golden[TOKEN_ORDER-synthetic-S1] ______________
+
+ports = <function ports.<locals>.get at 0x79819dab7ac0>, order = None
+kind = 'synthetic', S = 1
+
+    @CASE
+    def test_graph_matches_golden(ports, order, kind, S):
+        g = _golden(kind, S)
+        port = ports(order)
+        assert port.order == K.resolve_order(order)
+        tag = _case_id(order, kind, S)
+        port.taps = {}
+        t0 = time.perf_counter()
+        try:
+            out = port(g["images"].float())
+            taps = port.taps
+        finally:
+            port.taps = None
+        print(f"[numeric] {tag:30s} graph forward {time.perf_counter() - t0:.1f} s (order {port.order})")
+        o = port.order
+        pairs = [("bb_tokens_in", T.from_port_order(taps["bb_tokens_in"], K.BB_N_SPECIAL, o)),
+                 ("bb_out_norm", T.from_port_order(taps["bb_out_norm"], K.BB_N_SPECIAL, o)),
+                 ("agg_tokens_in", T.from_port_order(taps["agg_tokens_in"], K.AGG_N_SPECIAL, o))]
+        pairs += [(f"cache_{i:02d}", T.from_port_order(taps[f"cache_{i:02d}"], K.AGG_N_SPECIAL, o)) for i in K.CACHE_LAYERS]
+        pairs += [(k, out[k]) for k in gio.OUT_KEYS]
+        failures = [f for f in (_compare(tag, name, got, g[name].float()) for name, got in pairs) if f]
+>       assert not failures, f"numeric graph mismatch ({tag}): " + " || ".join(failures)
+E       AssertionError: numeric graph mismatch (TOKEN_ORDER-synthetic-S1): cache_04: rel=1.806e-02 (max 2e-03), 1-pcc64=2.216e-03 (max 7e-09) || cache_11: rel=1.491e-02 (max 2e-03), 1-pcc64=6.809e-03 (max 7e-09) || cache_17: rel=7.741e-02 (max 2e-03), 1-pcc64=1.871e-02 (max 7e-09) || cache_23: rel=9.686e-02 (max 2e-03), 1-pcc64=4.756e-03 (max 7e-09) || pose_enc: rel=1.205e-01 (max 6e-04), 1-pcc64=3.007e-03 (max 1e-09) || depth: rel=6.899e-02 (max 6e-04), 1-pcc64=4.856e-03 (max 1e-09) || depth_conf: rel=1.183e-02 (max 6e-04), 1-pcc64=1.689e-02 (max 1e-09) || camera_and_register_tokens: rel=9.686e-02 (max 6e-04), 1-pcc64=8.212e-03 (max 1e-09)
+E       assert not ['cache_04: rel=1.806e-02 (max 2e-03), 1-pcc64=2.216e-03 (max 7e-09)', 'cache_11: rel=1.491e-02 (max 2e-03), 1-pcc64=6...01 (max 6e-04), 1-pcc64=3.007e-03 (max 1e-09)', 'depth: rel=6.899e-02 (max 6e-04), 1-pcc64=4.856e-03 (max 1e-09)', ...]
+
+models/tests/test_omega_graph_numeric.py:340: AssertionError
+=========================== short test summary info ============================
+FAILED models/tests/test_omega_graph_numeric.py::test_stage1_register_keeps_patch_rows[special_first-synthetic-S1]
+FAILED models/tests/test_omega_graph_numeric.py::test_stage1_register_keeps_patch_rows[special_first-synthetic-S2]
+FAILED models/tests/test_omega_graph_numeric.py::test_stage1_register_keeps_patch_rows[patch_first-synthetic-S1]
+FAILED models/tests/test_omega_graph_numeric.py::test_stage1_register_keeps_patch_rows[patch_first-synthetic-S2]
+FAILED models/tests/test_omega_graph_numeric.py::test_stage1_register_keeps_patch_rows[special_first-real-S4]
+FAILED models/tests/test_omega_graph_numeric.py::test_stage1_register_keeps_patch_rows[TOKEN_ORDER-synthetic-S1]
+FAILED models/tests/test_omega_graph_numeric.py::test_graph_matches_golden[special_first-synthetic-S1]
+FAILED models/tests/test_omega_graph_numeric.py::test_graph_matches_golden[special_first-synthetic-S2]
+FAILED models/tests/test_omega_graph_numeric.py::test_graph_matches_golden[patch_first-synthetic-S1]
+FAILED models/tests/test_omega_graph_numeric.py::test_graph_matches_golden[patch_first-synthetic-S2]
+FAILED models/tests/test_omega_graph_numeric.py::test_graph_matches_golden[special_first-real-S4]
+FAILED models/tests/test_omega_graph_numeric.py::test_graph_matches_golden[TOKEN_ORDER-synthetic-S1]
+12 failed, 8 passed in 46.27s
+# D3 exit 1 end 19:09:42

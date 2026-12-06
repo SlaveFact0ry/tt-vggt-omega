@@ -11,7 +11,9 @@ refuses to open the device.
 Per S: golden input (upstream order -> ``to_port_order``) uploaded once as a persistent fp32 TILE
 tensor; eager 1 warm + 3 timed runs (synchronize before and after, min reported), every output
 read back and required bit-identical to the first; checks against golden (assemble: ``torch.equal``;
-register: ``metrics.pcc`` >= 0.99999 and patch rows bit-identical to the input's); the input must
+register: ``metrics.pcc64`` >= 0.99999 and patch rows bit-identical to the input's -- float64 because the
+threshold is 1e-5 from 1, the order of the float32 ``pcc`` error (user decision 2026-12-06); the float32
+``pcc`` is recorded next to it); the input must
 survive (not consumed).  With ``--trace`` (never for the placeholder, which is eager-only): capture
 -> ``--replays`` x ``execute_trace`` each read back and required bit-identical to the eager output
 -> ``release_trace`` before anything else runs eagerly.  Result:
@@ -147,7 +149,7 @@ def load_golden(args, S, K, tables):
             tables.to_port_order(y, K.AGG_N_SPECIAL, args.order).contiguous(), src)
 
 
-def run_one(args, S, port, p, impl_is_placeholder, x_host, y_ref, ttnn, K, pcc):
+def run_one(args, S, port, p, impl_is_placeholder, x_host, y_ref, ttnn, K, pcc, pcc64):
     import torch
 
     dev = port.device
@@ -179,7 +181,8 @@ def run_one(args, S, port, p, impl_is_placeholder, x_host, y_ref, ttnn, K, pcc):
         res["eager_repeat_identical"] = all(torch.equal(first, o) for o in outs[1:])
         res["shape_ok"] = tuple(first.shape) == tuple(y_ref.shape)
         res["input_intact"] = bool(torch.equal(ttnn.to_torch(x).float(), x_host))     # inputs must NOT be consumed
-        res["pcc"] = pcc(first, y_ref) if res["shape_ok"] else None
+        res["pcc"] = pcc(first, y_ref) if res["shape_ok"] else None          # float32, recorded
+        res["pcc64"] = pcc64(first, y_ref) if res["shape_ok"] else None      # float64, judges the register check
         res["max_abs"] = float((first - y_ref).abs().max()) if res["shape_ok"] else None
         res["bit_exact"] = bool(res["shape_ok"] and torch.equal(first, y_ref))
         if args.stage == "register" and res["shape_ok"]:
@@ -190,10 +193,10 @@ def run_one(args, S, port, p, impl_is_placeholder, x_host, y_ref, ttnn, K, pcc):
         if args.stage == "assemble":
             res["ok"] = res["bit_exact"]
         else:
-            res["ok"] = bool(res["pcc"] is not None and res["pcc"] >= REGISTER_PCC_MIN and res["patch_rows_exact"])
+            res["ok"] = bool(res["pcc64"] is not None and res["pcc64"] >= REGISTER_PCC_MIN and res["patch_rows_exact"])
         res["ok"] = bool(res["ok"] and res["eager_repeat_identical"] and res["input_intact"])
         print(f"[stage1] S={S} eager: min {res['eager_ms']:.3f} ms {res['eager_ms_all']} | pcc {res['pcc']} "
-              f"max_abs {res['max_abs']} bit_exact {res['bit_exact']} patch_rows_exact {res['patch_rows_exact']} "
+              f"pcc64 {res['pcc64']} max_abs {res['max_abs']} bit_exact {res['bit_exact']} patch_rows_exact {res['patch_rows_exact']} "
               f"repeat_identical {res['eager_repeat_identical']} input_intact {res['input_intact']}", flush=True)
 
         # ---- trace: capture -> replays -> release (before any further eager work)
@@ -263,7 +266,7 @@ def main(argv=None) -> int:
 
     import torch
 
-    from models.demos.vggt_omega.metrics import pcc
+    from models.demos.vggt_omega.metrics import pcc, pcc64
     from models.demos.vggt_omega.tt import omega_constants as K
     from models.demos.vggt_omega.tt import omega_host
     from models.demos.vggt_omega.tt import omega_tables as tables
@@ -287,7 +290,7 @@ def main(argv=None) -> int:
         "block": args.block if args.stage == "register" else None, "S": args.S_list,
         "trace_requested": args.trace, "replays": args.replays, "argv": sys.argv,
         "start": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "golden": {str(S): g[2] for S, g in golden.items()},
-        "register_pcc_min": REGISTER_PCC_MIN, "stalls": 0, "per_S": {},
+        "register_pcc_min": REGISTER_PCC_MIN, "register_pcc_metric": "pcc64 (float64)", "stalls": 0, "per_S": {},
     }
 
     import ttnn
@@ -309,7 +312,7 @@ def main(argv=None) -> int:
         for S in args.S_list:
             x_host, y_ref, _ = golden[S]
             try:
-                r = run_one(args, S, port, p, impl_is_placeholder, x_host, y_ref, ttnn, K, pcc)
+                r = run_one(args, S, port, p, impl_is_placeholder, x_host, y_ref, ttnn, K, pcc, pcc64)
             except Exception as e:  # noqa: BLE001 -- recorded; no further S runs (clean-up in finally)
                 report["per_S"][str(S)] = {"S": S, "ok": False, "error": f"{type(e).__name__}: {e}",
                                            "traceback": traceback.format_exc()[-4000:]}
@@ -334,7 +337,7 @@ def main(argv=None) -> int:
                 json.dump(report, f, indent=1, default=str)
             print(f"[stage1] wrote {out_path}", flush=True)
     for S, r in report["per_S"].items():
-        print(f"[stage1] summary S={S}: ok {r.get('ok')} pcc {r.get('pcc')} bit_exact {r.get('bit_exact')} "
+        print(f"[stage1] summary S={S}: ok {r.get('ok')} pcc {r.get('pcc')} pcc64 {r.get('pcc64')} bit_exact {r.get('bit_exact')} "
               f"eager_ms {r.get('eager_ms')} trace {r.get('trace')} replay_ms {r.get('replay_ms')}", flush=True)
     return rc
 

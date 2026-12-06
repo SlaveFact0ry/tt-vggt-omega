@@ -244,3 +244,57 @@
 - 2절 표 2·4·5행, 3절 4a·4b행의 새 출처 문구의 의미.
 - `ast_compare.py`를 직접 다시 실행하지는 않았습니다(코드와 출력의 일관성만 읽음. 내 독립 비교의 24와 같은 수치이므로 실질적으로 교차 확인됨).
 - 11절 새 행의 시작·끝 시각 중 18:45는 파일 출처가 없음.
+
+## 후속 작업 검증 (사용자 결정 뒤)
+
+검증 시각 19:42 KST(`date`; 작업은 19:28~19:43). 대상: `f09a6c8` 위의 미커밋 변경(`git status --short`, `git diff f09a6c8`). 읽기 전용. **변이 실행기를 다시 돌려 `port/results/P-0_mutations.json`을 다시 썼고, 이번에는 지시대로 되돌리지 않고 새 출력(19:39~19:41, 5/5)을 그대로 두었습니다**(`git diff --stat`: 그 파일 21줄 변경, 시각·초 필드). 그 밖에 프로젝트 파일은 건드리지 않았습니다. 내 새 출력: `port/results/P-0_verify/followup_numeric_default.out`, `followup_numeric_all.out`, `followup_suite.out`, `followup_mut.out`(및 시각 파일 `f_*`, `g_*`). 스크래치(`/tmp/claude-1000/s/883963389314/scratchpad/verify/`): `impl_ok.py`, `impl_bad_reg.py`, `impl_bad_asm.py`, `impl_importttnn.py`, `stage_*.out`, D2 사본.
+
+### 실행한 명령과 결과
+
+| 명령 | 결과 |
+| --- | --- |
+| `pytest -q -s -p no:cacheprovider models/tests/test_omega_graph_numeric.py` (기본) | **20 passed in 45.01s** (19:29:01~19:29:47) |
+| 같은 명령, `OMEGA_NUMERIC_ALL=1` | **53 passed in 133.05s** (19:29:47~19:32:02) |
+| `pytest -q -p no:cacheprovider models/tests` (최종 트리) | **103 passed in 77.04s** (19:37:54~19:39:13) |
+| `python models/tests/run_mutations.py` | 대조 통과(18개, 15.32s), **detected 5/5**, 러너 오류 0, `tree_unchanged: true`, rc=0 (19:39~19:41:20) |
+| D2 변이(`perm = rope_perm(Dh) if rope else None`)를 `models/` 임시 사본에 넣고 수치 검사 기본 실행 | **6 failed, 14 passed** (73.6s). 6개는 그래프 테스트 6경우 전부, 단계 1 테스트 14개는 통과(D2는 `fold_block`만 건드리고 단계 1 입력은 골든) |
+| `OMEGA_STAGE1_IMPL`=자리 구현의 바이트 복사본 | 20 passed (72.1s, 다른 실행과 겹침), `-k TOKEN_ORDER` 3 passed, `-k patch_first` 6 passed. 핸드오프 10절의 명령이 적힌 대로 돎 |
+| `OMEGA_STAGE1_IMPL`=레지스터 단계가 프레임 순서를 뒤집은 복사본 | **6 failed, 14 passed**. 실패는 `test_stage1_register_keeps_patch_rows` 3개(S=2 두 순서, 실제 S=4)와 `test_graph_matches_golden` 3개. S=1 경우는 프레임이 하나라 같아 통과(예상). 단계 메시지: 패치 행 비트 동일 True, 특수 행 rel=9.8e-01(한도 3e-06), 1-pcc64=6.8e-01(한도 5e-13) |
+| `OMEGA_STAGE1_IMPL`=조립이 패치 행 대신 0~672행(5행 앞)을 가져가는 복사본 | **12 failed, 8 passed**: `test_stage1_assemble_is_exact_row_movement` 6개(모든 경우)와 `test_graph_matches_golden` 6개(`agg_tokens_in` rel 5.6~6.2 등). 레지스터 단계 테스트는 통과(그 단계는 조립을 안 씀) |
+| 모듈 첫 줄에 `import ttnn`을 넣은 복사본 | 실패, 메시지에 `port.ttnn` 안내(핸드오프 10절의 서술과 일치) |
+
+D2의 크기: 첫 경우(special_first 합성 S=1)에서 `bb_out_norm` rel 2.1e-01(한도 3e-04, 약 7e2배), `agg_tokens_in` 1.3e+00, `cache_04/11/17/23` 3.1e-02/3.8e-02/3.1e-01/1.1e-01(한도 2e-03, 최소 약 16배), `pose_enc` 4.2e-01, `depth` 2.7e-01(한도 6e-04, 약 4.5e2배), `1-pcc64`는 한도의 약 3e6~7e8배. 6경우 모두 비슷한 크기.
+
+### 항목별 결과
+
+| # | 확인 | 결과 | 심각도 |
+| --- | --- | --- | --- |
+| 1 | `numeric_ttnn.py`가 내 `numfake.py`와 같은 것을 계산하는가 | 같음. 연산별로 읽어 대조: `layer_norm`은 마지막 차원, 모듈의 eps를 받음(기본 eps 1e-12는 ttnn 기본값이고 그래프는 모든 호출에서 `epsilon=`을 넘김: `grep`로 두 줄 바꿈 호출 포함 확인), `softmax`는 인자 `dim`, `linear`/`matmul`은 bias를 마지막 차원에 더하고 배치 불일치를 거부(내 것보다 엄격: 배치 1 대 배치 N 거부), `nlp_create_qkv_heads`는 [Q\|K\|V] 분할과 `transpose_k_heads`, `rotary_embedding`은 `x*cos + rotate_half(x)*sin`, `rotate_half = [-x2, x1]`(내 것과 같음; 실제 op의 패딩된 출력은 모델링하지 않으므로 `_unpad_rows`는 논리 모양일 때 아무 일도 안 함), `conv2d`/`conv_transpose2d`는 PyTorch 가중치 배치와 `F.conv*`, ReLU 융합, `(out, (w, b))` 반환, `typecast`는 태그만 바꿈. 구현하지 않은 op와 결과를 바꾸는 키워드는 이름을 대고 실패(`test_numeric_ttnn_refuses_what_it_does_not_model`가 지킴) | 문제 없음 |
+| 1 | 테스트가 실제 `TtVggtOmega` 메서드를 실행하는가. 가중치는 반올림하지 않는가. 한계가 적혀 있는가 | `ExactPort`는 `TtVggtOmega`의 하위 클래스이고 `_bf16`, `_host_conv_w`, `_host_conv_b`만 fp32로 덮어씀(미러 아님, `port(images)`로 `_graph` 전체와 `run_stage`를 돎). bf16 비반올림, 타일 패딩 없음, 커널 정밀도·기기 동작·트레이스 없음이 `numeric_ttnn.py`와 테스트 머리 주석, 핸드오프 10절, `P-0.md` 12.4절에 모두 적혀 있음 | 문제 없음 |
+| 1 | 테스트가 틀린 그래프를 통과시킬 수 있는가 | 찾지 못함. 비교 기준은 3090 골든 파일이고 포트 쪽 텐서만 `from_port_order`로 바꾸므로 같은 텐서끼리 비교하지 않음. 조립·레지스터 검사는 골든 입력에서 `run_stage`로 돌아 단계 1 코드를 직접 가리킴. 한도가 느슨해 가리는 결함은 D2, 잘못된 단계 1 구현 두 가지로 확인한 범위에서 없음(위 표) | 문제 없음 |
+| 1 | 골든이 없을 때 조용히 건너뜀 | `_golden()`과 `omega_model`이 `pytest.skip`. 20개가 전부 skip이어도 pytest는 통과(종료 코드 0)로 끝남. 핸드오프 10절이 건너뜀을 적었지만 "건너뛴 것이 통과가 아니다"까지는 적지 않음 | 참고 |
+| 1 | 한도 = 관측 최악값의 10배인가 | `P-0_numeric_all.out`의 259개 `[numeric]` 줄에서 묶음마다 최댓값을 다시 뽑음: host_embed rel 3.150e-06 / 1-pcc64 3.152e-13, 백본 2.803e-05 / 6.881e-11, 집계기 1.286e-04 / 6.760e-10, 출력 5.976e-05 / 9.442e-11, 레지스터 2.007e-07 / 4.041e-14. 한도 4e-5/4e-12, 3e-4/7e-10, 2e-3/7e-9, 6e-4/1e-9, 3e-6/5e-13은 모두 10배를 한 자리로 올린 값. 경우 이름도 일치 | 문제 없음 |
+| 2 | 감도 | 위 표(D2, 잘못된 단계 1 두 가지). `P-0_numeric_sensitivity.out`의 D5·D3 수치도 파일에서 다시 뽑아 `P-0.md` 12.4절과 대조: D5 depth/depth_conf rel 5.418e-02~9.603e-01, 1-pcc64 4.897e-02~7.395e-01, 그 밖의 최대 rel 1.241e-04; D3 레지스터 rel 1.468e-03~2.350e-03, 1-pcc64 1.754e-05~4.307e-05, 그래프 rel 최소 1.183e-02, 1-pcc64 최소 1.339e-04, `cache_11` rel 1.491e-02(한도 2e-3의 7.5배), 백본 최대 rel 2.803e-05. 모두 일치 | 문제 없음 |
+| 3 | `golden/targets.json` | float32 값 64개(`pcc`, `max_abs`)와 `min_over_cases`/`argmin_over_cases`는 `golden_pcc.out`(32개 f32)과 일치, 이전 LOG 18:01의 목표선 표와 같음. float64 32개가 `golden_pcc.out`의 f64와 8자리까지 일치. 최솟값·argmin을 `targets.json`의 경우별 값에서 직접 다시 계산: `pose_enc` 0.9999960748(합성 S=2), `depth` 0.9988832511(실제 S=1), `depth_conf` 0.9996969706(합성 S=3), `camera_and_register_tokens` 0.9999952035(합성 S=2). 맞음. `--targets-only`는 `gio.load_case`로 읽기만 하고 `targets.json`만 씀(코드), `golden/*/S*/*.pt`의 mtime은 17:59:52~17:59:57 그대로, `MANIFEST.json` 17:59:58, `targets.json`만 19:09:10 | 문제 없음 |
+| 4 | `harness.py` | 바뀐 것은 독스트링, `run_one`의 `pcc64` 계산·기록·판정(`res["pcc64"] >= REGISTER_PCC_MIN`)과 인자 추가, `register_pcc_metric` 필드, 출력 줄. 조립 판정은 그대로. nan이면 `>=`가 False라 실패로 처리됨(안전). 로직 변화는 의도된 것 하나뿐 | 문제 없음 |
+| 4 | `metrics.pcc` 본문 불변, 주석뿐인 수정 | `metrics.py`, `ttnn_vggt_omega.py`, `user_impl_template.py`는 독스트링을 뺀 AST가 `f09a6c8`과 같음(`ast.dump` 비교). `extract_golden.py`는 주석 한 곳과 12.3절의 코드 변경. `# D5` 표식 줄은 하나뿐이고 `res = x  # D5: …` 문자열이 파일에 정확히 1번(변이 5/5가 이를 뒷받침). `ttnn_vggt_omega.py` 줄 수도 1,265 그대로 | 문제 없음 |
+| 5 | 전체 테스트와 변이 | 103 passed, 5/5(위 표). `P-0.md`의 12.5절은 82.11 s(19:25:57~19:27:22)이고 내 실행은 77.04 s | 문제 없음 |
+| 6 | `P-0.md` 12절 수치 | 12.3절의 float64 최솟값·거리(3.93e-6, 1.117e-3, 3.03e-4, 4.80e-6), 12.4절의 한도 표와 감도 수치, 12.5절 시간(45.34 s, 133.74 s, 82.11 s, 순전파 시간), 파일 줄 수(580, 347)는 모두 출처와 일치. 12.1의 일곱 결정은 LOG 18:53의 항목과 글자 그대로 같음(정규식으로 7개 전부 `P-0.md`에 그대로 있음을 확인) | 문제 없음 |
+| 6 | `LOG.md` 19:24 항목의 수치 | 45.3 s, 133.7 s, 5/5, float32 64개·float64 32개, 1-PCC 최댓값 6.760e-10(여유 1.5배), 1.286e-4, D5 5.4e-2~0.96, D3 7.5배, 29분, 목표선 네 값은 모두 출력 파일과 일치. **"103개 통과, 77.3초"는 출력 파일(`P-0_followup_pytest.out`)의 82.11 s와 다름.** 77.3 s는 주석 수정 전 실행(19:12 또는 19:21)의 값으로 보이며 그 출력은 덮어써져 파일이 없음. 나의 재실행은 77.04 s | 참고(출처 없는 숫자) |
+| 6 | `LOG.md` 18:54의 예측 문구 "두 순서 × 두 입력 × S 1~4 = 32회" | 산술이 틀림: 2×2×4 = 16(여기에 `order=None` 한 경우를 더하면 17). 실제 실행은 17경우이고 19:24 항목도 "17경우"로 적음. 예측 비교표의 "전체 32회 실행을 12분쯤으로 봤다"는 이 오산에서 나온 것(32회라면 약 4.5분, 17경우는 134 s) | 참고 |
+| 6 | 열린 것 서술 | 12.6절이 실제 장면 추가(P-4 전, 미정)와 P-0 게이트 판정 대기를 정확히 적음. 단 사용자 결정 6번이 `port/CONTEX.md` 5절("tt-vggt `pcc()`를 그대로")과 달라졌는데 CONTEX.md는 고치지 않았다는 점(LOG 19:24에는 있음)이 `P-0.md` 12절에는 없음 | 참고 |
+| 6 | `STAGE1_HANDOFF.md` 10절 | 명령은 적힌 대로 돎(위 표). 보지 않는 것(타일 패딩, bf16, 기기 커널 정밀도·op 수용, 트레이스, 뷰 공유·누수)이 실제로 빠진 것 없이 적혀 있음. 빠진 것 하나: 가짜가 가정한 op 의미(`nlp_create_qkv_heads`의 분할 순서, `rotary_embedding`의 rotate-half)는 기기에서 확인하지 않았다는 점이 `numeric_ttnn.py` 머리에는 있으나 10절에는 없음. 또 건너뜀이 통과가 아니라는 말 | 참고 |
+| 6 | 보호 규칙 서술 | 10절의 "`ttnn.pad`를 넣은 파일은 NotImplementedOp"는 `P-0_numeric_checks.out`에 있고, 내 `import ttnn` 복사본과 두 가지 잘못된 구현으로도 같은 종류의 실패를 확인 | 문제 없음 |
+| 7 | 일곱 결정과 어긋나는 것 | 저장소에서 찾지 못함. 확인한 것: `_backbone` 주석(결정 2) 갱신됨, `harness.py`/템플릿/`metrics.py`(결정 6)와 `extract_golden.py` 주석(결정 4) 갱신됨, 노브 거부(결정 3) 그대로, README·NOTICE 영어(결정 7) 그대로. 남은 옛 표현은 `grep`로 `STAGE1_HANDOFF.md` 69줄의 "기본값 `special_first`는 잠정값"뿐인데 토큰 순서는 P-1에서 사용자가 고르므로 결정과 어긋나지 않음. `.gitignore`에 `vggt-omega/`와 `probe/`가 없어 "`vggt-omega/`는 커밋하지 않는다"는 결정이 실수로 어겨질 수 있음(이전 참고 N-8, 결정 7이 "지금대로"이므로 유지됨) | 참고 |
+| 1 | `models/tests/test_omega_host.py` 12줄 "not the gate `pcc`" | 결정 6 이후에도 그 줄은 호스트 증명이 `pcc64`를 쓴다는 뜻으로는 맞음. 읽는 사람에게 "게이트는 `pcc`"라고만 읽힐 수 있음 | 참고 |
+
+**막힘 0건, 고칠 것 0건.** 수치 틀림 0건(`LOG.md` 19:24의 "77.3초"는 출처 없는 값, 18:54 예측문의 "32회"는 산술 오류).
+
+### 확인하지 않은 것
+
+- `P-0_numeric_checks.out`의 "third run" 중 `ttnn.pad` 경우를 내가 직접 다시 돌리지는 않았습니다(`import ttnn`과 두 가지 잘못된 구현은 직접 확인).
+- 수치 검사를 다른 스레드 수나 torch 버전에서 돌려 한도의 안정성을 보지 않았습니다(`P-0.md` 12.6절도 같은 한계를 적음).
+- `P-0.md` 12절의 모든 문장을 줄 단위로 읽지는 않았습니다. 숫자와 일곱 결정의 인용, 출력 파일 대조에 집중했습니다. 12.2절 표의 `P-0_followup_pytest.out`이 "최종 전체 실행만"이라는 서술과 `P-0_numeric_checks.out`의 "second run" 이동 서술은 읽지 않았습니다.
+- `extract_golden.py`의 전체 모드(모델을 돌려 골든을 새로 뽑는 경로)의 변경은 실행하지 않았습니다(`--targets-only`의 결과만 대조).
+- 11절 시간표, 실제 장면 추가 방식(미정)의 타당성, README·NOTICE.
+- 보드와 `tt-smi`는 열지 않았고, `harness.py`, `run_stage1.sh`는 실행하지 않았습니다.
