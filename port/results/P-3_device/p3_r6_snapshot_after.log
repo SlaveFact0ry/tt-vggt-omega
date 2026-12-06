@@ -1,0 +1,25 @@
+usage: golden_driver.py [-h] --stage
+                        {smoke,backbone,aggregator,camera,dense,block}
+                        [--kind KIND] [--S S] [--keep-going] [--tap-all]
+                        [--hook-tag HOOK_TAG] [--block-kind BLOCK_KIND]
+                        [--index INDEX] [--out OUT]
+
+P-2/P-3 golden-injection device driver. Start it through
+port/device/board_run.sh.
+
+options:
+  -h, --help            show this help message and exit
+  --stage {smoke,backbone,aggregator,camera,dense,block}
+  --kind KIND           comma-separated golden kinds (synthetic, real)
+  --S S                 comma-separated frame counts (subset of 1,2,3,4; run
+                        ascending)
+  --keep-going          run the remaining cases after a failed check
+  --tap-all             tap run: compare every block output with hook dumps
+                        (needs --hook-tag)
+  --hook-tag HOOK_TAG   golden/hooks/<tag>
+                        (models/demos/vggt_omega/reference/hook_dump.py)
+  --block-kind BLOCK_KIND
+                        block stage: backbone, frame, inter, camera (comma-
+                        separated)
+  --index INDEX         block stage: all | i[,j..]
+  --out OUT             JSON path (default $BOARD_LOGS/$BOARD_RUN_NAME.json)

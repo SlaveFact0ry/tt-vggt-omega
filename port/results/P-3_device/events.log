@@ -6,3 +6,7 @@
 2026-12-06 21:21:08 [p3_r5_dense] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=52.3 aiclk= 800 power= 20.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
 2026-12-06 21:21:08 [p3_r5_dense] program pid 80615 (group 80615), limit 1800s: port/device/golden_driver.py --stage dense --kind synthetic,real --S 1,2,3,4
 2026-12-06 21:22:08 [p3_r5_dense] program exit rc=0 after 60s (log ~/tt-vggt-omega/port/results/P-3_device/p3_r5_dense.log)
+2026-12-06 21:49:00 [p3_r6_snapshot_after] lock taken: owner=agent-P23 pid=91901 start=2026-12-06T21:49:00+09:00 cmd=port/device/golden_driver.py --help
+2026-12-06 21:49:00 [p3_r6_snapshot_after] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=46.6 aiclk= 800 power= 19.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-06 21:49:00 [p3_r6_snapshot_after] program pid 91934 (group 91934), limit 120s: port/device/golden_driver.py --help
+2026-12-06 21:49:02 [p3_r6_snapshot_after] program exit rc=0 after 2s (log ~/tt-vggt-omega/port/results/P-3_device/p3_r6_snapshot_after.log)
