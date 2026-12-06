@@ -1,0 +1,13 @@
+# Required by the porting instructions, section 3
+weights/
+.venv-gpu/
+golden/
+probe/ref/*.pt
+probe/device/*.pt
+
+# Additions beyond the section 3 list
+probe/ref/t5_inputs/
+port/BOARD.lock
+__pycache__/
+*.pyc
+.pytest_cache/

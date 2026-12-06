@@ -1,0 +1,29 @@
+tt-vggt-omega
+Licensing and attribution notice
+
+
+Licence of this repository
+
+This repository as a whole is distributed under the FAIR Noncommercial Research License; the full text is in LICENSE.
+It is for Noncommercial Research Uses only, as that term is defined in LICENSE.
+
+
+VGGT-Omega Research Materials
+
+This repository uses, and derives from, the VGGT-Omega Research Materials released by Meta in facebookresearch/vggt-omega at commit 48b23c8.
+Those Research Materials are licensed under the FAIR Noncommercial Research License (LICENSE).
+Model weights, tensors derived from them, and golden or reference output tensors are not part of this repository.
+
+
+Apache-2.0 code from changh95/tt-vggt
+
+Certain files in this repository are derived from changh95/tt-vggt at commit 51e97e7.
+tt-vggt is licensed under the Apache License, Version 2.0, as stated in the License section of its README.
+The Apache License 2.0 text is in third_party/APACHE-2.0.txt.
+These files were modified.
+Each one states its origin (changh95/tt-vggt @51e97e7, Apache-2.0) and that it was modified in its first lines.
+
+
+Files derived from changh95/tt-vggt @51e97e7
+
+No derived files exist yet; this list is filled in as files are added, one line per file in the form "<path in this repo>  <-  <path in tt-vggt>  (modified)".
