@@ -1,0 +1,50 @@
+.........[host-proof] backbone[0] special_first: delta 1-pcc64=-9.992e-15 max|got-ref|/max|delta|=2.316e-07
+[host-proof] backbone[12] special_first: delta 1-pcc64=6.672e-14 max|got-ref|/max|delta|=6.944e-07
+[host-proof] backbone[23] special_first: delta 1-pcc64=3.342e-14 max|got-ref|/max|delta|=3.985e-07
+.[host-proof] backbone[0] patch_first: delta 1-pcc64=-4.219e-15 max|got-ref|/max|delta|=2.316e-07
+[host-proof] backbone[12] patch_first: delta 1-pcc64=6.295e-14 max|got-ref|/max|delta|=6.579e-07
+[host-proof] backbone[23] patch_first: delta 1-pcc64=3.997e-14 max|got-ref|/max|delta|=3.985e-07
+.[host-proof] frame[0] special_first: delta 1-pcc64=1.998e-15 max|got-ref|/max|delta|=2.751e-07
+[host-proof] frame[5] special_first: delta 1-pcc64=1.416e-13 max|got-ref|/max|delta|=4.963e-07
+[host-proof] frame[23] special_first: delta 1-pcc64=6.550e-15 max|got-ref|/max|delta|=3.392e-07
+.[host-proof] frame[0] patch_first: delta 1-pcc64=2.187e-14 max|got-ref|/max|delta|=2.751e-07
+[host-proof] frame[5] patch_first: delta 1-pcc64=1.462e-13 max|got-ref|/max|delta|=3.102e-07
+[host-proof] frame[23] patch_first: delta 1-pcc64=2.343e-14 max|got-ref|/max|delta|=2.544e-07
+.[host-proof] inter[0] special_first: delta 1-pcc64=2.409e-14 max|got-ref|/max|delta|=2.281e-07
+[host-proof] inter[23] special_first: delta 1-pcc64=3.442e-15 max|got-ref|/max|delta|=1.861e-07
+.[host-proof] inter[0] patch_first: delta 1-pcc64=3.098e-14 max|got-ref|/max|delta|=2.281e-07
+[host-proof] inter[23] patch_first: delta 1-pcc64=5.551e-15 max|got-ref|/max|delta|=1.861e-07
+.[host-proof] camera trunk[0]: delta 1-pcc64=7.216e-15 max|got-ref|/max|delta|=1.442e-07
+[host-proof] camera trunk[1]: delta 1-pcc64=7.105e-15 max|got-ref|/max|delta|=1.017e-07
+[host-proof] camera trunk[2]: delta 1-pcc64=6.550e-15 max|got-ref|/max|delta|=8.242e-08
+[host-proof] camera trunk[3]: delta 1-pcc64=1.121e-14 max|got-ref|/max|delta|=1.249e-07
+.[host-proof] order frame[3] S=1: delta 1-pcc64=4.630e-14 max|got-ref|/max|delta|=3.140e-07
+[host-proof] frame[3] vs upstream S=1: delta 1-pcc64=9.426e-14 max|got-ref|/max|delta|=3.140e-07
+[host-proof] order global[4] S=1: delta 1-pcc64=1.354e-14 max|got-ref|/max|delta|=3.720e-07
+[host-proof] global[4] vs upstream S=1: delta 1-pcc64=2.853e-14 max|got-ref|/max|delta|=2.480e-07
+[host-proof] order register[2] S=1: delta 1-pcc64=-9.999e-12 max|got-ref|/max|delta|=0.000e+00
+[host-proof] register[2] vs upstream S=1: delta 1-pcc64=3.332e-13 max|got-ref|/max|delta|=6.445e-07
+.[host-proof] order frame[3] S=3: delta 1-pcc64=2.354e-14 max|got-ref|/max|delta|=3.211e-07
+[host-proof] frame[3] vs upstream S=3: delta 1-pcc64=9.159e-14 max|got-ref|/max|delta|=4.013e-07
+[host-proof] order global[4] S=3: delta 1-pcc64=-1.488e-14 max|got-ref|/max|delta|=2.492e-07
+[host-proof] global[4] vs upstream S=3: delta 1-pcc64=-6.883e-15 max|got-ref|/max|delta|=3.322e-07
+[host-proof] order register[2] S=3: delta 1-pcc64=-1.458e-12 max|got-ref|/max|delta|=0.000e+00
+[host-proof] register[2] vs upstream S=3: delta 1-pcc64=-1.445e-12 max|got-ref|/max|delta|=1.814e-07
+.[host-proof] resconv refinenet1 11x16: max|d|=0.000e+00 max|ref|=7.093e+00
+.[host-proof] resconv refinenet1 84x128: max|d|=0.000e+00 max|ref|=9.099e+00
+.[host-proof] resconv refinenet2 11x16: max|d|=0.000e+00 max|ref|=4.780e+00
+.[host-proof] resconv refinenet2 84x128: max|d|=0.000e+00 max|ref|=5.892e+00
+.[host-proof] resconv refinenet3 11x16: max|d|=0.000e+00 max|ref|=5.086e+00
+.[host-proof] resconv refinenet3 84x128: max|d|=0.000e+00 max|ref|=5.694e+00
+.[host-proof] resconv refinenet4 11x16: max|d|=0.000e+00 max|ref|=4.501e+00
+.[host-proof] resconv refinenet4 84x128: max|d|=0.000e+00 max|ref|=5.190e+00
+...[host-proof] dense out depth: max|d|=9.537e-07 max|ref|=3.319e+00
+[host-proof] dense out depth_conf: max|d|=3.576e-07 max|ref|=1.166e+00
+.[host-proof] dense chain special_first log depth: pcc64=1.000000000 max|d|/max|ref|=1.420e-05
+[host-proof] dense chain special_first log(conf-1): pcc64=1.000000000 max|d|/max|ref|=1.860e-06
+.[host-proof] dense chain patch_first log depth: pcc64=1.000000000 max|d|/max|ref|=1.420e-05
+[host-proof] dense chain patch_first log(conf-1): pcc64=1.000000000 max|d|/max|ref|=1.860e-06
+.[host-proof] camera head S=1 special_first: pcc64=1.000000000 max|d|/max|ref|=3.130e-07
+.[host-proof] camera head S=1 patch_first: pcc64=1.000000000 max|d|/max|ref|=3.130e-07
+.[host-proof] camera head S=4 special_first: pcc64=1.000000000 max|d|/max|ref|=2.343e-07
+.[host-proof] camera head S=4 patch_first: pcc64=1.000000000 max|d|/max|ref|=2.343e-07

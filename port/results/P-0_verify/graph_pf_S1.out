@@ -1,0 +1,16 @@
+[vggt-omega] device weights + tables uploaded in 2.5s; parts ('backbone', 'aggregator', 'camera', 'dense'); order patch_first; knobs {'trace': 'multi', 'attn': 'matmul', 'matmul': 'linear', 'softmax': 'legacy', 'camera': 'device', 'input': 'rowmajor', 'gather': 'matmul', 'interp': 'exact', 'ln32': 'kernel', 'prelude': 'bf16', 'reshape': 'rm', 'oc2_fp32': False, 'mm_blocks': [8, 4, 4, 2, 2], 'sdpa_chunks': [128, 256], 'large_softmax_n': 4000}
+built 11.1
+host_embed vs bb_tokens_in   max|d|=2.384e-05 max|ref|=8.781e+00 rel=2.72e-06 pcc64=1.0000000000
+bb done 11.8
+backbone out norm            max|d|=7.719e-06 max|ref|=1.569e+01 rel=4.92e-07 pcc64=1.0000000000
+assembled tokens             max|d|=6.914e-06 max|ref|=2.565e+00 rel=2.70e-06 pcc64=1.0000000000
+agg done 13.2
+cache_04                     max|d|=2.670e-05 max|ref|=6.305e+01 rel=4.24e-07 pcc64=1.0000000000
+cache_11                     max|d|=3.457e-05 max|ref|=5.463e+01 rel=6.33e-07 pcc64=1.0000000000
+cache_17                     max|d|=5.207e-04 max|ref|=5.737e+01 rel=9.08e-06 pcc64=1.0000000000
+cache_23                     max|d|=6.714e-04 max|ref|=2.086e+02 rel=3.22e-06 pcc64=1.0000000000
+heads done 13.4
+pose_enc                     max|d|=7.153e-07 max|ref|=1.367e+00 rel=5.23e-07 pcc64=1.0000000000
+depth                        max|d|=2.444e-06 max|ref|=9.347e-01 rel=2.61e-06 pcc64=1.0000000000
+depth_conf                   max|d|=5.960e-07 max|ref|=1.173e+00 rel=5.08e-07 pcc64=1.0000000000
+camera_and_register_tokens   max|d|=3.662e-04 max|ref|=2.086e+02 rel=1.76e-06 pcc64=1.0000000000

@@ -1,0 +1,37 @@
+['synthetic', 'real', 'min_over_cases', 'argmin_over_cases', 'definition', 'modes'] ['pose_enc', 'depth', 'depth_conf', 'camera_and_register_tokens']
+synthetic S1 pose_enc                     f32=0.99999935 f64=0.99999928 max_abs=0.00399 t.max_abs=0.00399
+synthetic S1 depth                        f32=0.99997348 f64=0.99997296 max_abs=0.00221 t.max_abs=0.00221
+synthetic S1 depth_conf                   f32=0.99992094 f64=0.99992035 max_abs=0.00115 t.max_abs=0.00115
+synthetic S1 camera_and_register_tokens   f32=0.99999901 f64=0.99999752 max_abs=0.23349 t.max_abs=0.23349
+synthetic S2 pose_enc                     f32=0.99999606 f64=0.99999607 max_abs=0.00762 t.max_abs=0.00762
+synthetic S2 depth                        f32=0.99996391 f64=0.99996081 max_abs=0.00314 t.max_abs=0.00314
+synthetic S2 depth_conf                   f32=0.99986652 f64=0.99986282 max_abs=0.00175 t.max_abs=0.00175
+synthetic S2 camera_and_register_tokens   f32=0.99999783 f64=0.99999520 max_abs=0.37876 t.max_abs=0.37876
+synthetic S3 pose_enc                     f32=0.99999665 f64=0.99999670 max_abs=0.00639 t.max_abs=0.00639
+synthetic S3 depth                        f32=0.99995899 f64=0.99995446 max_abs=0.00359 t.max_abs=0.00359
+synthetic S3 depth_conf                   f32=0.99970503 f64=0.99969697 max_abs=0.00250 t.max_abs=0.00250
+synthetic S3 camera_and_register_tokens   f32=1.00000332 f64=0.99999746 max_abs=0.33484 t.max_abs=0.33484
+synthetic S4 pose_enc                     f32=0.99999864 f64=0.99999849 max_abs=0.00416 t.max_abs=0.00416
+synthetic S4 depth                        f32=0.99994884 f64=0.99994151 max_abs=0.00286 t.max_abs=0.00286
+synthetic S4 depth_conf                   f32=0.99976770 f64=0.99975067 max_abs=0.00180 t.max_abs=0.00180
+synthetic S4 camera_and_register_tokens   f32=1.00000408 f64=0.99999779 max_abs=0.37770 t.max_abs=0.37770
+real S1 pose_enc                     f32=0.99999890 f64=0.99999893 max_abs=0.00355 t.max_abs=0.00355
+real S1 depth                        f32=0.99888257 f64=0.99888325 max_abs=1.36771 t.max_abs=1.36771
+real S1 depth_conf                   f32=0.99997982 f64=0.99997941 max_abs=0.02509 t.max_abs=0.02509
+real S1 camera_and_register_tokens   f32=0.99999949 f64=0.99999814 max_abs=0.34668 t.max_abs=0.34668
+real S2 pose_enc                     f32=0.99999935 f64=0.99999930 max_abs=0.00311 t.max_abs=0.00311
+real S2 depth                        f32=0.99906333 f64=0.99906068 max_abs=2.62497 t.max_abs=2.62497
+real S2 depth_conf                   f32=0.99988925 f64=0.99990872 max_abs=0.15290 t.max_abs=0.15290
+real S2 camera_and_register_tokens   f32=1.00000111 f64=0.99999799 max_abs=0.27516 t.max_abs=0.27516
+real S3 pose_enc                     f32=0.99999970 f64=0.99999961 max_abs=0.00152 t.max_abs=0.00152
+real S3 depth                        f32=0.99896912 f64=0.99896365 max_abs=4.49635 t.max_abs=4.49635
+real S3 depth_conf                   f32=0.99998040 f64=0.99993985 max_abs=0.24588 t.max_abs=0.24588
+real S3 camera_and_register_tokens   f32=1.00000468 f64=0.99999854 max_abs=0.27998 t.max_abs=0.27998
+real S4 pose_enc                     f32=0.99999991 f64=0.99999978 max_abs=0.00130 t.max_abs=0.00130
+real S4 depth                        f32=0.99910310 f64=0.99909445 max_abs=4.99278 t.max_abs=4.99278
+real S4 depth_conf                   f32=0.99992399 f64=0.99989786 max_abs=0.37626 t.max_abs=0.37626
+real S4 camera_and_register_tokens   f32=1.00000519 f64=0.99999866 max_abs=0.33344 t.max_abs=0.33344
+pose_enc min f32 (0.9999960582543048,) min f64 (0.9999960748470853, 'synthetic', 2) max f32 0.9999999139349476
+depth min f32 (0.9988825717196125,) min f64 (0.9988832510687939, 'real', 1) max f32 0.99997348128555
+depth_conf min f32 (0.9997050348434414,) min f64 (0.9996969706292793, 'synthetic', 3) max f32 0.9999803960007841
+camera_and_register_tokens min f32 (0.9999978292628394,) min f64 (0.9999952034843005, 'synthetic', 2) max f32 1.0000051904382163

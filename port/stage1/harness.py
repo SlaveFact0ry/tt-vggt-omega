@@ -16,7 +16,9 @@ survive (not consumed).  With ``--trace`` (never for the placeholder, which is e
 -> ``--replays`` x ``execute_trace`` each read back and required bit-identical to the eager output
 -> ``release_trace`` before anything else runs eagerly.  Result:
 ``port/stage1/logs/<tag>_<stage>_<impl>.json``.  Exit 0 = every check passed, 1 = a check failed
-or an error occurred (the device is not used again after an error), 2 = refused before the device.
+or an error occurred (after an error no further S is run on the device; the ``finally`` clean-up
+still frees the block weights, calls ``port.release()`` and ``ttnn.close_device``), 2 = refused
+before the device.
 """
 from __future__ import annotations
 
@@ -308,7 +310,7 @@ def main(argv=None) -> int:
             x_host, y_ref, _ = golden[S]
             try:
                 r = run_one(args, S, port, p, impl_is_placeholder, x_host, y_ref, ttnn, K, pcc)
-            except Exception as e:  # noqa: BLE001 -- recorded; the device is not used again after an error
+            except Exception as e:  # noqa: BLE001 -- recorded; no further S runs (clean-up in finally)
                 report["per_S"][str(S)] = {"S": S, "ok": False, "error": f"{type(e).__name__}: {e}",
                                            "traceback": traceback.format_exc()[-4000:]}
                 print(f"[stage1] S={S} ERROR {type(e).__name__}: {str(e)[:800]}", flush=True)

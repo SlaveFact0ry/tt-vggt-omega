@@ -1,0 +1,79 @@
+# 2026-12-06 18:41:02 KST; python3 port/results/P-0_verify/ast_compare.py /tmp/claude-1000/s/883963389314/scratchpad/tt-vggt-51e97e7/models/demos/vggt/tt/ttnn_vggt_fused.py models/demos/vggt_omega/tt/ttnn_vggt_omega.py
+# original sha256: 212d217d5dc2a132c26cb417de7d7e9fa243602e933aefb8aae234a8d7409409
+# original == git -C ~/tt-vggt show 51e97e7:models/demos/vggt/tt/ttnn_vggt_fused.py: yes
+# port: models/demos/vggt_omega/tt/ttnn_vggt_omega.py @ 7bedda8, sha256 d72e147b810a8eb289ee21ef04a35f2a7a515f08cdf42302126181f0bdb4336d
+changed    class   TtVggtOmega
+changed    func    TtVggtOmega.__call__
+changed    func    TtVggtOmega.__init__
+changed    func    TtVggtOmega._aggregator
+changed    func    TtVggtOmega._assemble
+changed    func    TtVggtOmega._block_params
+changed    func    TtVggtOmega._build_aggregator
+changed    func    TtVggtOmega._build_backbone
+changed    func    TtVggtOmega._build_camera
+changed    func    TtVggtOmega._camera_tokens
+changed    func    TtVggtOmega._capture
+changed    func    TtVggtOmega._consts
+changed    func    TtVggtOmega._eager_warm
+changed    func    TtVggtOmega._finish
+changed    func    TtVggtOmega._free
+changed    func    TtVggtOmega._graph
+changed    func    TtVggtOmega._relayout
+changed    func    TtVggtOmega._resconv
+changed    func    TtVggtOmega._upsample
+changed    func    TtVggtOmega._upsample_exact
+changed    func    TtVggtOmega._upsample_tail
+changed    func    TtVggtOmega._zero_tokens
+changed    func    TtVggtOmega.host_embed
+changed    func    TtVggtOmega.release
+changed    func    TtVggtOmega.warm
+changed    func    _log
+identical  class   FusedConfig
+identical  func    FusedConfig.__init__
+identical  func    FusedConfig.as_dict
+identical  func    TtVggtOmega._attention
+identical  func    TtVggtOmega._bf16
+identical  func    TtVggtOmega._block
+identical  func    TtVggtOmega._conv
+identical  func    TtVggtOmega._f32
+identical  func    TtVggtOmega._flat_outs
+identical  func    TtVggtOmega._host_conv_b
+identical  func    TtVggtOmega._host_conv_w
+identical  func    TtVggtOmega._interleaved
+identical  func    TtVggtOmega._interp_pass_exact
+identical  func    TtVggtOmega._linear
+identical  func    TtVggtOmega._ln32
+identical  nested  TtVggtOmega._ln32.rowsum
+identical  func    TtVggtOmega._read
+identical  func    TtVggtOmega._release_trace
+identical  func    TtVggtOmega._reshape
+identical  func    TtVggtOmega._reshape_owned
+identical  func    TtVggtOmega._softmax_rows
+identical  func    TtVggtOmega._stage
+identical  func    TtVggtOmega._unpad_rows
+identical  func    TtVggtOmega.host_input
+new        func    TtVggtOmega._backbone
+new        func    TtVggtOmega._build_dense
+new        func    TtVggtOmega._camera_head
+new        func    TtVggtOmega._conv_unit
+new        func    TtVggtOmega._dense_head
+new        func    TtVggtOmega._dense_heads
+new        func    TtVggtOmega._dense_prelude
+new        func    TtVggtOmega._guard_placeholder
+new        func    TtVggtOmega._need
+new        func    TtVggtOmega._prepare
+new        func    TtVggtOmega._register_stage
+new        func    TtVggtOmega._upload_fold
+new        func    TtVggtOmega._upload_rope
+new        func    TtVggtOmega.run_stage
+removed    func    TtVggtOmega._build_dpt
+removed    func    TtVggtOmega._camera_device
+removed    func    TtVggtOmega._dinov2
+removed    func    TtVggtOmega._dpt_head
+removed    func    TtVggtOmega._dpt_heads
+removed    func    TtVggtOmega._dpt_prelude
+removed    func    TtVggtOmega._upsample_flat
+
+A functions+methods (nested excluded): {'identical': 22, 'changed': 25, 'new': 14, 'removed': 7}
+B A + nested functions:                {'identical': 23, 'changed': 25, 'new': 14, 'removed': 7}
+C B + classes:                         {'identical': 24, 'changed': 26, 'new': 14, 'removed': 7}

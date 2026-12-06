@@ -1,0 +1,110 @@
+# start: 2026-12-06 18:39:43 KST
+# cmd: PYTHONDONTWRITEBYTECODE=1 /usr/bin/time -v python -m pytest -s -q -p no:cacheprovider models/tests/test_omega_host.py models/tests/test_omega_graph_dryrun.py
+# git HEAD: 7bedda8; writer: P-0.md 작성 에이전트
+.........[host-proof] backbone[0] special_first: delta 1-pcc64=-9.992e-15 max|got-ref|/max|delta|=2.316e-07
+[host-proof] backbone[12] special_first: delta 1-pcc64=6.672e-14 max|got-ref|/max|delta|=6.944e-07
+[host-proof] backbone[23] special_first: delta 1-pcc64=3.342e-14 max|got-ref|/max|delta|=3.985e-07
+.[host-proof] backbone[0] patch_first: delta 1-pcc64=-4.219e-15 max|got-ref|/max|delta|=2.316e-07
+[host-proof] backbone[12] patch_first: delta 1-pcc64=6.295e-14 max|got-ref|/max|delta|=6.579e-07
+[host-proof] backbone[23] patch_first: delta 1-pcc64=3.997e-14 max|got-ref|/max|delta|=3.985e-07
+.[host-proof] frame[0] special_first: delta 1-pcc64=1.998e-15 max|got-ref|/max|delta|=2.751e-07
+[host-proof] frame[5] special_first: delta 1-pcc64=1.416e-13 max|got-ref|/max|delta|=4.963e-07
+[host-proof] frame[23] special_first: delta 1-pcc64=6.550e-15 max|got-ref|/max|delta|=3.392e-07
+.[host-proof] frame[0] patch_first: delta 1-pcc64=2.187e-14 max|got-ref|/max|delta|=2.751e-07
+[host-proof] frame[5] patch_first: delta 1-pcc64=1.462e-13 max|got-ref|/max|delta|=3.102e-07
+[host-proof] frame[23] patch_first: delta 1-pcc64=2.343e-14 max|got-ref|/max|delta|=2.544e-07
+.[host-proof] inter[0] special_first: delta 1-pcc64=2.409e-14 max|got-ref|/max|delta|=2.281e-07
+[host-proof] inter[23] special_first: delta 1-pcc64=3.442e-15 max|got-ref|/max|delta|=1.861e-07
+.[host-proof] inter[0] patch_first: delta 1-pcc64=3.098e-14 max|got-ref|/max|delta|=2.281e-07
+[host-proof] inter[23] patch_first: delta 1-pcc64=5.551e-15 max|got-ref|/max|delta|=1.861e-07
+.[host-proof] camera trunk[0]: delta 1-pcc64=7.216e-15 max|got-ref|/max|delta|=1.442e-07
+[host-proof] camera trunk[1]: delta 1-pcc64=7.105e-15 max|got-ref|/max|delta|=1.017e-07
+[host-proof] camera trunk[2]: delta 1-pcc64=6.550e-15 max|got-ref|/max|delta|=8.242e-08
+[host-proof] camera trunk[3]: delta 1-pcc64=1.121e-14 max|got-ref|/max|delta|=1.249e-07
+.[host-proof] order frame[3] S=1: delta 1-pcc64=4.630e-14 max|got-ref|/max|delta|=3.140e-07
+[host-proof] frame[3] vs upstream S=1: delta 1-pcc64=9.426e-14 max|got-ref|/max|delta|=3.140e-07
+[host-proof] order global[4] S=1: delta 1-pcc64=1.354e-14 max|got-ref|/max|delta|=3.720e-07
+[host-proof] global[4] vs upstream S=1: delta 1-pcc64=2.853e-14 max|got-ref|/max|delta|=2.480e-07
+[host-proof] order register[2] S=1: delta 1-pcc64=-9.999e-12 max|got-ref|/max|delta|=0.000e+00
+[host-proof] register[2] vs upstream S=1: delta 1-pcc64=3.332e-13 max|got-ref|/max|delta|=6.445e-07
+.[host-proof] order frame[3] S=3: delta 1-pcc64=2.354e-14 max|got-ref|/max|delta|=3.211e-07
+[host-proof] frame[3] vs upstream S=3: delta 1-pcc64=9.159e-14 max|got-ref|/max|delta|=4.013e-07
+[host-proof] order global[4] S=3: delta 1-pcc64=-1.488e-14 max|got-ref|/max|delta|=2.492e-07
+[host-proof] global[4] vs upstream S=3: delta 1-pcc64=-6.883e-15 max|got-ref|/max|delta|=3.322e-07
+[host-proof] order register[2] S=3: delta 1-pcc64=-1.458e-12 max|got-ref|/max|delta|=0.000e+00
+[host-proof] register[2] vs upstream S=3: delta 1-pcc64=-1.445e-12 max|got-ref|/max|delta|=1.814e-07
+.[host-proof] resconv refinenet1 11x16: max|d|=0.000e+00 max|ref|=7.093e+00
+.[host-proof] resconv refinenet1 84x128: max|d|=0.000e+00 max|ref|=9.099e+00
+.[host-proof] resconv refinenet2 11x16: max|d|=0.000e+00 max|ref|=4.780e+00
+.[host-proof] resconv refinenet2 84x128: max|d|=0.000e+00 max|ref|=5.892e+00
+.[host-proof] resconv refinenet3 11x16: max|d|=0.000e+00 max|ref|=5.086e+00
+.[host-proof] resconv refinenet3 84x128: max|d|=0.000e+00 max|ref|=5.694e+00
+.[host-proof] resconv refinenet4 11x16: max|d|=0.000e+00 max|ref|=4.501e+00
+.[host-proof] resconv refinenet4 84x128: max|d|=0.000e+00 max|ref|=5.190e+00
+...[host-proof] dense out depth: max|d|=9.537e-07 max|ref|=3.319e+00
+[host-proof] dense out depth_conf: max|d|=3.576e-07 max|ref|=1.166e+00
+.[host-proof] dense chain special_first log depth: pcc64=1.000000000 max|d|/max|ref|=1.420e-05
+[host-proof] dense chain special_first log(conf-1): pcc64=1.000000000 max|d|/max|ref|=1.860e-06
+.[host-proof] dense chain patch_first log depth: pcc64=1.000000000 max|d|/max|ref|=1.420e-05
+[host-proof] dense chain patch_first log(conf-1): pcc64=1.000000000 max|d|/max|ref|=1.860e-06
+.[host-proof] camera head S=1 special_first: pcc64=1.000000000 max|d|/max|ref|=3.130e-07
+.[host-proof] camera head S=1 patch_first: pcc64=1.000000000 max|d|/max|ref|=3.130e-07
+.[host-proof] camera head S=4 special_first: pcc64=1.000000000 max|d|/max|ref|=2.343e-07
+.[host-proof] camera head S=4 patch_first: pcc64=1.000000000 max|d|/max|ref|=2.343e-07
+...........[dryrun] wrapper built in 3.0s (order special_first, env {'VGGT_FUSED_TRACE': 'off'})
+[dryrun] leak check order=special_first S=1: live device buffers 1287 before and after
+.[dryrun] leak check order=special_first S=2: live device buffers 1288 before and after
+.[dryrun] leak check order=special_first S=3: live device buffers 1289 before and after
+.[dryrun] leak check order=special_first S=4: live device buffers 1290 before and after
+.[dryrun] wrapper built in 1.6s (order patch_first, env {'VGGT_FUSED_TRACE': 'off'})
+[dryrun] leak check order=patch_first S=1: live device buffers 1287 before and after
+.[dryrun] leak check order=patch_first S=2: live device buffers 1288 before and after
+.[dryrun] leak check order=patch_first S=3: live device buffers 1289 before and after
+.[dryrun] leak check order=patch_first S=4: live device buffers 1290 before and after
+.[dryrun] S=1: 1924 launches per eager forward, softmax 76, matmul 180, conv2d 19, conv_transpose2d 2
+.[dryrun] S=2: 2208 launches per eager forward, softmax 76, matmul 208, conv2d 38, conv_transpose2d 4
+.[dryrun] S=3: 2386 launches per eager forward, softmax 76, matmul 236, conv2d 57, conv_transpose2d 6
+.[dryrun] S=4: 2564 launches per eager forward, softmax 76, matmul 264, conv2d 76, conv_transpose2d 8
+.[dryrun] bypass order=special_first S=1: unaligned_slices 6, padded_concats 6
+.[dryrun] bypass order=special_first S=2: unaligned_slices 6, padded_concats 6
+.[dryrun] bypass order=special_first S=3: unaligned_slices 6, padded_concats 6
+.[dryrun] bypass order=special_first S=4: unaligned_slices 6, padded_concats 6
+.[dryrun] bypass order=patch_first S=1: unaligned_slices 0, padded_concats 6
+.[dryrun] bypass order=patch_first S=2: unaligned_slices 0, padded_concats 6
+.[dryrun] bypass order=patch_first S=3: unaligned_slices 0, padded_concats 6
+.[dryrun] bypass order=patch_first S=4: unaligned_slices 0, padded_concats 6
+.[dryrun] wrapper built in 1.6s (order special_first, env {})
+[dryrun] launches per traced forward: {1: 1924, 2: 2208, 3: 2386, 4: 2564}
+..[dryrun] wrapper built in 1.6s (order special_first, env {})
+[vggt-omega] WARNING: S=2 was not pre-warmed; releasing [1], compiling S=2, re-capturing
+.[dryrun] wrapper built in 1.5s (order special_first, env {'VGGT_FUSED_ATTN': 'sdpa', 'VGGT_FUSED_MATMUL': 'minimal', 'VGGT_FUSED_LN32': 'eltwise', 'VGGT_FUSED_TRACE': 'off'})
+.[dryrun] wrapper built in 1.5s (order special_first, env {'VGGT_FUSED_SOFTMAX': 'legacy', 'VGGT_FUSED_LARGE_SOFTMAX_N': '1000', 'VGGT_FUSED_INPUT': 'tile', 'VGGT_FUSED_RESHAPE': 'tiled', 'VGGT_FUSED_TRACE': 'ondemand'})
+.[dryrun] wrapper built in 1.5s (order special_first, env {'VGGT_FUSED_SOFTMAX': 'inplace', 'VGGT_FUSED_LARGE_SOFTMAX_N': '1000', 'VGGT_FUSED_INPUT': 'tile', 'VGGT_FUSED_RESHAPE': 'tiled', 'VGGT_FUSED_TRACE': 'ondemand'})
+.[dryrun] wrapper built in 1.5s (order special_first, env {'VGGT_FUSED_SOFTMAX': 'scale_mask', 'VGGT_FUSED_LARGE_SOFTMAX_N': '1000', 'VGGT_FUSED_INPUT': 'tile', 'VGGT_FUSED_RESHAPE': 'tiled', 'VGGT_FUSED_TRACE': 'ondemand'})
+.........[dryrun] wrapper built in 0.0s (order special_first, env {'VGGT_FUSED_TRACE': 'off'})
+...
+83 passed in 45.77s
+	Command being timed: "python -m pytest -s -q -p no:cacheprovider models/tests/test_omega_host.py models/tests/test_omega_graph_dryrun.py"
+	User time (seconds): 241.86
+	System time (seconds): 19.31
+	Percent of CPU this job got: 555%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:46.98
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 9737624
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 9086445
+	Voluntary context switches: 17589
+	Involuntary context switches: 809
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 72
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+# end: 2026-12-06 18:40:30 KST; rc=0
