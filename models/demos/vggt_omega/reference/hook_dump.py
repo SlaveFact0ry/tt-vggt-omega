@@ -114,7 +114,7 @@ def main() -> None:
     from models.demos.vggt_omega.reference import extract_golden as eg
 
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--kind", choices=gio.KINDS)
+    parser.add_argument("--kind", choices=gio.kinds())   # default kinds and the scenes of MANIFEST.json
     parser.add_argument("--S", type=int, choices=gio.S_VALUES)
     parser.add_argument("--precision", choices=gio.PRECISIONS, default="fp32")
     parser.add_argument("--module", action="append", default=[], help="named_modules() name; repeatable")

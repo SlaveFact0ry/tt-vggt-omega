@@ -33,6 +33,7 @@ import importlib.util
 import json
 import math
 import os
+import signal
 import subprocess
 import sys
 import time
@@ -161,7 +162,9 @@ def test_run_case_on_numeric_fake(port, targets, stage, S):
         assert m["pcc64"] >= PCC64_MIN, (name, m["pcc64"])
         assert m["pcc"] >= gd.MANDATORY_PCC and m["mandatory_ok"], (name, m["pcc"])
         assert m["mandatory_ok_pcc32"] and m["mandatory_ok_pcc64"] and m["mandatory_reason"] is None, (name, m)
-        for k in ("pcc", "pcc64", "max_abs_diff", "max_abs_ref", "rel", "finite", "shape", "mandatory_ok"):
+        assert m["mandatory_note"] is None, (name, m)
+        for k in ("pcc", "pcc64", "max_abs_diff", "max_abs_ref", "rel", "finite", "shape", "mandatory_ok",
+                  "mandatory_note"):
             assert k in m, (name, k)
         if name in TARGETED:
             assert m["target_pcc64"] == targets[name] and m["target_scope"] == gd.TARGET_SCOPE
@@ -497,14 +500,17 @@ def test_compare_and_target_fields():
     m = gd.compare("x", a, a, rows=range(5, 677), target_key="pose_enc", targets={"pose_enc": 0.9999}, metrics=metrics)
     assert m["shape"] == [2, 672, 8] and m["pcc64"] == pytest.approx(1.0) and m["mandatory_ok"]
     assert m["mandatory_ok_pcc32"] and m["mandatory_ok_pcc64"] and m["mandatory_reason"] is None
+    assert m["mandatory_note"] is None
     assert m["target_ok"] is True and m["target_pcc64"] == 0.9999 and m["max_abs_diff"] == 0.0
     bad = a.clone()
     bad[0, 0, 0] = float("nan")
     m = gd.compare("x", bad, a, metrics=metrics)
     assert not m["finite"] and not m["mandatory_ok"] and m["mandatory_reason"] == "non-finite output"
     assert not m["mandatory_ok_pcc32"] and not m["mandatory_ok_pcc64"]          # nan compares False
+    assert m["mandatory_note"] is None
     m = gd.compare("x", a[:, :10], a, metrics=metrics)
     assert not m["shape_ok"] and m["pcc"] is None and not m["mandatory_ok"] and m["mandatory_reason"] == "shape mismatch"
+    assert m["mandatory_note"] is None
 
 
 class _Metrics:
@@ -520,10 +526,11 @@ class _Metrics:
         return metrics.pcc64(a, b) if self.p64 is None else self.p64
 
 
-def test_mandatory_line_needs_float32_and_float64():
-    """Real split: 8.4M elements with an offset and sparse spikes, true (float64) PCC 0.98965 -- the float32
-    ``metrics.pcc`` reads 0.9918-0.9920 (1 and 12 threads), i.e. above the line.  The driver fails it with
-    the distinct reason; both below / float64-only-above are the other branches."""
+def test_mandatory_line_is_judged_by_float64_only():
+    """User decision 2026-12-06: ``pcc64 >= 0.99`` alone judges the mandatory line; the float32 ``pcc`` is
+    recorded and a split across 0.99 is noted, never failed on.  Real split: 8.4M elements with an offset
+    and sparse spikes, true (float64) PCC 0.98965 -- the float32 ``metrics.pcc`` reads 0.9918-0.9920 (1 and
+    12 threads), i.e. above the line: the driver fails it (float64 below) and notes the split."""
     g = torch.Generator().manual_seed(1)
     n = 1 << 23
     ref = torch.randn(n, generator=g) * 0.5 + 3.0
@@ -532,19 +539,29 @@ def test_mandatory_line_needs_float32_and_float64():
     m = gd.compare("big", got.reshape(1, n), ref.reshape(1, n), metrics=metrics)
     assert m["pcc"] >= gd.MANDATORY_PCC > m["pcc64"], (m["pcc"], m["pcc64"])        # the float32 bias
     assert m["mandatory_ok_pcc32"] and not m["mandatory_ok_pcc64"] and not m["mandatory_ok"]
-    assert m["mandatory_reason"] == gd.MANDATORY_DISAGREE == "mandatory line: float32 and float64 PCC disagree"
+    assert m["mandatory_reason"] == gd.MANDATORY_BELOW == "mandatory line: float64 PCC below 0.99"
+    assert m["mandatory_note"] == gd.MANDATORY_SPLIT_NOTE
+    assert not hasattr(gd, "MANDATORY_DISAGREE"), "a float32/float64 split is no longer a failure reason"
     x = torch.randn(4, 8, generator=g)
-    m = gd.compare("x", x, x, metrics=_Metrics(0.98, 0.995))                            # only float64 above
-    assert not m["mandatory_ok"] and m["mandatory_reason"] == gd.MANDATORY_DISAGREE
-    m = gd.compare("x", x, x, metrics=_Metrics(0.98, 0.97))                             # both below
+    m = gd.compare("x", x, x, metrics=_Metrics(0.98, 0.995))                            # only float64 above: passes
+    assert m["mandatory_ok"] and m["mandatory_reason"] is None and m["mandatory_note"] == gd.MANDATORY_SPLIT_NOTE
+    assert not m["mandatory_ok_pcc32"] and m["mandatory_ok_pcc64"]
+    m = gd.compare("x", x, x, metrics=_Metrics(0.995, 0.989))                           # only float32 above: fails
     assert not m["mandatory_ok"] and m["mandatory_reason"] == gd.MANDATORY_BELOW
+    assert m["mandatory_note"] == gd.MANDATORY_SPLIT_NOTE
+    m = gd.compare("x", x, x, metrics=_Metrics(0.98, 0.97))                             # both below
+    assert not m["mandatory_ok"] and m["mandatory_reason"] == gd.MANDATORY_BELOW and m["mandatory_note"] is None
     m = gd.compare("x", x, x, metrics=_Metrics(0.99, 0.99))                             # the line itself passes
-    assert m["mandatory_ok"] and m["mandatory_reason"] is None
+    assert m["mandatory_ok"] and m["mandatory_reason"] is None and m["mandatory_note"] is None
+    m = gd.compare("x", x, x, metrics=_Metrics(0.97, 0.99))                             # float64 on the line passes
+    assert m["mandatory_ok"] and m["mandatory_note"] == gd.MANDATORY_SPLIT_NOTE
 
 
-def test_case_fails_with_the_disagreement_reason(port, targets, tmp_path, capsys):
-    """A camera case whose float64 PCC is forced to 0.985 (float32 real, ~1): the case fails with exactly the
-    disagreement reason, rc 1, the next case is skipped, the JSON and the progress line carry the reason."""
+def test_case_judged_by_float64_and_split_noted(port, targets, tmp_path, capsys):
+    """Camera cases on the numeric fake with one metric forced.  float64 forced to 0.985 (float32 real, ~1):
+    the case fails with the float64 reason, rc 1, the next case is skipped, the JSON and the progress line
+    carry the reason, the metric carries the split note.  float32 forced to 0.98 (float64 real, ~1): the case
+    passes, rc 0, the split is only noted."""
     _need_golden(("synthetic", 1), ("synthetic", 2))
     args = gd.parse_args(["--stage", "camera", "--kind", "synthetic", "--S", "1,2"])
     cases = {("synthetic", S): gd.load_case_inputs("camera", "synthetic", S, K, T, args) for S in (1, 2)}
@@ -556,13 +573,29 @@ def test_case_fails_with_the_disagreement_reason(port, targets, tmp_path, capsys
     _assert_unwrapped(port)
     assert rc == 1
     first, second = report["cases"]
-    assert first["status"] == "fail" and first["fail_reasons"] == [gd.MANDATORY_DISAGREE], first["fail_reasons"]
+    assert first["status"] == "fail" and first["fail_reasons"] == [gd.MANDATORY_BELOW], first["fail_reasons"]
     bad = [c for c in first["checks"] if not c["ok"]]
     assert [c["name"] for c in bad] == ["pose_enc.pcc"] and bad[0]["value"]["pcc64"] == 0.985
-    assert first["metrics"]["pose_enc"]["mandatory_ok_pcc32"] and not first["metrics"]["pose_enc"]["mandatory_ok_pcc64"]
+    pe = first["metrics"]["pose_enc"]
+    assert pe["mandatory_ok_pcc32"] and not pe["mandatory_ok_pcc64"] and pe["mandatory_note"] == gd.MANDATORY_SPLIT_NOTE
     assert second == {"kind": "synthetic", "S": 2, "status": "skipped"}
-    assert json.loads(out.read_text())["cases"][0]["fail_reasons"] == [gd.MANDATORY_DISAGREE]
-    assert f"case synthetic S=1 end status=fail reasons=['{gd.MANDATORY_DISAGREE}']" in capsys.readouterr().out
+    saved = json.loads(out.read_text())["cases"][0]
+    assert saved["fail_reasons"] == [gd.MANDATORY_BELOW]
+    assert saved["metrics"]["pose_enc"]["mandatory_note"] == gd.MANDATORY_SPLIT_NOTE
+    assert f"case synthetic S=1 end status=fail reasons=['{gd.MANDATORY_BELOW}']" in capsys.readouterr().out
+
+    args1 = gd.parse_args(["--stage", "camera", "--kind", "synthetic", "--S", "1"])
+    cases1 = {("synthetic", 1): gd.load_case_inputs("camera", "synthetic", 1, K, T, args1)}   # _run_cases drops used inputs
+    ctx = gd.Ctx(nt, port.device, port, K, T, _Metrics(0.98, None), prog.log, targets=targets, n_timed=1, n_instr=1)
+    report = {"cases": []}
+    rc = gd._run_cases(ctx, args1, cases1, report, str(tmp_path / "r1.json"), prog)
+    _assert_unwrapped(port)
+    assert rc == 0
+    (only,) = report["cases"]
+    assert only["status"] == "pass" and only["fail_reasons"] == [], only.get("fail_reasons")
+    pe = only["metrics"]["pose_enc"]
+    assert pe["mandatory_ok"] and not pe["mandatory_ok_pcc32"] and pe["mandatory_ok_pcc64"]
+    assert pe["mandatory_note"] == gd.MANDATORY_SPLIT_NOTE and pe["mandatory_reason"] is None
 
 
 def test_first_divergence_rules():
@@ -680,6 +713,59 @@ def test_refuse_reason_and_check_guarded(tmp_path, monkeypatch):
     monkeypatch.setenv("BOARD_LOCK_PID", str(os.getpid()))           # held, but not our parent
     lock.write_text(f"owner=agent pid={os.getpid()} start=x cmd=y\n")
     assert "parent pid" in gd.check_guarded(str(lock))
+
+
+class _TtnnStandIn:
+    """``sys.modules["ttnn"]`` for one test: ``numeric_ttnn`` plus ``CONFIG`` and open/close bookkeeping; the
+    watchdog's SIGINT arrives inside ``open_device`` after the device is open, before the call returns."""
+
+    def __init__(self):
+        self.CONFIG = type("Config", (), {})()
+        self.opened, self.closed = [], []
+
+    def __getattr__(self, name):
+        return getattr(nt, name)
+
+    def open_device(self, **kw):
+        dev = nt.Device()
+        self.opened.append(dev)
+        signal.raise_signal(signal.SIGINT)
+        return dev
+
+    def close_device(self, dev):
+        self.closed.append(dev)
+
+
+def test_main_sigint_during_open_device_still_closes(tmp_path, monkeypatch, capsys):
+    """2026-12-06: a SIGINT during the C++ ``open_device`` used to be raised before ``dev`` was bound, so
+    ``finally`` skipped ``close_device``.  ``main(--stage smoke)`` in this process with the guard satisfied
+    (lock in tmp, ``BOARD_LOCK_PID`` = our parent), the GPU check stubbed and a stand-in ``ttnn`` (never the
+    real one): rc 130, ``interrupted``, the opened device closed, nothing run on it."""
+    ppid = os.getppid()
+    lock = tmp_path / "BOARD.lock"
+    lock.write_text(f"owner=hosttest pid={ppid} start=2026-12-06T23:00:00+09:00 cmd=port/device/golden_driver.py\n")
+    monkeypatch.setattr(gd, "LOCK", str(lock))
+    monkeypatch.setattr(gd, "gpu_compute_apps", lambda: ([], None))
+    monkeypatch.setattr(gd, "allow_ptrace", lambda: None)
+    monkeypatch.setenv("BOARD_LOCK_PID", str(ppid))
+    for k in [k for k in os.environ if k.startswith("VGGT_FUSED_") or k in gd.REFUSED_ENV]:
+        monkeypatch.delenv(k)
+    t = _TtnnStandIn()
+    monkeypatch.setitem(sys.modules, "ttnn", t)
+    out = tmp_path / "r.json"
+    saved = signal.getsignal(signal.SIGINT)
+    try:
+        rc = gd.main(["--stage", "smoke", "--out", str(out)])
+        assert signal.getsignal(signal.SIGINT) == signal.SIG_IGN      # the clean-up ignores SIGINT
+    finally:
+        signal.signal(signal.SIGINT, saved)
+    log = capsys.readouterr().out
+    assert rc == 130, log
+    assert len(t.opened) == 1 and t.closed == t.opened, (t.opened, t.closed)
+    assert "KeyboardInterrupt (watchdog SIGINT): closing the device" in log and "device closed" in log
+    report = json.loads(out.read_text())
+    assert report["interrupted"] is True and report["exit_code"] == 130 and "device" not in report
+    assert "op" not in report and "cleanup_errors" not in report
 
 
 # ---------------------------------------------------------------------------- main() refusals in a subprocess

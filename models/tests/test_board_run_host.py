@@ -10,7 +10,13 @@ Independent scenarios run concurrently (module fixture), each with its own lock 
 rc passthrough (0, 7), busy lock (exit 75, the other owner's lock untouched), ``--wait`` polling until the
 lock goes away, board anomaly (bad snapshot, tt-smi rc != 0: exit 2, program not started), the limit path
 with a program that ignores SIGINT and dies on SIGTERM (exit 124, lock removed, stop evidence + gdb file),
-and with one that ignores both (exit 124, lock kept with a STALLED mark), the driver refusing in test mode.
+and with one that ignores both (exit 124, lock kept with a STALLED mark), the driver refusing in test mode,
+and the snapshot redaction (header item 16): a stub snapshot and stub stderr carrying fake host / board /
+ASIC id values, accepted and refused -- no fake value in any file under the logs nor in the runner's stdout,
+the stored snapshot equal to the original with the eight fields replaced; a value the redaction cannot
+handle -> exit 2 with nothing of the snapshot kept; every scenario's TMPDIR (raw snapshot) empty afterwards;
+the home directory replaced by ~ in this run's files after a normal exit (header item 17; a fake HOME), an
+earlier run's file untouched, the exit code unchanged when that step fails, no such step on STALLED / ORPHANED.
 """
 from __future__ import annotations
 
@@ -42,8 +48,40 @@ SNAPSHOT = {"time": "2026-12-06T20:30:00", "host_info": {"OS": "Linux"}, "host_s
 STUB_TT_SMI = """#!/bin/sh
 [ "$1" = "-s" ] || { echo "stub tt-smi: unexpected arguments $*" >&2; exit 9; }
 cat "$STUB_SNAPSHOT"
+if [ -n "${STUB_STDERR:-}" ]; then cat "$STUB_STDERR" >&2; fi
 exit "${STUB_RC:-0}"
 """
+
+# fake identifier values (redaction tests): none of them may reach a file under the logs or the runner's stdout
+FAKE_IDS = {"Hostname": "fakehost-q7zx3", "board_id": "fa4e0b0a4d1d7", "BOARD_ID": "0xfa4e0b0a4d1d8",
+            "BOARD_ID_HIGH": "0xfa4e0001",
+            "BOARD_ID_LOW": "0xfa4e0002", "ASIC_ID": "0xfa4e0003", "ASIC_ID_HIGH": "0xfa4e0004",
+            "ASIC_ID_LOW": "0xfa4e0005"}
+
+
+def _snapshot_with_ids(dram_status=True, board_id=None):
+    """SNAPSHOT plus the eight identifier fields (fake values) in the places tt-smi -s puts them."""
+    snap = json.loads(json.dumps(SNAPSHOT))
+    snap["host_info"]["Hostname"] = FAKE_IDS["Hostname"]
+    dev = snap["device_info"][0]
+    dev["board_info"]["board_id"] = FAKE_IDS["board_id"] if board_id is None else board_id
+    dev["board_info"]["dram_status"] = dram_status
+    dev["smbus_telem"] = {k: FAKE_IDS[k] for k in ("BOARD_ID", "BOARD_ID_HIGH", "BOARD_ID_LOW", "ASIC_ID",
+                                                    "ASIC_ID_HIGH", "ASIC_ID_LOW")}
+    dev["smbus_telem"]["DDR_STATUS"] = "0x55555555"
+    return snap
+
+
+def _redacted(snap):
+    out = json.loads(json.dumps(snap))
+    out["host_info"]["Hostname"] = "REDACTED"
+    out["device_info"][0]["board_info"]["board_id"] = "REDACTED"
+    for k in ("BOARD_ID", "BOARD_ID_HIGH", "BOARD_ID_LOW", "ASIC_ID", "ASIC_ID_HIGH", "ASIC_ID_LOW"):
+        out["device_info"][0]["smbus_telem"][k] = "REDACTED"
+    return out
+
+
+STDERR_WITH_ID = 'warning from the stub: {"board_id": "%s"}\n' % FAKE_IDS["board_id"]
 PROG_EXIT = """import os, signal, sys
 print("ENV", os.getppid(), os.environ.get("BOARD_LOCK_PID"), os.environ.get("STAGE1_LOCK_PID"),
       os.environ.get("BOARD_RUN_NAME"), os.environ.get("BOARD_LOGS"), os.getcwd(), os.getpid(), os.getpgid(0),
@@ -119,6 +157,18 @@ print("TTNN_IMPORTED", "ttnn" in sys.modules, flush=True)
 sys.exit(rc)
 """
 
+PROG_HOME_PATHS = """import json, os, sys
+home, logs, name = os.environ["HOME"], os.environ["BOARD_LOGS"], os.environ["BOARD_RUN_NAME"]
+print("HOME_PATHS", os.path.join(home, "data", "input.pt"), "cwd:", os.getcwd(), "logs:", logs, flush=True)
+with open(os.path.join(logs, name + ".json"), "w") as f:
+    json.dump({"golden": os.path.join(home, "golden", "case.pt"), "argv": sys.argv}, f)
+with open(os.path.join(logs, "extra_notes.txt"), "w") as f:     # not <name>*, but written during the run
+    f.write("wrote " + os.path.join(home, "out", "x.json") + "\\n")
+if sys.argv[2] == "lock_logs_dir":
+    os.chmod(logs, 0o555)           # the redaction cannot write its temporary files any more -> it fails
+sys.exit(int(sys.argv[1]))
+"""
+
 FOREIGN_LOCK = "owner=user pid=999999 start=2026-12-06T20:00:00+09:00 cmd=port/stage1/harness.py --stage register\n"
 
 # name -> (program, program args, limit, extra board_run options, scenario settings)
@@ -139,6 +189,16 @@ SCENARIOS = {
     "orphaned": ("sleeper.py", ["10"], 60, [], {"signal": signal.SIGUSR1}),
     # no setsid (test-only override): the program shares the runner's group -> pid-only signals
     "nosetsid": ("group_sentinel.py", [], 2, [], {"env": {"BOARD_TEST_NO_SETSID": "1"}}),
+    # snapshot identifiers (header item 16): accepted and refused runs keep only redacted copies
+    "ids_ok": ("exit.py", ["0"], 60, [], {"snapshot": _snapshot_with_ids(), "stderr": STDERR_WITH_ID}),
+    "ids_refused": ("exit.py", ["0"], 60, [], {"snapshot": _snapshot_with_ids(dram_status=False),
+                                               "stderr": STDERR_WITH_ID}),
+    # an identifier value of an unexpected form (an object): the redaction self-check fails -> nothing kept, 2
+    "redact_fail": ("exit.py", ["0"], 60, [], {"snapshot": _snapshot_with_ids(board_id={"hi": FAKE_IDS["board_id"]})}),
+    # home directory -> ~ in this run's files after the lock is released (header item 17); HOME is a fake
+    # directory and the logs dir lies inside it, so the runner's own notes name it as well
+    "home_ok": ("home_paths.py", ["0", "-"], 60, [], {"fake_home": True}),
+    "home_fail": ("home_paths.py", ["7", "lock_logs_dir"], 60, [], {"fake_home": True}),
 }
 
 
@@ -161,7 +221,7 @@ def runs(tmp_path_factory):
     for name, text in (("exit.py", PROG_EXIT), ("ignore_int.py", PROG_IGNORE_INT),
                        ("ignore_both.py", PROG_IGNORE_BOTH), ("guarded_driver.py", GUARDED_DRIVER),
                        ("int_exits.py", PROG_INT_EXITS), ("sleeper.py", PROG_SLEEPER),
-                       ("group_sentinel.py", PROG_GROUP_SENTINEL)):
+                       ("group_sentinel.py", PROG_GROUP_SENTINEL), ("home_paths.py", PROG_HOME_PATHS)):
         _write(str(progs / name), text)
     stub = str(root / "tt-smi-stub")
     _write(stub, STUB_TT_SMI, 0o755)
@@ -171,17 +231,35 @@ def runs(tmp_path_factory):
         d = root / name
         d.mkdir()
         lock, logs = str(d / "BOARD.lock"), str(d / "logs")
+        env_extra = dict(sc.get("env", {}))
+        if sc.get("fake_home"):
+            home = d / "home-7qz"
+            (home / "tt-vggt").mkdir(parents=True)
+            _write(str(home / "tt-vggt" / "env.sh"), "# test HOME: nothing to set up\n")
+            logs = str(home / "logs")
+            os.makedirs(logs)
+            old = os.path.join(logs, "old_run.log")          # an earlier run's file: not this run's, untouched
+            _write(old, f"earlier run: {home}/x\n")
+            os.utime(old, (time.time() - 3600, time.time() - 3600))
+            env_extra["HOME"] = str(home)
         snap = str(d / "snapshot.json")
         _write(snap, json.dumps(sc.get("snapshot", SNAPSHOT), indent=4) + "\n")
+        stderr_file = ""
+        if "stderr" in sc:
+            stderr_file = str(d / "stderr.txt")
+            _write(stderr_file, sc["stderr"])
         if "pre_lock" in sc:
             _write(lock, sc["pre_lock"])
+        tmpdir = d / "tmp"            # the runner's raw-snapshot temp dir goes here (must be empty afterwards)
+        tmpdir.mkdir()
         env = _base_env()
         env.update(BOARD_LOCK_FILE=lock, BOARD_TT_SMI=stub, BOARD_TEST_STOP_WAIT_S="2", BOARD_TEST_LOCK_POLL_S="1",
-                   STUB_SNAPSHOT=snap, STUB_RC=sc.get("stub_rc", "0"), TEST_LOCK=lock,
-                   TEST_PIDFILE=str(d / "prog.pid"), TEST_DRIVER=DRIVER, **sc.get("env", {}))
+                   STUB_SNAPSHOT=snap, STUB_STDERR=stderr_file, STUB_RC=sc.get("stub_rc", "0"), TEST_LOCK=lock,
+                   TEST_PIDFILE=str(d / "prog.pid"), TEST_DRIVER=DRIVER, TMPDIR=str(tmpdir), **env_extra)
         cmd = ["bash", BOARD_RUN, f"t_{name}", str(limit), *opts, "--logs", logs, "--owner", "hosttest", "--",
                str(progs / prog), *pargs]
-        info[name] = {"dir": d, "lock": lock, "logs": logs, "t0": time.monotonic()}
+        info[name] = {"dir": d, "lock": lock, "logs": logs, "tmpdir": tmpdir, "snapshot": sc.get("snapshot", SNAPSHOT),
+                      "home": env_extra.get("HOME"), "t0": time.monotonic()}
         # own session: even a wrong group signal from a runner could never reach pytest
         procs[name] = subprocess.Popen(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                                        cwd=str(root), start_new_session=True)
@@ -194,6 +272,7 @@ def runs(tmp_path_factory):
     for name, p in procs.items():
         out, _ = p.communicate(timeout=120)
         info[name].update(rc=p.returncode, out=out, secs=time.monotonic() - info[name]["t0"])
+    os.chmod(info["home_fail"]["logs"], 0o755)        # made read-only by its program
     # programs that outlive their runner by design (STALLED, ORPHANED, the untracked sentinel): wait for them
     for name, extra in (("stalled", "prog.pid"), ("hup_stalled", "prog.pid"), ("orphaned", "prog.pid"),
                         ("nosetsid", "prog.pid.sentinel_pid")):
@@ -256,7 +335,7 @@ def test_rc_passthrough_and_lock_released(runs):
         assert ppid == lock_pid == s1_pid, env_line                    # BOARD_LOCK_PID = the runner = parent
         assert pid == pgid == sid, env_line                            # own session (setsid)
         assert run_name == f"t_{name}" and os.path.realpath(logs) == os.path.realpath(r["logs"]), env_line
-        assert os.path.realpath(cwd) == os.path.realpath(_R), env_line
+        assert os.path.realpath(os.path.expanduser(cwd)) == os.path.realpath(_R), env_line   # ~ since item 17
         assert nobc == "1" and cuda == "''", env_line
         lock_line = next(ln for ln in log.splitlines() if ln.startswith("LOCK "))
         assert lock_line.startswith(f"LOCK owner=hosttest pid={lock_pid} start=") and "cmd=" in lock_line
@@ -390,6 +469,120 @@ def test_program_sharing_the_runner_group_gets_pid_only_signals(runs):
     assert len(stops) == 1 and f"comm -p {prog_pid}" in _read(os.path.join(r["logs"], stops[0]))
     # pid-only mode tracks the program pid only (board_run.sh header item 13): the lock went with it
     assert not os.path.exists(r["lock"])
+
+
+def _files_under(top):
+    for dirpath, _, files in os.walk(top):
+        for f in files:
+            yield os.path.join(dirpath, f)
+
+
+def _assert_no_fake_ids(r, where):
+    leaks = []
+    for path in _files_under(r["logs"]):
+        with open(path, "rb") as f:
+            data = f.read()
+        leaks += [(path, k) for k, v in FAKE_IDS.items() if v.encode() in data]
+    leaks += [("runner stdout", k) for k, v in FAKE_IDS.items() if v in r["out"]]
+    assert not leaks, (where, leaks)
+
+
+def test_raw_snapshot_temp_dir_never_outlives_the_runner(runs):
+    """Header item 16: the raw snapshot lives only in a temp dir under TMPDIR, removed on every path."""
+    for name, r in runs.items():
+        assert os.listdir(r["tmpdir"]) == [], (name, os.listdir(r["tmpdir"]))
+
+
+@pytest.mark.parametrize("name,rc", [("ids_ok", 0), ("ids_refused", 2)])
+def test_snapshot_identifiers_redacted(runs, name, rc):
+    """Accepted and refused runs: the checker judged the raw snapshot (accept: board_type/dram_status read;
+    refuse: dram_status false), and no fake identifier value is in any file under the logs (snapshot,
+    stderr copy, checker output with "what it received", events.log, program log) nor in the runner's
+    stdout.  The stored snapshot is the original with exactly the eight fields replaced, same formatting."""
+    r = runs[name]
+    assert r["rc"] == rc, r["out"]
+    _assert_no_fake_ids(r, name)
+    ev = _events(r)
+    assert "snapshot files stored with the identifier fields redacted" in ev
+    assert "ttsmi.json: 8 field(s) redacted" in ev and "ttsmi.err: 1 field(s) redacted" in ev, ev
+    stored = _read(os.path.join(r["logs"], f"t_{name}_ttsmi.json"))
+    assert stored == json.dumps(_redacted(r["snapshot"]), indent=4) + "\n"
+    err = _read(os.path.join(r["logs"], f"t_{name}_ttsmi.err"))
+    assert err == 'warning from the stub: {"board_id": "REDACTED"}\n'
+    chk = _read(os.path.join(r["logs"], f"t_{name}_ttsmi_check.txt"))
+    if rc == 0:
+        assert "tt-smi -s ok: board_type=p150a" in chk and "program exit rc=0" in ev
+    else:
+        assert chk.startswith("tt-smi -s check FAILED") and "dram_status is False" in chk
+        assert '"Hostname": "REDACTED"' in chk and '"ASIC_ID_LOW": "REDACTED"' in chk     # what it received
+        assert "board anomaly" in ev and "tt-smi -s check FAILED" in r["out"]
+        assert not os.path.exists(os.path.join(r["logs"], f"t_{name}.log")), "the program must not start"
+    assert not os.path.exists(r["lock"])
+
+
+def test_redaction_failure_fails_closed(runs):
+    """The redaction self-check fails (an identifier value that is an object): exit 2, the program does not
+    start, no snapshot file reaches the logs, the temp dir is gone, the lock is released."""
+    r = runs["redact_fail"]
+    assert r["rc"] == 2, r["out"]
+    ev = _events(r)
+    assert "snapshot not stored: redaction failed" in ev and "not opening the board" in ev, ev
+    assert "the input is JSON but the redacted text does not parse" in ev
+    assert sorted(os.listdir(r["logs"])) == ["events.log"], os.listdir(r["logs"])
+    assert os.listdir(r["tmpdir"]) == [] and not os.path.exists(r["lock"])
+    _assert_no_fake_ids(r, "redact_fail")
+
+
+def _has_home(path, home):
+    with open(path, "rb") as f:
+        return os.fsencode(home) in f.read()
+
+
+def test_home_paths_replaced_after_a_normal_run(runs):
+    """Header item 17, fake HOME with the logs dir inside it: after the run no file of this run in the logs dir
+    names the home directory (the runner's notes, the program log and JSON, a file the program wrote under
+    another name); an earlier run's file is left alone; the note about the step names no path."""
+    r = runs["home_ok"]
+    assert r["rc"] == 0, r["out"]
+    home, logs = r["home"], r["logs"]
+    files = sorted(os.listdir(logs))
+    assert files == ["events.log", "extra_notes.txt", "old_run.log", "t_home_ok.json", "t_home_ok.log",
+                     "t_home_ok_ttsmi.err", "t_home_ok_ttsmi.json", "t_home_ok_ttsmi_check.txt"], files
+    for f in files:
+        if f != "old_run.log":
+            assert not _has_home(os.path.join(logs, f), home), f
+    assert _read(os.path.join(logs, "old_run.log")) == f"earlier run: {home}/x\n"
+    ev = _events(r)
+    assert ev.rstrip("\n").endswith("home directory replaced by ~ in this run's files (port/device/redact_paths.py): "
+                                    "4 of 7 file(s) rewritten"), ev[-300:]
+    assert "(log ~/logs/t_home_ok.log)" in ev and "lock taken: owner=hosttest" in ev
+    assert json.loads(_read(os.path.join(logs, "t_home_ok.json")))["golden"] == "~/golden/case.pt"
+    assert "HOME_PATHS ~/data/input.pt" in _read(os.path.join(logs, "t_home_ok.log"))
+    assert _read(os.path.join(logs, "extra_notes.txt")) == "wrote ~/out/x.json\n"
+    assert home in r["out"]          # stdout lines printed before the step still show it (header item 17)
+    assert not os.path.exists(r["lock"])
+
+
+def test_home_path_redaction_failure_keeps_the_exit_code(runs):
+    """The program left the logs dir read-only, so the redaction cannot write: the runner still exits with the
+    program's rc 7, the failure is noted (without the home path), the files stay as they were."""
+    r = runs["home_fail"]
+    assert r["rc"] == 7, r["out"]
+    ev = _events(r)
+    warn = [ln for ln in ev.splitlines() if "WARNING: home-directory redaction of this run's files failed" in ln]
+    assert len(warn) == 1 and "exit code unchanged" in warn[0] and "not rewritten" in warn[0], ev[-600:]
+    assert r["home"] not in warn[0] and "WARNING: home-directory redaction" in r["out"]
+    assert "program exit rc=7" in ev and "home directory replaced by ~" not in ev
+    assert _has_home(os.path.join(r["logs"], "t_home_fail.log"), r["home"])
+    assert not [f for f in os.listdir(r["logs"]) if f.endswith(".redact")]
+    assert not os.path.exists(r["lock"])
+
+
+def test_no_home_path_step_on_stalled_orphaned_or_busy_exits(runs):
+    for name in ("stalled", "hup_stalled", "orphaned", "busy"):
+        assert "home directory replaced by ~" not in _events(runs[name]), name
+    for name in ("ok", "rc7", "sigterm", "hup_int", "nosetsid", "bad_snapshot", "redact_fail"):
+        assert "home directory replaced by ~ in this run's files" in _events(runs[name]), name
 
 
 def test_driver_refuses_in_test_mode(runs):

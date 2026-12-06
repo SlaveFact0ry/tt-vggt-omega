@@ -3,10 +3,11 @@
 #
 #   port/device/board_run.sh <name> <limit_s> [--wait MINUTES] --logs DIR [--owner NAME] -- <script.py> [args...]
 #
-# Derived from port/stage1/run_stage1.sh at commit 50f10d4 (copied, not moved: run_stage1.sh,
-# harness.py and STAGE1_HANDOFF.md stay as they are; whether P-1 switches to this script is the
-# user's decision).  Same safety rules (port/CONTEX.md section 10), same lock-line format, same stop
-# sequence, same exit codes.  Behavioural differences from run_stage1.sh @50f10d4:
+# Derived from the standalone port/stage1/run_stage1.sh at commit 50f10d4.  Since 2026-12-06 (user
+# decision 1, port/LOG.md 22:27) run_stage1.sh is a thin wrapper that execs this script for P-1; the
+# standalone version stays in git history (be3a4e5).  Same safety rules (port/CONTEX.md section 10),
+# same lock-line format, same stop sequence, same exit codes.  Behavioural differences from the
+# standalone run_stage1.sh @50f10d4:
 #   1. Generic program: runs `python <script.py> [args...]` (any script; path relative to the
 #      repo root or absolute) instead of the fixed port/stage1/harness.py.
 #   2. New options: --logs DIR (required; relative to the repo root; exit 64 if it cannot be created)
@@ -45,8 +46,8 @@
 #      is not held by its STAGE1_LOCK_PID.
 #  11. SIGHUP (e.g. the terminal or ssh session went away) is a stop request like SIGINT/SIGTERM: it
 #      runs the normal stop sequence, so the lock is released only once the program is gone and is
-#      kept with a STALLED mark otherwise.  run_stage1.sh does not trap HUP: there bash runs the EXIT
-#      trap and removes the lock while the program (own session) keeps running (P-2 tools review).
+#      kept with a STALLED mark otherwise.  The standalone run_stage1.sh did not trap HUP: there bash ran
+#      the EXIT trap and removed the lock while the program (own session) kept running (P-2 tools review).
 #  12. The EXIT trap (every exit, including a death by an untrapped signal such as SIGUSR1 or SIGPIPE)
 #      removes the lock only if nothing of the program is left: the program pid and, when it has its
 #      own session, every process of its group.  Otherwise it appends `ORPHANED <ts> pid=<program>
@@ -62,9 +63,24 @@
 #      stdout (hang-up) cannot kill the runner or lose an events.log line.
 #  15. The program starts with the default SIGINT disposition (`setsid env --default-signal=INT python
 #      ...`; exit 64 at start if env(1) lacks the option).  bash gives an asynchronous command of a
-#      non-interactive shell SIGINT = SIG_IGN and Python keeps an inherited SIG_IGN, so under
-#      run_stage1.sh's `setsid python ... &` the stop sequence's SIGINT is ignored by the program
-#      (measured: signal.getsignal(SIGINT) == 1) and only the SIGTERM, without clean-up, ends it.
+#      non-interactive shell SIGINT = SIG_IGN and Python keeps an inherited SIG_IGN, so under the
+#      standalone run_stage1.sh's `setsid python ... &` the stop sequence's SIGINT was ignored by the
+#      program (measured: signal.getsignal(SIGINT) == 1) and only the SIGTERM, without clean-up, ended it.
+#  16. The snapshot is never stored raw (user decision 4, 2026-12-06, port/LOG.md 22:27): `tt-smi -s`
+#      writes into a private temp dir outside the repo (mktemp -d under ${TMPDIR:-/tmp}; refused when
+#      that is inside the repo), ttsmi_check.py judges the RAW snapshot there, port/device/redact_ttsmi.py
+#      replaces the host name and the board/ASIC ids in the snapshot, its stderr and the checker output,
+#      and only these redacted files are copied to the logs; stdout and events.log are fed from the
+#      copies.  The temp dir is removed right after (and by the EXIT trap).  If the temp dir, the
+#      redaction (its own self-check included) or the copy fails, nothing of the snapshot is kept and
+#      the run ends with exit 2 before the program starts.
+#  17. The home directory is replaced by ~ in this run's files (user instruction 2026-12-06: hide the host
+#      name, which equals the account name in /home/<account>/...): once the program is gone and the lock
+#      has been released on the normal path -- never on a STALLED or ORPHANED exit, never before the lock is
+#      released -- port/device/redact_paths.py rewrites <name>*, events.log and any other file of the logs
+#      dir modified during the run, best-effort: a failure is noted in events.log and on stdout and does not
+#      change the exit code.  The note it writes names no path.  stdout lines printed before this step
+#      still show the home directory.
 #
 # Unchanged: port/BOARD.lock present -> print it, exit 75 (or poll for up to --wait minutes; never
 # removed when it is not ours); the lock is taken atomically (noclobber) BEFORE the snapshot; snapshot
@@ -73,10 +89,11 @@
 # SIGINT to the process group, 60 s, SIGTERM, 60 s; still alive -> STALLED mark appended to the lock
 # (lock kept), exit 124.  Never SIGKILL, never a board reset; a reset (tt-smi -r 0) is for the user to
 # decide.  The lock is removed on exit only if it is still ours and carries no STALLED (or ORPHANED) mark.
-# Exit codes: program rc passed through; 2 board anomaly; 64 usage; 75 lock busy; 124 stopped;
-# 128+n when the runner itself dies by an untrapped signal n (lock then kept with ORPHANED if needed).
-# Logs (in --logs DIR): <name>.log, <name>_ttsmi.json, <name>_ttsmi.err, <name>_ttsmi_check.txt,
-# <name>_stop_<ts>.txt, <name>_gdb_<ts>.txt, events.log.
+# Exit codes: program rc passed through; 2 board not opened (board anomaly, or the snapshot could not
+# be stored redacted, 16); 64 usage; 75 lock busy; 124 stopped; 128+n when the runner itself dies by an
+# untrapped signal n (lock then kept with ORPHANED if needed).
+# Logs (in --logs DIR): <name>.log, <name>_ttsmi.json, <name>_ttsmi.err, <name>_ttsmi_check.txt (these
+# three redacted, 16), <name>_stop_<ts>.txt, <name>_gdb_<ts>.txt, events.log (home directory -> ~, 17).
 set -u
 
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -84,6 +101,8 @@ R=$(cd "$HERE/../.." && pwd)
 REAL_LOCK="$R/port/BOARD.lock"
 REAL_TT_SMI="$HOME/.tenstorrent-venv/bin/tt-smi"
 CHECKER="$HERE/ttsmi_check.py"
+REDACTOR="$HERE/redact_ttsmi.py"
+REDACT_PATHS="$HERE/redact_paths.py"
 KERNEL_CACHE="$HOME/.cache/tt-metal-cache"
 
 usage() {
@@ -195,6 +214,8 @@ fi
 pid=""          # the program (set once it is started)
 pgid=""        # its process group = session, only when group_ok=1 (13)
 group_ok=0
+raw=""         # temp dir of the raw snapshot outside the repo, while it exists (16)
+run_t0=$(( $(date +%s) - 1 ))   # files of the logs dir modified after this belong to this run (17)
 proc_alive() {   # pid $1 exists and is not a zombie
     local st
     st=$(ps -o stat= -p "$1" 2>/dev/null) || return 1
@@ -213,8 +234,9 @@ program_left() {   # the program, or (own session) any process of its group, is 
     return 1
 }
 cleanup() {
-    # runs on EVERY exit of the runner (also a death by an untrapped signal): the lock is removed only if
-    # it is still ours, carries no mark, and nothing of the program is left running
+    # runs on EVERY exit of the runner (also a death by an untrapped signal): the raw snapshot goes (16);
+    # the lock is removed only if it is still ours, carries no mark, and nothing of the program is left running
+    if [ -n "$raw" ] && [ -d "$raw" ]; then rm -rf -- "$raw"; fi
     [ -f "$LOCK" ] && grep -q "pid=$$ " "$LOCK" || return 0
     grep -qE "STALLED|ORPHANED" "$LOCK" && return 0
     if program_left; then
@@ -223,19 +245,56 @@ cleanup() {
         return 0
     fi
     rm -f "$LOCK"
+    redact_home_paths   # 17: only here, i.e. after the lock was released on the normal path
+}
+redact_home_paths() {
+    # 17: best-effort; never changes the exit code.  This run's files: <name>*, events.log and any other file
+    # of the logs dir modified during the run (e.g. the stage-1 harness's <tag>_<stage>_<impl>.json)
+    local f files=() out rc t='~'
+    while IFS= read -r -d '' f; do files+=("$f"); done < <(find "$LOGS" -maxdepth 1 -type f \( -name "$name*" \
+        -o -name events.log -o -newermt "@$run_t0" \) ! -name '.*' -print0 2>/dev/null)
+    [ "${#files[@]}" -gt 0 ] || return 0
+    out=$(timeout 120 python3 "$REDACT_PATHS" "${files[@]}" 2>&1)
+    rc=$?
+    if [ "$rc" -eq 0 ]; then
+        note "home directory replaced by ~ in this run's files (port/device/redact_paths.py): $(printf '%s\n' "$out" \
+            | grep -c ' replaced$') of ${#files[@]} file(s) rewritten"
+    else
+        out=$(printf '%s' "$out" | tr '\n' ' ' | cut -c1-300)
+        note "WARNING: home-directory redaction of this run's files failed (rc=$rc; exit code unchanged): ${out//"$HOME"/$t}"
+    fi
 }
 trap cleanup EXIT
 stop_requested=0
 trap 'stop_requested=1' INT TERM HUP
 note "lock taken: $lockline"
 
-# ---- 2. board state snapshot, judged by ttsmi_check.py: any anomaly -> do not open the board
+# ---- 2. board state snapshot, judged RAW by ttsmi_check.py outside the repo; only redacted copies are
+# kept (16): any anomaly, or a snapshot that cannot be stored redacted -> do not open the board
 snap="$LOGS/${name}_ttsmi.json"
 snap_err="$LOGS/${name}_ttsmi.err"
 chk="$LOGS/${name}_ttsmi_check.txt"
-timeout 60 "$TT_SMI" -s > "$snap" 2> "$snap_err"
+refuse_snapshot() {   # nothing of the raw snapshot is kept (the EXIT trap removes the temp dir)
+    note "snapshot not stored: $*; not opening the board -- report to user"
+    exit 2
+}
+tmp_parent=$(realpath -m -- "${TMPDIR:-/tmp}")
+case $tmp_parent/ in
+    "$(realpath -m -- "$R")"/*) refuse_snapshot "TMPDIR $tmp_parent is inside the repo (the raw snapshot must stay outside it)" ;;
+esac
+raw=$(mktemp -d "$tmp_parent/board_run_ttsmi.XXXXXXXX") || { raw=""; refuse_snapshot "mktemp -d in $tmp_parent failed"; }
+timeout 60 "$TT_SMI" -s > "$raw/ttsmi.json" 2> "$raw/ttsmi.err"
 smi_rc=$?
-if ! python3 "$CHECKER" "$snap" "$snap_err" "$smi_rc" > "$chk" 2>&1; then
+python3 "$CHECKER" "$raw/ttsmi.json" "$raw/ttsmi.err" "$smi_rc" > "$raw/check.txt" 2>&1
+chk_rc=$?
+red_out=$(cd "$raw" && python3 "$REDACTOR" ttsmi.json ttsmi.err check.txt 2>&1) \
+    || refuse_snapshot "redaction failed (tt-smi -s rc=$smi_rc, check rc=$chk_rc): $(printf '%s' "$red_out" | tr '\n' ' ' | cut -c1-400)"
+{ cp -- "$raw/ttsmi.json" "$snap" && cp -- "$raw/ttsmi.err" "$snap_err" && cp -- "$raw/check.txt" "$chk"; } \
+    || refuse_snapshot "copying the redacted snapshot files to $LOGS failed"
+rm -rf -- "$raw"
+raw=""
+note "snapshot files stored with the identifier fields redacted ($(printf '%s' "$red_out" | tr '\n' ' ' | cut -c1-200))"
+if [ "$chk_rc" -ne 0 ]; then
     cat "$chk"
     note "tt-smi -s rc=$smi_rc (124 = timed out); check refused: $(head -n 1 "$chk" | cut -c1-300)"
     note "board anomaly -- not opening, report to user (snapshot $snap, check $chk)"

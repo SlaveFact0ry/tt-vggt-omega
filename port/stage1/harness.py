@@ -1,8 +1,8 @@
 """P-1 stage-1 harness: the user's token assembly (R8) / register stage (R16) on the p150a.
 
 Not run in P-0 (written and checked with ``--help`` / ``py_compile`` only).  Start it ONLY through
-``port/stage1/run_stage1.sh`` (board lock, ``tt-smi -s`` pre-check, watchdog); run directly, it
-refuses to open the device.
+``port/stage1/run_stage1.sh`` (since 2026-12-06 a wrapper over ``port/device/board_run.sh``: board lock,
+``tt-smi -s`` pre-check, watchdog); run directly, it refuses to open the device.
 
     port/stage1/run_stage1.sh <name> <limit_s> -- --stage {assemble,register} --S 1,2,3,4 \
         --kind {real,synthetic} --impl {placeholder,user} [--impl-path port/stage1/user_impl.py] \
@@ -20,7 +20,10 @@ survive (not consumed).  With ``--trace`` (never for the placeholder, which is e
 ``port/stage1/logs/<tag>_<stage>_<impl>.json``.  Exit 0 = every check passed, 1 = a check failed
 or an error occurred (after an error no further S is run on the device; the ``finally`` clean-up
 still frees the block weights, calls ``port.release()`` and ``ttnn.close_device``), 2 = refused
-before the device.
+before the device.  The watchdog's SIGINT raises KeyboardInterrupt: no further S, the same ``finally``
+clean-up (a SIGINT during ``open_device`` is held until it is inside it; one during a trace capture
+first ends and releases the capture; SIGINT is ignored once the clean-up has begun), then the process
+ends by SIGINT (the watchdog records rc 130).
 """
 from __future__ import annotations
 
@@ -29,6 +32,7 @@ import ctypes
 import importlib.util
 import json
 import os
+import signal
 import sys
 import time
 import traceback
@@ -83,7 +87,8 @@ def allow_ptrace():
 
 
 def check_guarded():
-    """Refuse unless started by run_stage1.sh: STAGE1_LOCK_PID set and port/BOARD.lock held by that pid."""
+    """Refuse unless started by run_stage1.sh: STAGE1_LOCK_PID set and port/BOARD.lock held by that pid,
+    no STALLED / ORPHANED mark (ORPHANED: the watchdog died after starting this process, 2026-12-06)."""
     pid = os.environ.get("STAGE1_LOCK_PID", "")
     if not pid:
         return "not started by run_stage1.sh (STAGE1_LOCK_PID unset): no board lock / tt-smi check / watchdog"
@@ -94,8 +99,9 @@ def check_guarded():
         return f"{LOCK} missing although STAGE1_LOCK_PID={pid}"
     if f"pid={pid} " not in text:
         return f"{LOCK} is not held by pid {pid}:\n{text}"
-    if "STALLED" in text:
-        return f"{LOCK} carries a STALLED mark:\n{text}"
+    for mark in ("STALLED", "ORPHANED"):
+        if mark in text:
+            return f"{LOCK} carries a {mark} mark:\n{text}"
     return None
 
 
@@ -209,10 +215,19 @@ def run_one(args, S, port, p, impl_is_placeholder, x_host, y_ref, ttnn, K, pcc, 
             port._capturing = True
             tid = None
             try:
-                tid = ttnn.begin_trace_capture(dev, cq_id=0)
+                # a SIGINT during begin_trace_capture would be raised before `tid` is bound (as for open_device
+                # in main): hold it until `tid` is bound, then raise it here, inside the clean-up below
+                held = []
+                prev_int = signal.signal(signal.SIGINT, lambda signum, frame: held.append(signum))
+                try:
+                    tid = ttnn.begin_trace_capture(dev, cq_id=0)
+                finally:
+                    signal.signal(signal.SIGINT, prev_int)
+                if held:
+                    raise KeyboardInterrupt
                 y_tr = fn()
                 ttnn.end_trace_capture(dev, tid, cq_id=0)
-            except Exception:
+            except BaseException:     # also KeyboardInterrupt (the watchdog's SIGINT): never leave a capture open
                 if tid is not None:
                     for name, call in (("end_trace_capture", lambda: ttnn.end_trace_capture(dev, tid, cq_id=0)),
                                        ("release_trace", lambda: ttnn.release_trace(dev, tid))):
@@ -299,12 +314,24 @@ def main(argv=None) -> int:
 
     ttnn.CONFIG.throw_exception_on_fallback = True
     rc = 0
-    dev = ttnn.open_device(device_id=0, l1_small_size=tables.l1_small_bytes(),
-                           trace_region_size=tables.trace_region_bytes())
-    print(f"[stage1] device open: arch {dev.arch()}", flush=True)
     p = None
     port = None
+    # The watchdog's SIGINT (KeyboardInterrupt) must not land between open_device and the try below: a
+    # SIGINT during the C++ call is raised as soon as it returns, before `dev` is bound, and close_device
+    # would be skipped.  Hold it until the try is entered and raise it there (2026-12-06).
+    held = []
+    prev_int = signal.signal(signal.SIGINT, lambda signum, frame: held.append(signum))
     try:
+        dev = ttnn.open_device(device_id=0, l1_small_size=tables.l1_small_bytes(),
+                               trace_region_size=tables.trace_region_bytes())
+    except BaseException:
+        signal.signal(signal.SIGINT, prev_int)
+        raise
+    try:
+        signal.signal(signal.SIGINT, prev_int)
+        if held:
+            raise KeyboardInterrupt
+        print(f"[stage1] device open: arch {dev.arch()}", flush=True)
         port = TtVggtOmega(model, dev, parts=(), order=args.order, stage1=impl)
         report["knobs"] = port.cfg.as_dict()
         if args.stage == "register":
@@ -323,6 +350,10 @@ def main(argv=None) -> int:
             if not r["ok"]:
                 rc = 1
     finally:
+        # from here a SIGINT (e.g. the limit reached during the clean-up) is ignored, as in golden_driver.py:
+        # its KeyboardInterrupt inside ttnn.close_device (which catches only Exception around its
+        # synchronize_device) would skip the close itself (2026-12-06)
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
         try:
             if p is not None:
                 port._free(*[v for v in p.values() if hasattr(v, "shape")])

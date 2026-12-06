@@ -12,11 +12,13 @@ only); run any other way it refuses before ``import ttnn``:
 
 Design: the P-2/P-3 tooling design (sections 2-3, 6), with the coordinator's amendments: the stage-1
 implementation is always ``placeholder_stage1`` (자리 구현 기준; every JSON carries
-``"stage1": "placeholder (자리 구현 기준)"``), the mandatory line needs BOTH the float32 ``metrics.pcc`` and
-the float64 ``pcc64`` >= 0.99 (the float32 value reads high by up to ~1.4e-3 on the cache tensors,
-``port/results/P-2_tools_verify.md`` item 3; a split fails with the reason ``"mandatory line: float32 and
-float64 PCC disagree"``), and the target line (``golden/targets.json["min_over_cases_pcc64"]``) is
-compared with ``pcc64`` and recorded, never a check.  Nothing here captures a trace.
+``"stage1": "placeholder (자리 구현 기준)"``), the mandatory line is judged by the float64 ``pcc64`` >= 0.99
+alone (user decision 2, 2026-12-06, ``port/LOG.md`` 22:27: the float32 ``metrics.pcc`` reads high by up to
+~1.5e-3 on large tensors, 15 % of the 1e-2 margin; ``port/results/P-2_tools_verify.md`` item 3).  The
+float32 ``pcc`` is still recorded (``mandatory_ok_pcc32``, informational); when the two fall on different
+sides of 0.99 ``mandatory_note`` says so, never a failure.  The target line
+(``golden/targets.json["min_over_cases_pcc64"]``) is compared with ``pcc64`` and recorded, never a check.
+Nothing here captures a trace.
 
 Per case (kind, S), golden inputs in port order (``omega_tables.to_port_order``), fp32 TILE uploads:
   run 0      warm   ``port.run_stage(...)`` (the reviewed entry point); its outputs are the PCC source
@@ -25,7 +27,7 @@ Per case (kind, S), golden inputs in port order (``omega_tables.to_port_order``)
   run 7      tap    ``TapRecorder``: read-only taps + DRAM sampling after every top-level wrapped call
 Every later run's raw output must be bit-identical to run 0 (``repeat_identical``); camera/dense
 persistent inputs must survive (``input_intact``).  Checks (any false -> case ``fail``, its reasons in
-``fail_reasons``): shape, finite, ``pcc >= 0.99 and pcc64 >= 0.99`` per checked output,
+``fail_reasons``): shape, finite, ``pcc64 >= 0.99`` per checked output,
 ``repeat_identical``, ``input_intact``.  Taps and target lines are recorded only.  The JSON (schema
 ``p23-device/1``) is rewritten atomically after every case.
 
@@ -65,9 +67,10 @@ KINDS = ("synthetic", "real")
 S_ALL = (1, 2, 3, 4)
 BLOCK_KINDS = ("backbone", "frame", "inter", "camera")
 CAMERA_TRUNK_DEPTH = 4            # upstream CameraHead.trunk (checked against the model after it is loaded)
-MANDATORY_PCC = 0.99              # 필수선 (CONTEX section 5): float32 metrics.pcc AND float64 pcc64 must reach it
-MANDATORY_DISAGREE = "mandatory line: float32 and float64 PCC disagree"
-MANDATORY_BELOW = "mandatory line: below 0.99 (float32 and float64)"
+MANDATORY_PCC = 0.99              # 필수선 (CONTEX section 5), judged by the float64 pcc64 only (user decision 2026-12-06)
+MANDATORY_BELOW = "mandatory line: float64 PCC below 0.99"
+MANDATORY_SPLIT_NOTE = ("float32 and float64 PCC fall on different sides of 0.99 "
+                        "(informational: the float64 pcc64 judges the mandatory line)")
 DIVERGE_PCC = 0.999               # first-divergence thresholds (design section 6; inferred)
 DIVERGE_FACTOR = 10.0
 DIVERGE_FLOOR = 1e-12             # c_{p-1} floor for the "> 10x" jump rule (bit-exact predecessors)
@@ -276,10 +279,11 @@ def compare(name, got, ref, *, target_key=None, rows=None, targets=None, metrics
     """pcc (float32), pcc64, max_abs_diff, max_abs_ref, rel, finite, shape; target line (float64) only for
     ``target_key``.  ``rows`` selects rows on dim -2 of both tensors.
 
-    Mandatory line (0.99): ``mandatory_ok_pcc32`` = pcc >= 0.99 and ``mandatory_ok_pcc64`` = pcc64 >= 0.99
-    are both recorded and ``mandatory_ok`` needs BOTH (plus shape and finite): the float32 ``pcc`` reads high
-    by up to ~1.4e-3 on the large cache tensors (``port/results/P-2_tools_verify.md`` item 3).
-    ``mandatory_reason`` names a miss; a pcc / pcc64 split gets ``MANDATORY_DISAGREE``."""
+    Mandatory line (0.99, user decision 2026-12-06): ``mandatory_ok`` = shape ok, finite and pcc64 >= 0.99
+    (float64 only; the float32 ``pcc`` reads high by up to ~1.5e-3 on large tensors,
+    ``port/results/P-2_tools_verify.md`` item 3).  ``mandatory_ok_pcc32`` = pcc >= 0.99 (informational) and
+    ``mandatory_ok_pcc64`` are both recorded; ``mandatory_note`` = ``MANDATORY_SPLIT_NOTE`` when they differ
+    (never a failure by itself), else None.  ``mandatory_reason`` names a miss."""
     import torch
 
     if metrics is None:
@@ -296,18 +300,17 @@ def compare(name, got, ref, *, target_key=None, rows=None, targets=None, metrics
         mad, mar = float((g - r).abs().max()), float(r.abs().max())
         d.update(pcc=float(metrics.pcc(got, ref)), pcc64=float(metrics.pcc64(got, ref)), max_abs_diff=mad,
                  max_abs_ref=mar, rel=(mad / mar) if mar > 0 else (0.0 if mad == 0 else math.inf))
-    ok32 = bool(d["pcc"] is not None and d["pcc"] >= MANDATORY_PCC)       # nan -> False
-    ok64 = bool(d["pcc64"] is not None and d["pcc64"] >= MANDATORY_PCC)
+    ok32 = bool(d["pcc"] is not None and d["pcc"] >= MANDATORY_PCC)       # nan -> False; recorded only
+    ok64 = bool(d["pcc64"] is not None and d["pcc64"] >= MANDATORY_PCC)   # judges the mandatory line
     d["mandatory_ok_pcc32"], d["mandatory_ok_pcc64"] = ok32, ok64
-    d["mandatory_ok"] = bool(shape_ok and d["finite"] and ok32 and ok64)
+    d["mandatory_ok"] = bool(shape_ok and d["finite"] and ok64)
+    d["mandatory_note"] = MANDATORY_SPLIT_NOTE if ok32 != ok64 else None
     if d["mandatory_ok"]:
         d["mandatory_reason"] = None
     elif not shape_ok:
         d["mandatory_reason"] = "shape mismatch"
     elif not d["finite"]:
         d["mandatory_reason"] = "non-finite output"
-    elif ok32 != ok64:
-        d["mandatory_reason"] = MANDATORY_DISAGREE
     else:
         d["mandatory_reason"] = MANDATORY_BELOW
     if target_key is not None:
@@ -1071,7 +1074,7 @@ def _run_stage_case(ctx, stage, S, data, res) -> None:
     for name, v in m.items():
         checks.append(_check(f"{name}.shape", v["shape"], v["ref_shape"], v["shape_ok"]))
         checks.append(_check(f"{name}.finite", v["finite"], True, v["finite"]))
-        if name in spec.checked:     # the mandatory line: float32 pcc AND float64 pcc64 >= 0.99
+        if name in spec.checked:     # the mandatory line: float64 pcc64 >= 0.99 (float32 pcc shown next to it)
             checks.append(_check(f"{name}.pcc", {"pcc": v["pcc"], "pcc64": v["pcc64"]}, MANDATORY_PCC,
                                  v["mandatory_ok"], v["mandatory_reason"]))
     checks.append(_check("repeat_identical", res["repeat_identical"], True, res["repeat_identical"]))
@@ -1298,8 +1301,8 @@ def main(argv=None) -> int:
         return 2
 
     if signal.getsignal(signal.SIGINT) == signal.SIG_IGN:
-        # an inherited SIG_IGN (bash async command, e.g. run_stage1.sh's launch) would make the watchdog's
-        # SIGINT ineffective: restore KeyboardInterrupt so a stop closes the device cleanly (rc 130)
+        # an inherited SIG_IGN (bash async command, e.g. the old standalone run_stage1.sh's launch) would make
+        # the watchdog's SIGINT ineffective: restore KeyboardInterrupt so a stop closes the device cleanly (rc 130)
         signal.signal(signal.SIGINT, signal.default_int_handler)
         print("[p23] SIGINT was ignored at start (inherited); default handler restored", flush=True)
     prog = Progress()
@@ -1366,8 +1369,18 @@ def main(argv=None) -> int:
 
             from models.demos.vggt_omega.tt.ttnn_vggt_omega import FusedConfig, TtVggtOmega
         ttnn.CONFIG.throw_exception_on_fallback = True
-        with prog.phase("open_device"):
-            dev = ttnn.open_device(device_id=0, l1_small_size=l1_small, trace_region_size=trace_region)
+        # a SIGINT (the watchdog's stop) during the C++ open_device is raised as soon as the call returns,
+        # before `dev` is bound, and the finally below would skip close_device: hold it until `dev` is
+        # bound, then raise it here (-> except KeyboardInterrupt, the device is closed; 2026-12-06)
+        held = []
+        prev_int = signal.signal(signal.SIGINT, lambda signum, frame: held.append(signum))
+        try:
+            with prog.phase("open_device"):
+                dev = ttnn.open_device(device_id=0, l1_small_size=l1_small, trace_region_size=trace_region)
+        finally:
+            signal.signal(signal.SIGINT, prev_int)
+        if held:
+            raise KeyboardInterrupt
         g = dev.compute_with_storage_grid_size()
         report["device"] = {"arch": str(dev.arch()), "grid": [int(g.x), int(g.y)], "l1_small_size": l1_small,
                             "trace_region_size": trace_region}

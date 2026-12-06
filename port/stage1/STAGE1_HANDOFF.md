@@ -1,6 +1,6 @@
 # P-1 인계: 토큰 조립(R8)과 레지스터 단계(R16)
 
-작성 2026-12-06, P-0(보드를 열지 않음).
+작성 2026-12-06, P-0(보드를 열지 않음). 1·5·7·9절 갱신 2026-12-06(사용자 결정, `port/LOG.md` 22:27 항목).
 이 문서는 사용자가 P-1을 시작할 때 읽습니다.
 P-0에서는 아래 하네스와 스크립트를 기기에서 한 번도 돌리지 않았습니다.
 문법 검사(`py_compile`, `bash -n`), `harness.py --help`, 가짜 ttnn 위의 드라이런만 했습니다.
@@ -18,7 +18,7 @@ P-1은 사용자 몫입니다(`port/CONTEX.md` 4절).
 | --- | --- |
 | `port/stage1/user_impl_template.py` | 사용자 모듈의 시그니처와 계약. `port/stage1/user_impl.py`로 복사해 채웁니다 |
 | `port/stage1/harness.py` | 골든 입력으로 eager 실행, 캡처·재생, 비트 비교를 하는 기기 드라이버 |
-| `port/stage1/run_stage1.sh` | 보드 잠금, `tt-smi -s` 점검, 감시 타이머로 하네스를 감싸는 실행 스크립트 |
+| `port/stage1/run_stage1.sh` | 하네스를 공용 감시 스크립트 `port/device/board_run.sh`(보드 잠금, `tt-smi -s` 점검, 감시 타이머)로 돌리는 얇은 래퍼(2026-12-06부터, 5절) |
 | `models/demos/vggt_omega/tt/placeholder_stage1.py` | 자리 구현(eager 전용). 계약을 만족하는 참고 구현이기도 합니다 |
 | `models/demos/vggt_omega/tt/ttnn_vggt_omega.py` | `TtVggtOmega._assemble`과 `_register_stage`가 사용자 모듈을 부릅니다 |
 | `golden/{synthetic,real}/S{1..4}/fp32.pt` | 3090에서 뽑은 fp32 기준값(에이전트 A). 하네스가 쓰는 키는 6절 |
@@ -116,11 +116,11 @@ out = ttnn.concat([back, patch] if special_first else [patch, back], dim=1)
 
 ## 5. 실행
 
-하네스는 반드시 `run_stage1.sh`로 시작합니다.
-직접 실행하면 기기를 열기 전에 거부합니다(`STAGE1_LOCK_PID`와 잠금 파일 확인).
+하네스는 반드시 `run_stage1.sh`로 시작합니다. 2026-12-06(사용자 결정 1번, `port/LOG.md` 22:27 항목)부터 이 스크립트는 공용 감시 스크립트 `port/device/board_run.sh`를 부르는 얇은 래퍼이고, 감시 로직은 모두 `board_run.sh`에 있습니다(옛 단독 스크립트는 git 이력 `be3a4e5`에 있음).
+직접 실행하면 하네스는 기기를 열기 전에 거부합니다(`STAGE1_LOCK_PID`와 잠금 파일 확인). 실행은 tmux 안에서 합니다(아래 주의).
 
 ```bash
-cd ~/tt-vggt-omega
+cd ~/tt-vggt-omega                      # tmux 세션 안에서
 cp port/stage1/user_impl_template.py port/stage1/user_impl.py     # 그리고 채움
 
 # 자리 구현, 조립, 합성 입력, S = 1~4 (eager만)
@@ -133,29 +133,38 @@ port/stage1/run_stage1.sh reg_user 900 -- --stage register --kind real --impl us
 port/stage1/run_stage1.sh reg_pf 900 -- --stage register --kind real --impl user --order patch_first --trace
 ```
 
-`run_stage1.sh <name> <limit_s> [--wait 분] -- <하네스 인자>`:
+`run_stage1.sh <name> <limit_s> [--wait 분] -- <하네스 인자>`는 `board_run.sh <name> <limit_s> [--wait 분] --logs port/stage1/logs --owner ${STAGE1_OWNER:-user} -- port/stage1/harness.py <하네스 인자>`를 `exec`합니다(스크립트의 pid가 그대로 감시 스크립트의 pid). `--` 앞에는 `--wait`만 받습니다. 아래 `logs/`는 `port/stage1/logs/`입니다.
 
 | 단계 | 동작 |
 | --- | --- |
-| 1 | `port/BOARD.lock`이 있으면 내용을 보이고 종료 코드 75로 끝납니다. `--wait N`이면 30초마다 최대 N분 기다립니다 |
-| 2 | 잠금을 원자적으로 씁니다: `owner=${STAGE1_OWNER:-user} pid=<스크립트 pid> start=<시각> cmd=<인자>`. 종료할 때 잠금이 아직 자기 것이고 `STALLED` 표시가 없을 때만 지웁니다 |
-| 3 | `timeout 60 ~/.tenstorrent-venv/bin/tt-smi -s`를 `logs/<name>_ttsmi.json`에 씁니다. 실패, 시간 초과, 빈 출력, JSON 아님, 장치 목록 없음이면 "board anomaly — not opening, report to user"를 찍고 종료 코드 2로 끝납니다 |
-| 4 | `setsid python harness.py ...`를 따로 세션으로 띄우고, 로그는 `logs/<name>.log`입니다. 2초마다 살아 있는지 봅니다 |
-| 5 | `limit_s`를 넘기거나 스크립트가 SIGINT·SIGTERM을 받으면 gdb 스택(`logs/<name>_gdb_<시각>.txt`) → SIGINT → 60초 → SIGTERM → 60초 순서로 멈춥니다. 그래도 살아 있으면 잠금에 `STALLED <시각>`을 덧붙이고 잠금을 남긴 채 종료 코드 124로 끝납니다 |
-| 6 | 하네스 종료 코드가 0이 아니면 보고하고 그 코드로 끝납니다. 자동 스모크 테스트와 리셋은 없습니다 |
+| 1 | `port/BOARD.lock`이 있으면 내용을 보이고 종료 코드 75로 끝납니다. `--wait N`이면 30초마다 최대 N분 기다립니다. `STALLED`나 `ORPHANED` 표시가 붙은 잠금도 같습니다(아래 "잠금이 남았을 때") |
+| 2 | 잠금을 원자적으로 씁니다: `owner=${STAGE1_OWNER:-user} pid=<스크립트 pid> start=<시각> cmd=port/stage1/harness.py <인자>`. `STAGE1_OWNER`는 영문자, 숫자, `_ . -`만 됩니다(아니면 64). 종료할 때 잠금이 아직 자기 것이고, 표시가 없고, 하네스의 프로세스가 하나도 남지 않았을 때만 지웁니다 |
+| 3 | `timeout 60 ~/.tenstorrent-venv/bin/tt-smi -s`를 저장소 밖 임시 폴더에 받아 `port/device/ttsmi_check.py`가 원본으로 판정합니다. 장치가 정확히 하나, 보드 종류 `p150`, `dram_status` 참(DRAM 학습 완료)이어야 하고, 실패, 시간 초과, 빈 출력, 모르는 구조는 거부입니다. 그다음 호스트 이름과 보드·ASIC id를 `"REDACTED"`로 가린 사본만 `logs/<name>_ttsmi.json`, `_ttsmi.err`, `_ttsmi_check.txt`로 남기고 임시 폴더를 지웁니다. 거부면 받은 내용(가린 사본)을 보이고 "board anomaly"로, 가리기가 실패하면 스냅샷을 하나도 남기지 않고, 둘 다 종료 코드 2로 끝납니다 |
+| 4 | 하네스를 따로 세션(`setsid env --default-signal=INT python ...`)으로 띄웁니다. 로그는 `logs/<name>.log`이고, 같은 이름의 로그가 이미 있으면 덮어쓰지 않고 64로 끝납니다. 2초마다 살아 있는지 봅니다 |
+| 5 | `limit_s`를 넘기거나 스크립트가 SIGINT·SIGTERM·SIGHUP을 받으면 증거(`logs/<name>_stop_<시각>.txt`: 세션의 프로세스, 최근 2분의 커널 캐시 쓰기 수, 로그 끝 20줄) → gdb 스택(`logs/<name>_gdb_<시각>.txt`) → SIGINT → 60초 → SIGTERM → 60초 순서로 멈춥니다. 하네스는 SIGINT를 받으면 `finally`에서 `ttnn.close_device`까지 갑니다. 그래도 살아 있으면 잠금에 `STALLED <시각>`을 덧붙이고 잠금을 남긴 채 종료 코드 124로 끝납니다. 멈춘 경우 하네스 자신의 종료 코드(SIGINT면 130)는 `events.log`에 적힙니다 |
+| 6 | 하네스 종료 코드를 그대로 돌려줍니다(0 합격, 1 검사 실패나 오류, 2 기기를 열기 전 거부). 0이 아니면 보고합니다. 자동 스모크 테스트와 리셋은 없습니다 |
 
 순서는 설계 9절과 한 곳이 다릅니다.
 설계는 `tt-smi -s` 뒤에 잠금을 쓰지만, 이 스크립트는 잠금을 먼저 잡고 `tt-smi -s`를 돌립니다(점검과 시작 사이에 다른 실행이 끼어들지 못하게).
 
-`tt-smi -s`의 JSON 구조는 P-0에서 확인하지 못했습니다(tt-smi를 돌리지 않음).
-스크립트는 최상위 키 `device_info`가 비어 있지 않은 목록인지 봅니다.
-첫 실행에서 실제 스냅샷과 맞춰 보고, 키 이름이 다르면 `STAGE1_TTSMI_DEVICE_KEY=<키>`로 바꿉니다.
+`tt-smi -s`의 JSON 구조는 P-0에서 확인하지 못했고, P-2의 첫 접촉(R0a, `port/LOG.md` 21:16 항목)에서 실제 스냅샷으로 확인했습니다(최상위 `device_info` 목록, `stdout_pure_json=true`).
+점검기는 최상위 키 `device_info`(장치 정확히 하나)와 그 `board_info`의 `board_type`, `dram_status`를 봅니다.
+키 이름이 바뀌면 실제 스냅샷을 읽은 뒤 `STAGE1_TTSMI_DEVICE_KEY=<키>`로 바꿉니다(래퍼가 `BOARD_TTSMI_DEVICE_KEY`로 넘김).
 구조를 모르면 스크립트는 열지 않는 쪽(종료 코드 2)으로 끝납니다.
 
-주의 두 가지:
+주의:
 
-- `tt-smi -s` 사전 점검은 장치가 목록에 있는지만 확인합니다. 목록에는 있지만 멈춘 보드(앞 실험이 남긴 상태 등)는 걸러내지 못합니다.
-- 제한 시간에 닿거나 스크립트가 SIGINT·SIGTERM을 받으면, SIGINT를 보내기 전에 세션의 프로세스마다 gdb 스택을 남깁니다(프로세스당 최대 180초, `run_stage1.sh` 151줄). 그래서 멈추는 데 몇 분이 걸릴 수 있습니다.
+- tmux 안에서 돌립니다. ssh가 끊기면(SIGHUP) 감시 스크립트는 그것을 중단 요청으로 받아 5단계의 순서로 하네스를 멈추고, 하네스가 끝난 뒤에야 잠금을 지웁니다. 하네스는 SIGINT로 장치를 닫고 끝나지만(C++ 호출에 묶여 있지 않다면) 그 실행은 잃습니다.
+- `tt-smi -s` 사전 점검은 장치 수, 보드 종류, DRAM 학습만 봅니다. 그것들이 정상인데 멈춘 보드(앞 실험이 남긴 상태 등)는 걸러내지 못합니다(추론).
+- 제한 시간에 닿거나 스크립트가 중단 요청을 받으면, SIGINT를 보내기 전에 증거 파일과 세션의 프로세스마다 gdb 스택을 남깁니다(커널 캐시 검색 최대 60초, gdb는 프로세스당 최대 180초). 그래서 멈추는 데 몇 분이 걸릴 수 있습니다.
+- 스냅샷 파일 셋(`logs/<name>_ttsmi.*`)에는 호스트 이름과 보드·ASIC id 여덟 필드(tt_smi에 있을 수 있는 `BOARD_ID` 포함)가 `"REDACTED"`로 들어 있습니다(`port/device/redact_ttsmi.py`). 판정은 가리기 전의 원본으로 했습니다.
+- 실행이 정상으로 끝나 잠금이 풀린 뒤, 감시 스크립트는 `logs/`에서 이 실행의 파일(`<name>*`, `events.log`, 실행 중에 바뀐 다른 파일, 예: 하네스의 결과 JSON)에 적힌 홈 디렉터리 경로를 `~`로 바꿉니다(`port/device/redact_paths.py`, 호스트 이름이 계정 이름과 같아서). `STALLED`·`ORPHANED`로 끝난 실행에서는 하지 않고, 실패해도 종료 코드는 그대로이며 `events.log`에 적힙니다. 그 전에 화면에 찍힌 줄에는 경로가 그대로 보입니다. 커밋하기 전에 `python3 port/device/redact_paths.py --check --staged`로 남은 것이 없는지 볼 수 있습니다.
+
+잠금이 남았을 때(다음 실행은 모두 75로 막힘):
+
+- `STALLED <시각> pid=<하네스> reason=...`: SIGINT와 SIGTERM 뒤에도 하네스가 살아 있었습니다. 보드가 멈췄을 수 있습니다. 아래 "멈춤이 났을 때"를 따릅니다.
+- `ORPHANED <시각> pid=<하네스> runner=<스크립트> ...`: 감시 스크립트가 하네스보다 먼저 끝났습니다(처리하지 않는 신호로 죽음 등). 하네스가 감시 없이 남았을 수 있습니다. `ps -p <하네스 pid>`로 살아 있는지 보고, 살아 있으면 끝나기를 기다리거나 `kill -INT <하네스 pid>`(필요하면 그 뒤 `kill -TERM`)로 멈춥니다. `kill -9`는 쓰지 않습니다.
+- 두 경우 모두 잠금은 스크립트가 지우지 않습니다. 하네스가 끝난 것과 보드 상태(`tt-smi -s`, 필요하면 사용자가 판단한 리셋)를 확인한 뒤 사용자가 `port/BOARD.lock`을 직접 지웁니다. 표시가 없는 잠금이 남았는데 그 `pid=`의 스크립트가 없으면(스크립트가 SIGKILL 등으로 정리 없이 죽음) 같은 방법으로 확인한 뒤 지웁니다.
 
 하네스 인자:
 
@@ -173,7 +182,11 @@ port/stage1/run_stage1.sh reg_pf 900 -- --stage register --kind real --impl user
 `VGGT_FUSED_*` 환경 변수가 하나라도 있으면 하네스는 거부합니다(기본 노브로만 잼).
 하네스는 `allow_ptrace`(`probe/device/t5_common.py`에서 복사)로 gdb가 붙을 수 있게 하고, `ttnn.CONFIG.throw_exception_on_fallback = True`로 둡니다.
 장치는 `ttnn.open_device(device_id=0, l1_small_size=tables.l1_small_bytes(), trace_region_size=tables.trace_region_bytes())`로 엽니다(64 KiB, 1536 MiB, 환경 변수 `VGGT_L1_SMALL_KB`, `VGGT_TRACE_REGION_MB`로 바꿈).
-SIGTERM 처리기는 없어서 SIGTERM이면 프로세스가 끝납니다. SIGINT면 `finally`에서 `ttnn.close_device`가 돕니다.
+SIGTERM 처리기는 없어서 SIGTERM이면 프로세스가 정리 없이 끝납니다. SIGINT면 KeyboardInterrupt로 남은 S를 돌리지 않고 `finally`에서 `port.release()`와 `ttnn.close_device`를 거칩니다.
+`open_device` 도중에 온 SIGINT는 `try` 안에 들어갈 때까지 미뤘다가 거기서 올리고, 정리(`finally`)가 시작된 뒤에 온 SIGINT는 무시합니다(2026-12-06, 둘 다 `close_device`를 건너뛰는 틈이었음).
+트레이스 캡처 도중(`begin_trace_capture`부터 `end_trace_capture`까지) 감시 스크립트가 멈추면, 하네스는 먼저 캡처를 끝내고(`end_trace_capture`) 트레이스를 푼(`release_trace`) 뒤 위와 같은 정리로 갑니다. `begin_trace_capture` 도중에 온 SIGINT는 트레이스 번호를 받은 뒤로 미룹니다(2026-12-06. 전에는 캡처가 열린 채 `close_device`로 갔음).
+이것은 코드를 읽은 것과 가짜 ttnn 위의 시험(`models/tests/test_stage1_harness_host.py`)이고, 기기에서는 확인하지 않았습니다(추론).
+기기에서는 C++ ttnn 호출(캡처 안의 op, `end_trace_capture` 등) 안에 묶인 프로세스는 그 호출이 돌아와야 SIGINT를 봅니다. 돌아오지 않으면 60초 뒤의 SIGTERM으로 정리 없이 끝납니다(추론).
 오류가 나면 그 S를 기록하고 남은 S는 돌리지 않은 채 장치를 닫습니다.
 
 결과는 `port/stage1/logs/<tag>_<stage>_<impl>.json`입니다.
@@ -182,7 +195,7 @@ SIGTERM 처리기는 없어서 SIGTERM이면 프로세스가 끝납니다. SIGIN
 
 1. 그 실험을 멈추고 기록합니다. 스크립트가 `STALLED` 표시와 함께 잠금을 남깁니다.
 2. `kill -9`는 쓰지 않습니다(리셋 없이는 복구되지 않음).
-3. `logs/<name>_gdb_*.txt`와 `logs/<name>.log`의 마지막 줄을 봅니다.
+3. `logs/events.log`, `logs/<name>_stop_*.txt`, `logs/<name>_gdb_*.txt`와 `logs/<name>.log`의 마지막 줄을 봅니다.
 4. 보드 리셋(`tt-smi -r 0`)은 사용자가 판단합니다. 리셋과 확인 뒤 `port/BOARD.lock`을 직접 지웁니다.
 
 ## 6. 골든과 순서 변환
@@ -220,7 +233,9 @@ S마다:
 | `trace_captured`, `replay_identical`, `replay_ms` | 캡처 성공, 재생 출력 = eager 출력(비트), 재생 시간 최솟값 | `--trace`일 때 필수 |
 | `ok` | 위 필수 검사 모두 | |
 
-PCC 규칙(사용자 결정 2026-12-06, `port/LOG.md` 18:53 항목 6번): 필수선(0.99)은 float32 `pcc`로 판정하고, 1에 더 가까운 비교는 float64 `pcc64`로 판정합니다.
+PCC 규칙(사용자 결정 2026-12-06, `port/LOG.md` 18:53 항목 6번과 22:27 항목 2번): 필수선(0.99)도, 1에 더 가까운 비교(목표선, 레지스터 검사)도 float64 `pcc64`로 판정합니다.
+필수선을 float64로 옮긴 이유는 float32 `pcc`가 큰 텐서에서 최대 약 1.5e-3 높게 읽혀 필수선 여유(1e-2)의 15%에 이르기 때문입니다. float32 `pcc`는 기록만 합니다.
+tt-vggt가 낸 PCC 값(README)은 float32 `pcc()`로 잰 것이라, 두 포트를 나란히 적을 때 이 포트의 float64 값과 그대로 비교하지 않고 float32 값끼리 비교합니다.
 레지스터 검사의 기준 0.99999는 1에서 1e-5 떨어져 있어 float32 `pcc` 자체의 오차(이 텐서들에서 5e-6 수준, 1.0000052까지 나옴)와 같은 자릿수라서 `pcc64`로 판정합니다.
 결과 JSON에는 S마다 `pcc`와 `pcc64`가 둘 다 들어가고, 최상위의 `register_pcc_metric`이 판정에 쓴 지표를 적습니다.
 
@@ -281,6 +296,9 @@ P-1을 끝내면 아래 틀로 `port/stage1/RESULT.md`를 씁니다.
 - `~/tt-vggt`, `~/tt-metal`의 파일 수정.
 - 시스템 패키지 설치, 드라이버·펌웨어 변경.
 - 2절의 결정 변경, 최적화.
+
+덧붙임(`port/CONTEX.md` 10절 밖, 2026-12-06): `run_stage1.sh`는 tmux 안에서 돌립니다.
+ssh가 끊기면 감시 스크립트가 실행을 중단 요청으로 깨끗이 멈추고(5절 5단계) 하네스가 끝난 뒤에 잠금을 지우지만, 그 실행은 잃습니다.
 
 ## 10. 호스트 수치 검사 (보드를 열기 전)
 

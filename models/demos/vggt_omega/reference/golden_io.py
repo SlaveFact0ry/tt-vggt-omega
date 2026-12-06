@@ -4,11 +4,18 @@ Layout under GOLDEN_ROOT:
 
     MANIFEST.json
     inputs/real/desert_road_f{idx:04d}.png
+    inputs/<scene>/<i>_<name>[, <i>_<stem>_crop3x2.png]   scene images (copies; 3:2 crop when needed)
     {synthetic,real}/S{S}/fp32.pt       FP32_KEYS + "meta"
     {synthetic,real}/S{S}/shipped.pt    SHIPPED_KEYS + "meta"
+    <scene>/S{S}/{fp32,shipped}.pt      the same, for the S values the scene offers
     targets.json
     bench/latency_3090.json
     hooks/<tag>/<kind>_S<S>_<precision>/<module>.pt
+
+Kinds: the default KINDS (synthetic, real; S = 1..4 each) are what callers iterate;
+additional real scenes (extract_golden --scene) are listed in MANIFEST.json["scenes"]
+with the S values each offers (case S = the scene's first S images) and are used only
+when named: kinds(), s_values(kind), scenes().
 
 Every case file is one dict of fp32 CPU tensors plus "meta" (plain JSON-like
 types only), saved with torch.save (zipfile format), so it loads with
@@ -31,9 +38,11 @@ GOLDEN_ROOT = os.environ.get("OMEGA_GOLDEN") or os.path.join(REPO_ROOT, "golden"
 CKPT_PATH = os.environ.get("OMEGA_CKPT") or os.path.join(REPO_ROOT, "weights", "vggt_omega_1b_416_reproduce.pt")
 UPSTREAM_PATH = os.environ.get("OMEGA_UPSTREAM") or os.path.join(REPO_ROOT, "vggt-omega")
 
-KINDS = ("synthetic", "real")
+KINDS = ("synthetic", "real")   # the default kinds, S = 1..4 each (scenes are not in here)
 PRECISIONS = ("fp32", "shipped")
 S_VALUES = (1, 2, 3, 4)
+
+_DECLARED_SCENES = {}           # scene -> S values of a scene this process is writing (not yet in MANIFEST.json)
 
 OUT_KEYS = ("pose_enc", "depth", "depth_conf", "camera_and_register_tokens")
 FP32_KEYS = (
@@ -56,11 +65,40 @@ FP32_KEYS = (
 SHIPPED_KEYS = ("images",) + OUT_KEYS
 
 
+def scenes() -> dict:
+    """{scene kind: S values it offers} from MANIFEST.json["scenes"] (plus a scene declared by this
+    process); {} when there is no manifest."""
+    found = {}
+    if os.path.isfile(os.path.join(GOLDEN_ROOT, "MANIFEST.json")):
+        found = {name: tuple(rec["S_values"]) for name, rec in load_manifest().get("scenes", {}).items()}
+    found.update(_DECLARED_SCENES)
+    return found
+
+
+def declare_scene(kind: str, s_values_offered) -> None:
+    """Make `kind` a valid kind in this process before MANIFEST.json lists it (extract_golden --scene)."""
+    _DECLARED_SCENES[kind] = tuple(s_values_offered)
+
+
+def kinds() -> tuple:
+    """Every kind golden offers: the default KINDS, then the scenes."""
+    return KINDS + tuple(k for k in scenes() if k not in KINDS)
+
+
+def s_values(kind: str) -> tuple:
+    """The S values `kind` offers (S_VALUES for a default kind); ValueError for an unknown kind."""
+    if kind in KINDS:
+        return S_VALUES
+    offered = scenes().get(kind)
+    if offered is None:
+        raise ValueError(f"kind must be one of {kinds()}, got {kind!r}")
+    return offered
+
+
 def _check(kind: str, S: int, precision: str) -> None:
-    if kind not in KINDS:
-        raise ValueError(f"kind must be one of {KINDS}, got {kind!r}")
-    if S not in S_VALUES:
-        raise ValueError(f"S must be one of {S_VALUES}, got {S!r}")
+    offered = s_values(kind)
+    if S not in offered:
+        raise ValueError(f"S must be one of {offered} for kind {kind!r}, got {S!r}")
     if precision not in PRECISIONS:
         raise ValueError(f"precision must be one of {PRECISIONS}, got {precision!r}")
 
@@ -106,10 +144,15 @@ def load_case(kind, S, precision="fp32", keys=None, mmap=True) -> dict:
 
 
 def available(kind=None, S=None, precision="fp32") -> bool:
-    """True if every selected case file exists (kind None = both kinds, S None = 1..4)."""
-    kinds = KINDS if kind is None else (kind,)
-    s_values = S_VALUES if S is None else (S,)
-    return all(os.path.isfile(case_path(k, s, precision)) for k in kinds for s in s_values)
+    """True if every selected case file exists (kind None = the default KINDS, S None = every S the kind
+    offers); False for an S in S_VALUES that the named scene does not offer."""
+    for k in KINDS if kind is None else (kind,):
+        offered = s_values(k)
+        if S is not None and S in S_VALUES and S not in offered:
+            return False
+        if not all(os.path.isfile(case_path(k, s, precision)) for s in (offered if S is None else (S,))):
+            return False
+    return True
 
 
 def load_manifest() -> dict:
