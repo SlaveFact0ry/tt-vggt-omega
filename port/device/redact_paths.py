@@ -13,15 +13,20 @@ machine is written in this file: the home directory, the login name and the host
 system ``python3`` runs it from ``port/device/board_run.sh``).
 
 Rewrite: every occurrence of the home directory -- also its realpath and ``/home/<login>`` where those differ
--- that is followed by ``/`` or by a character that cannot continue a path name (or the end) becomes ``~``
-(``/home/<login>2/...`` is left alone).  Binary files (a NUL byte in the first 8000 bytes, git's test) are
+-- becomes ``~`` when the next character ends the name: ``/``, the end of the text, or any character other than
+a letter, digit, ``_``, ``-`` or ``.``.  A ``.`` ends it only when it is followed by whitespace, the end of the
+text or one of ``"'`)]}>,;:`` (a sentence or a quoted string ends there: ``<home>.`` -> ``~.``); otherwise the
+``.`` continues the name and nothing is replaced (``<home>.bak``, ``<home>..``), as for ``<home>2``,
+``<home>_x`` and ``<home>-old`` (other directories).  ``<home>/.cache`` is ``~/.cache``.  Binary files (a NUL byte in the first 8000 bytes, git's test) are
 skipped, symbolic links are not followed, a directory named ``.git`` is never entered and a path inside one is
 refused.  Idempotent.  A changed file is written through a temporary file in its directory and ``os.replace``,
 and only if its size and mtime did not change since it was read (a concurrent append makes it start over, at
 most three times, then it is an error).  Exit 0 when every file was processed, 1 otherwise.  stdout: one line
 per rewritten file; file names are printed with the same replacement applied.
 
-Check: a file is listed when it contains the home path (any form above), or the login name or the host name
+Check: a file is listed when it contains the home path (any form above) followed by anything but a letter,
+digit or ``_`` -- so also ``<home>.bak`` and ``<home>-old``, which the rewrite leaves -- or the login name or the
+host name
 (also its first label) as a whole word, case-insensitive (not preceded or followed by a letter, digit or
 ``_``).  Binary files are checked too.  stdout: one line per listed file, ``<path>: <what>`` with ``<what>``
 from ``home path``, ``login name``, ``host name``; the matched text is never printed, and file names are
@@ -60,9 +65,11 @@ def _identity():
 
 
 PREFIXES, NAMES = _identity()
-# a path name continues with a letter, digit, '.', '_' or '-'; anything else (or the end) ends the prefix
-PREFIX_RE = re.compile(b"(?:" + b"|".join(re.escape(os.fsencode(p)) for p in PREFIXES) + rb")(?![A-Za-z0-9._\-])"
-                       ) if PREFIXES else None
+_PREFIXES_RE = b"(?:" + b"|".join(re.escape(os.fsencode(p)) for p in PREFIXES) + b")"
+# rewrite: the next character ends the name (see the docstring: a '.' only before whitespace, the end or "'`)]}>,;:)
+PREFIX_RE = re.compile(_PREFIXES_RE + rb"""(?![A-Za-z0-9_\-]|\.(?![\s"'`)\]}>,;:]|\Z))""") if PREFIXES else None
+# check: also <home>.bak, <home>-old (left by the rewrite); only a letter, digit or '_' makes it another name
+CHECK_PREFIX_RE = re.compile(_PREFIXES_RE + rb"(?![A-Za-z0-9_])") if PREFIXES else None
 WORD_RES = {kind: [re.compile(rb"(?<![A-Za-z0-9_])" + re.escape(os.fsencode(n)) + rb"(?![A-Za-z0-9_])", re.I)
                    for n in ns if len(n) >= 3]
             for kind, ns in NAMES.items()}
@@ -77,7 +84,7 @@ def redact_text(data):
 def findings(data):
     """Kinds of identifying text in ``data`` (bytes): a subset of home path, login name, host name."""
     found = []
-    if PREFIX_RE is not None and PREFIX_RE.search(data):
+    if CHECK_PREFIX_RE is not None and CHECK_PREFIX_RE.search(data):
         found.append("home path")
     for kind, res in WORD_RES.items():
         if any(r.search(data) for r in res):

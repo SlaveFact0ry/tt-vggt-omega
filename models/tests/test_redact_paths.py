@@ -3,8 +3,9 @@ host name).  The identity the module reads at run time is faked: ``HOME`` / ``LO
 ``socket.gethostname`` are patched before the module is loaded, and its ``main()`` runs in this process (the
 command-line run as ``board_run.sh`` starts it is covered by ``test_board_run_host.py``).
 
-Covered: the prefix forms (followed by ``/``, by a delimiter, at the end; not when the name continues; the
-``/home/<login>`` and realpath variants), idempotence, binary files skipped, symlinks and ``.git`` left alone,
+Covered: the prefix forms (followed by ``/``, by a delimiter, at the end, by a sentence-ending ``.``; not when
+the name continues, also with ``.``; the ``/home/<login>`` and realpath variants), ``--check`` flagging what the
+rewrite leaves, idempotence, binary files skipped, symlinks and ``.git`` left alone,
 the file mode kept, ``--check`` on paths and on a temporary git repository (``--tracked`` = work tree of the
 tracked files, ``--staged`` = the staged blobs of every index entry), exit codes, usage errors, short names,
 and that no output ever contains the home path, login or host name -- nor the module source the values of
@@ -74,6 +75,14 @@ def test_prefix_forms(monkeypatch, home):
         (f"{h}2/x {h}x {h}.bak {h}-old {h}_y", f"{h}2/x {h}x {h}.bak {h}-old {h}_y"),    # another name: kept
         (f"/home/{FAKE_LOGIN}/repo and /home/{FAKE_LOGIN}2", f"~/repo and /home/{FAKE_LOGIN}2"),
         ("nothing here", "nothing here"),
+        # a '.' after the home dir: the end of a sentence or of a quoted string -> replaced ...
+        (f"saved in {h}.", "saved in ~."),
+        (f"saved in {h}.\nnext {h}. and\t{h}.\tx", "saved in ~.\nnext ~. and\t~.\tx"),
+        (f'"msg": "wrote {h}.", (\'{h}.\') [{h}.] {h}.; {h}.: {h}., `{h}.`',
+         '"msg": "wrote ~.", (\'~.\') [~.] ~.; ~.: ~., `~.`'),
+        # ... a '.' that continues a name -> kept (as before); /. is a path inside the home dir
+        (f"{h}.bak {h}.. {h}.x/y {h}.1", f"{h}.bak {h}.. {h}.x/y {h}.1"),
+        (f"{h}/.cache/ttnn and {h}/./x", "~/.cache/ttnn and ~/./x"),
     ]
     for text, want in cases:
         assert m.redact_text(text.encode()) == want.encode(), text
@@ -82,6 +91,21 @@ def test_prefix_forms(monkeypatch, home):
     link.symlink_to(home)
     m2 = _load(monkeypatch, link)                     # HOME is a symlink: its realpath is replaced as well
     assert m2.redact_text(f"{link}/a {home}/b".encode()) == b"~/a ~/b"
+
+
+def test_check_flags_everything_the_rewrite_leaves(monkeypatch, home):
+    """What the rewrite keeps because the name continues with '.' or '-' is still a "home path" for --check,
+    also when the login is too short to be checked as a word; only a letter, digit or '_' makes another name."""
+    for login in (FAKE_LOGIN, "ab"):
+        m = _load(monkeypatch, home, login=login)
+        for prefix in (str(home), f"/home/{login}"):
+            for left in (f"{prefix}.bak", f"{prefix}..", f"{prefix}.x/y", f"{prefix}-old/z"):
+                data = m.redact_text(left.encode())
+                assert data == left.encode() and "home path" in m.findings(data), (login, left)
+            for other in (f"{prefix}2/x", f"{prefix}_y"):
+                assert "home path" not in m.findings(other.encode()), (login, other)
+            for gone in (f"x {prefix}.", f"{prefix}/.cache", f'"{prefix}."'):
+                assert "home path" not in m.findings(m.redact_text(gone.encode())), (login, gone)
 
 
 def test_findings_and_display(monkeypatch, home):

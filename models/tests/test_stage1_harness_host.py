@@ -10,10 +10,13 @@ is ``signal.raise_signal(SIGINT)`` in this process:
   - inside ``open_device`` (after the "device" is opened, before the call returns): the C++ window in
     which an unprotected ``dev = ttnn.open_device(...)`` would never bind ``dev``;
   - inside ``begin_trace_capture`` (same window for ``tid``);
-  - inside the user implementation while it is being captured.
+  - inside the user implementation while it is being captured;
+  - right after the capture was ended, before the replays (a ``TtVggtOmega`` subclass raises it when the harness
+    sets ``_capturing`` back to False).
 Each case: ``KeyboardInterrupt`` leaves ``main()``, every opened device was closed, the capture (if any)
-was ended and released before the clean-up, the JSON was written.  The test restores SIGINT afterwards
-(``main()`` ignores it once its clean-up has begun).  Skips without the checkpoint or golden synthetic S=1.
+was ended and released before the clean-up, the JSON was written.  Each test starts ``main()`` with the default
+SIGINT handler, as ``board_run.sh`` starts the program, whatever this process inherited, and restores the
+inherited disposition afterwards (``main()`` ignores SIGINT once its clean-up has begun).  Skips without the checkpoint or golden synthetic S=1.
 """
 from __future__ import annotations
 
@@ -121,6 +124,9 @@ def harness_env(monkeypatch, tmp_path, omega_model):
     monkeypatch.setattr(omega_host, "load_model", lambda *a, **k: omega_model)
     fake.Stats.reset()
     saved = signal.getsignal(signal.SIGINT)
+    # the program's SIGINT disposition as board_run.sh starts it (env --default-signal=INT), whatever this
+    # process inherited (a detached run starts with SIGINT ignored)
+    signal.signal(signal.SIGINT, signal.default_int_handler)
     yield tmp_path
     signal.signal(signal.SIGINT, saved)
     fake.Stats.reset()
@@ -143,15 +149,38 @@ def test_sigint_during_open_device_still_closes(harness_env, monkeypatch, capsys
     assert report["all_ok"] is False and report["per_S"] == {}
 
 
-@pytest.mark.parametrize("where", ["begin", "capture"])
+def _interrupt_after_capture_class():
+    """A ``TtVggtOmega`` whose ``_capturing`` setter raises the watchdog's SIGINT when the harness sets it back to
+    False after the capture was ended: an interrupt between ``end_trace_capture`` and the replays."""
+    from models.demos.vggt_omega.tt.ttnn_vggt_omega import TtVggtOmega
+
+    class InterruptAfterCapture(TtVggtOmega):
+        @property
+        def _capturing(self):
+            return self.__dict__.get("_capturing_flag", False)
+
+        @_capturing.setter
+        def _capturing(self, value):
+            was = self.__dict__.get("_capturing_flag", False)
+            self.__dict__["_capturing_flag"] = value
+            if was and not value:
+                signal.raise_signal(signal.SIGINT)
+    return InterruptAfterCapture
+
+
+@pytest.mark.parametrize("where", ["begin", "capture", "after_capture"])
 def test_sigint_during_capture_ends_and_releases_it_then_closes(harness_env, monkeypatch, capsys, where):
     impl = harness_env / "user_impl.py"
     impl.write_text(USER_IMPL.format(flag=where == "capture"))
     t = TtnnStandIn(sigint_in="begin" if where == "begin" else None)
+    if where == "after_capture":
+        from models.demos.vggt_omega.tt import ttnn_vggt_omega
+
+        monkeypatch.setattr(ttnn_vggt_omega, "TtVggtOmega", _interrupt_after_capture_class())
     _run_main(monkeypatch, t, ["--stage", "assemble", "--kind", "synthetic", "--impl", "user",
                                "--impl-path", str(impl), "--S", "1", "--trace", "--tag", f"cap_{where}"])
     out = capsys.readouterr().out
-    assert "[stage1] S=1 eager:" in out and "[stage1] device closed" in out
+    assert "[stage1] S=1 eager:" in out and "[stage1] device closed" in out and "trace: replay" not in out
     tid = t.trace_calls[0][1]
     assert t.trace_calls == [("begin", tid), ("end", tid), ("release", tid)], t.trace_calls
     assert fake.Stats.capturing is False and fake.Stats.trace_ops == {}       # ended, then released

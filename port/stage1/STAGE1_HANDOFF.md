@@ -158,7 +158,7 @@ port/stage1/run_stage1.sh reg_pf 900 -- --stage register --kind real --impl user
 - `tt-smi -s` 사전 점검은 장치 수, 보드 종류, DRAM 학습만 봅니다. 그것들이 정상인데 멈춘 보드(앞 실험이 남긴 상태 등)는 걸러내지 못합니다(추론).
 - 제한 시간에 닿거나 스크립트가 중단 요청을 받으면, SIGINT를 보내기 전에 증거 파일과 세션의 프로세스마다 gdb 스택을 남깁니다(커널 캐시 검색 최대 60초, gdb는 프로세스당 최대 180초). 그래서 멈추는 데 몇 분이 걸릴 수 있습니다.
 - 스냅샷 파일 셋(`logs/<name>_ttsmi.*`)에는 호스트 이름과 보드·ASIC id 여덟 필드(tt_smi에 있을 수 있는 `BOARD_ID` 포함)가 `"REDACTED"`로 들어 있습니다(`port/device/redact_ttsmi.py`). 판정은 가리기 전의 원본으로 했습니다.
-- 실행이 정상으로 끝나 잠금이 풀린 뒤, 감시 스크립트는 `logs/`에서 이 실행의 파일(`<name>*`, `events.log`, 실행 중에 바뀐 다른 파일, 예: 하네스의 결과 JSON)에 적힌 홈 디렉터리 경로를 `~`로 바꿉니다(`port/device/redact_paths.py`, 호스트 이름이 계정 이름과 같아서). `STALLED`·`ORPHANED`로 끝난 실행에서는 하지 않고, 실패해도 종료 코드는 그대로이며 `events.log`에 적힙니다. 그 전에 화면에 찍힌 줄에는 경로가 그대로 보입니다. 커밋하기 전에 `python3 port/device/redact_paths.py --check --staged`로 남은 것이 없는지 볼 수 있습니다.
+- 실행이 정상으로 끝나 잠금이 풀린 뒤, 감시 스크립트는 `logs/`에서 이 실행의 파일(`<name>*`, `events.log`, 실행 중에 바뀐 다른 파일, 예: 하네스의 결과 JSON)에 적힌 홈 디렉터리 경로를 `~`로 바꿉니다(`port/device/redact_paths.py`, 호스트 이름이 계정 이름과 같아서). `STALLED`·`ORPHANED`로 끝난 실행에서는 하지 않고, 실패해도 종료 코드는 그대로이며 `events.log`에 적힙니다. 그 전에 화면에 찍힌 줄에는 경로가 그대로 보입니다. 커밋하기 전에 `python3 port/device/redact_paths.py --check --staged`로 남은 것이 없는지 볼 수 있습니다. `STALLED`나 `ORPHANED`로 끝난 실행 뒤에는 이 바꾸기가 돌지 않으므로, 그 로그를 커밋하기 전에 `python3 port/device/redact_paths.py port/stage1/logs`로 바꾸고 `python3 port/device/redact_paths.py --check port/stage1/logs`로 확인합니다.
 
 잠금이 남았을 때(다음 실행은 모두 75로 막힘):
 

@@ -213,33 +213,32 @@ def run_one(args, S, port, p, impl_is_placeholder, x_host, y_ref, ttnn, K, pcc, 
             res["trace"] = "skipped: 자리 구현 eager-only"
         else:
             port._capturing = True
-            tid = None
+            tid = y_tr = None
+            done = False
             try:
-                # a SIGINT during begin_trace_capture would be raised before `tid` is bound (as for open_device
-                # in main): hold it until `tid` is bound, then raise it here, inside the clean-up below
-                held = []
-                prev_int = signal.signal(signal.SIGINT, lambda signum, frame: held.append(signum))
                 try:
-                    tid = ttnn.begin_trace_capture(dev, cq_id=0)
-                finally:
-                    signal.signal(signal.SIGINT, prev_int)
-                if held:
-                    raise KeyboardInterrupt
-                y_tr = fn()
-                ttnn.end_trace_capture(dev, tid, cq_id=0)
-            except BaseException:     # also KeyboardInterrupt (the watchdog's SIGINT): never leave a capture open
-                if tid is not None:
-                    for name, call in (("end_trace_capture", lambda: ttnn.end_trace_capture(dev, tid, cq_id=0)),
-                                       ("release_trace", lambda: ttnn.release_trace(dev, tid))):
+                    # a SIGINT during begin_trace_capture would be raised before `tid` is bound (as for open_device
+                    # in main): hold it until `tid` is bound, then raise it here, inside the clean-up below
+                    held = []
+                    prev_int = signal.signal(signal.SIGINT, lambda signum, frame: held.append(signum))
+                    try:
+                        tid = ttnn.begin_trace_capture(dev, cq_id=0)
+                    finally:
+                        signal.signal(signal.SIGINT, prev_int)
+                    if held:
+                        raise KeyboardInterrupt
+                    y_tr = fn()
+                    ttnn.end_trace_capture(dev, tid, cq_id=0)
+                except BaseException:     # also KeyboardInterrupt (the watchdog's SIGINT): never leave a capture open
+                    if tid is not None:
                         try:
-                            call()
+                            ttnn.end_trace_capture(dev, tid, cq_id=0)
                         except Exception as e:  # noqa: BLE001
-                            print(f"[stage1] cleanup {name} failed: {type(e).__name__}: {e}", flush=True)
-                raise
-            finally:
-                port._capturing = False
-            res["trace_captured"] = True
-            try:
+                            print(f"[stage1] cleanup end_trace_capture failed: {type(e).__name__}: {e}", flush=True)
+                    raise
+                finally:
+                    port._capturing = False
+                res["trace_captured"] = True
                 rts, same = [], True
                 for _ in range(args.replays):
                     ttnn.synchronize_device(dev)
@@ -253,9 +252,21 @@ def run_one(args, S, port, p, impl_is_placeholder, x_host, y_ref, ttnn, K, pcc, 
                 res["replay_identical"] = bool(same)
                 res["trace"] = "captured"
                 res["ok"] = bool(res["ok"] and same)
+                done = True
             finally:
-                ttnn.release_trace(dev, tid)
-                ttnn.deallocate(y_tr)
+                # a trace that exists is released (its output freed) before anything else, whatever ended this
+                # section -- the normal end, an error, or the watchdog's SIGINT at any point after
+                # begin_trace_capture (2026-12-06); a failure here is raised only when nothing else is
+                for name, held_obj, call in (("release_trace", tid, lambda: ttnn.release_trace(dev, tid)),
+                                             ("deallocate", y_tr, lambda: ttnn.deallocate(y_tr))):
+                    if held_obj is None:
+                        continue
+                    try:
+                        call()
+                    except Exception as e:  # noqa: BLE001
+                        if done:
+                            raise
+                        print(f"[stage1] cleanup {name} failed: {type(e).__name__}: {e}", flush=True)
             print(f"[stage1] S={S} trace: replay min {res['replay_ms']:.3f} ms {res['replay_ms_all']} "
                   f"identical to eager {res['replay_identical']}", flush=True)
     finally:

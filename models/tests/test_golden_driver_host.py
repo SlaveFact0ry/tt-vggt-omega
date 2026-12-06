@@ -702,7 +702,7 @@ def test_refuse_reason_and_check_guarded(tmp_path, monkeypatch):
     assert "BOARD_LOCK_PID unset" in gd.check_guarded(str(lock))
     monkeypatch.setenv("BOARD_LOCK_PID", str(os.getppid()))
     assert "missing" in gd.check_guarded(str(lock))
-    lock.write_text("owner=user pid=1 start=x cmd=y\n")
+    lock.write_text(f"owner=user pid={os.getppid() + 1} start=x cmd=y\n")   # never our parent (which may be pid 1)
     assert "is not held by" in gd.check_guarded(str(lock))
     lock.write_text(f"owner=agent pid={os.getppid()} start=x cmd=y\nSTALLED 2026 pid=1 reason=limit\n")
     assert "STALLED" in gd.check_guarded(str(lock))
