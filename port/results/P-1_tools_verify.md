@@ -111,3 +111,48 @@
 - `test_run_stage1_host.py`, `test_redact_*`, `test_board_run_host.py` 새 시험의 줄 단위 검토. 이름과 구조, 통과 여부만 봤습니다.
 - 하네스 `--impl user` 경로와 사용자 구현 자체(사용자 소유).
 - git 이력의 작성자 이름과 이메일 공개 여부는 판단하지 않았습니다.
+
+## 수정분 재검토 (d1355e9)
+
+검토일: 2026-12-06 밤. 대상: `git diff dbe3cae d1355e9`의 `harness.py`, `redact_paths.py`, 세 시험 파일, `STAGE1_HANDOFF.md`. 읽기만 했고 보드와 `port/stage1/` 실행은 하지 않았습니다.
+
+### 결과: 막힘 없음, 고칠 것 없음
+
+### 1. `harness.py` `run_one`의 트레이스 구간 (215~269행)
+
+**(a) 구간의 모든 끝에서의 동작.** 함수 전체를 읽고 아래 표로 따라갔습니다. `release_trace`는 바깥 `finally`에만 있어 한 번만 불리고, `tid`가 `None`이면 부르지 않습니다(`is None` 비교라 트레이스 번호 0도 처리됨). `y_tr`은 `release_trace` 뒤에 해제합니다(튜플 순서).
+
+| 끝나는 방식 | `end_trace_capture` | `release_trace` | 트레이스가 살아 있는 동안 도는 즉시 실행 연산 |
+| --- | --- | --- | --- |
+| 정상 | 안쪽 `try`에서 한 번 | 한 번, 그 뒤 `y_tr` 해제 | 없음 |
+| 캡처 중 사용자 구현 예외 | 처리기가 한 번(캡처가 열려 있음) | 한 번(`y_tr`은 아직 `None`이라 해제 건너뜀) | 없음 |
+| `begin_trace_capture`가 돌아오기 전 SIGINT | `tid`가 묶이면 처리기가 한 번 | 한 번 | 없음 |
+| `end_trace_capture` 중 예외 | 처리기가 한 번 더 부르고 실패는 출력만 | 한 번 | 없음 |
+| 캡처와 재생 사이의 SIGINT(`_capturing = False` 자리 포함) | 이미 끝남. 처리기를 거치지 않음 | 바깥 `finally`가 한 번 | 없음 |
+| 재생 또는 읽기 중 예외나 SIGINT | 이미 끝남 | `finally`가 한 번, 그 뒤 `y_tr` 해제 | 없음 |
+
+- 이전 검토의 틈(캡처 직후 `res["trace_captured"] = True` 전후에 들어오는 SIGINT가 트레이스를 해제하지 못함)은 닫혔습니다. 바깥 `try`가 `begin_trace_capture` 직후부터 재생 끝까지를 덮습니다.
+- 남는 좁은 경우(참고): `end_trace_capture`가 돌아온 직후 같은 `try` 본문 안에서 SIGINT가 한 바이트코드 간격으로 들어오면 처리기가 이미 끝난 캡처에 `end_trace_capture`를 한 번 더 부릅니다. 예외면 잡아서 출력만 하므로(`except Exception`) 해제와 `close_device`에는 영향이 없습니다. 이 호출이 기기에서 해가 되는지는 기기에서만 알 수 있습니다.
+- 트레이스가 살아 있는 동안 도는 것은 `end_trace_capture`, 플래그 되돌리기, 출력뿐이고, 즉시 실행 연산(`deallocate(x)`, 다음 S의 `_prepare`)은 모두 `release_trace` 뒤입니다. CONTEX 10절의 금지(트레이스가 살아 있는 동안 즉시 실행)에 걸리는 구간은 없습니다.
+
+**(b) `finally`가 `main`의 정리를 건너뛰게 만들 수 있는가.** 아닙니다. 정상 경로에서만 정리 실패(`Exception`)를 다시 올리고(`done` 플래그), 그 예외는 `main`의 `except Exception`(`rc = 1`, 남은 S 중단)으로 가서 `finally`의 `close_device`에 닿습니다. 다른 예외가 이미 진행 중이면 정리 실패는 출력만 하고 원래 예외가 이깁니다. 정리 중 새 SIGINT(KeyboardInterrupt)가 들어와도 `main`의 `finally`는 그대로 실행되어 `close_device`에 닿습니다. `run_one` 바깥쪽 `finally`의 `ttnn.deallocate(x)`가 던지는 예외도 `main`의 같은 처리를 탑니다.
+
+**(c) 정상 경로의 결과 JSON.** 같은 시험을 `dbe3cae`의 `harness.py`와 새 `harness.py`에 모두 돌려 비교했습니다(가짜 ttnn, `--trace --replays 3`, 사용자 구현은 SIGINT 없이): 두 결과의 `trace`("captured"), `trace_captured`(true), `replay_identical`(true), `replay_ms_all`의 개수(3), 트레이스 호출 순서(begin, end, release), 닫힌 장치 수(1), `ok`(가짜의 PCC 때문에 false), 종료 코드가 같습니다. 정상 경로에서 달라진 동작은 없습니다.
+
+**시험.** `test_stage1_harness_host.py`, `test_omega_graph_dryrun.py`, `test_redact_paths.py`, `test_run_stage1_host.py`, `test_golden_driver_host.py`를 함께 돌려 125 passed(109초)입니다. 새 경우 `after_capture`는 `_capturing` 설정자가 SIGINT를 올려 '캡처와 재생 사이' 틈을 직접 만들고, 트레이스 호출이 정확히 begin, end, release 한 번씩인지, 재생이 시작되지 않았는지, 장치가 닫혔는지를 확인합니다. 진짜 `harness.main()`을 돌립니다.
+
+### 2. `redact_paths.py`
+
+- 새 규칙: 홈 경로 바로 뒤의 `.`는 그 뒤가 공백, 글의 끝, 또는 `"'`)]}>,;:` 중 하나일 때만 이름을 끝내는 것으로 보고 `~`로 바꿉니다(`<홈>.` -> `~.`). 그 밖의 `.`(`.bak`, `..`, `.x`, `.-`)와 `-`, 글자, 숫자, `_`는 이름의 연속으로 봐서 남깁니다. `--check`는 홈 경로 뒤가 글자, 숫자, `_`가 아니면 모두 '홈 경로'로 잡으므로, 남은 `.bak`, `-old` 등이 잡힙니다.
+- 가짜 `HOME`, `LOGNAME`(스크래치)에서 20만 개의 무작위 문자열(경계 문자, 따옴표, 괄호, 비ASCII, 공백, 줄바꿈, 이어 붙은 이름 포함)을 만들어 확인했습니다: 재실행해도 변하지 않음(멱등), 바꾸고 남은 홈 경로 가운데 '다른 이름'(뒤에 글자, 숫자, `_`)이 아닌 것은 모두 `--check`가 잡음, 남은 계정 이름 단어도 모두 잡힘. 위반 0건입니다. 손으로 고른 열세 경우도 맞습니다(`saved <홈>.`는 `~.`, `<홈>.bak`, `<홈>..`, `<홈>.x`, `<홈>.-`, `<홈>-old`는 남고 flagged, `<홈>2`와 `<홈>s`는 남고 flagged 아님).
+- 한 가지 알아 둘 점(참고): 홈 경로의 *앞*은 보지 않아 `x<홈>/y`도 `x~/y`로 바뀝니다(이전과 같음).
+
+### 3. 시험 두 곳의 강건화가 단언을 약하게 하지 않는가
+
+- `test_golden_driver_host.py` 705행: 남의 잠금 줄의 pid를 `1`에서 `os.getppid() + 1`로 바꿨습니다. '다른 pid가 쥔 잠금이면 거부' 단언이 부모 pid가 1일 때도 성립하게 하는 변경이고, 단언 자체는 그대로입니다.
+- `test_stage1_harness_host.py`: 각 시험이 `main()`을 기본 SIGINT 처리기로 시작하고(`board_run.sh`가 `env --default-signal=INT`로 시작하는 것과 같음) 끝에 원래 상태로 되돌립니다. 이전에는 상속된 처리기에 의존했으므로 더 엄격합니다. 새 단언(`trace: replay`가 출력에 없음)은 추가이고, 트레이스 호출 순서, 닫힌 장치, JSON 단언은 그대로입니다.
+
+### 검증하지 못한 것
+
+- 이 변경분도 기기에서만 알 수 있는 것은 같습니다: 끝난 캡처에 대한 두 번째 `end_trace_capture`와, `release_trace`가 C++ 안에서 오래 걸릴 때의 SIGINT 처리.
+- `test_redact_paths.py`의 새 시험을 줄 단위로 검토하지는 않았고, 위 무작위 시험과 통과 여부로 확인했습니다.

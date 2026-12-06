@@ -169,6 +169,13 @@ if sys.argv[2] == "lock_logs_dir":
 sys.exit(int(sys.argv[1]))
 """
 
+PROG_INSTANT = """import sys
+sys.exit(3)
+"""
+STUB_PYTHON = """#!/bin/sh
+exit 3
+"""
+
 FOREIGN_LOCK = "owner=user pid=999999 start=2026-12-06T20:00:00+09:00 cmd=port/stage1/harness.py --stage register\n"
 
 # name -> (program, program args, limit, extra board_run options, scenario settings)
@@ -199,6 +206,10 @@ SCENARIOS = {
     # directory and the logs dir lies inside it, so the runner's own notes name it as well
     "home_ok": ("home_paths.py", ["0", "-"], 60, [], {"fake_home": True}),
     "home_fail": ("home_paths.py", ["7", "lock_logs_dir"], 60, [], {"fake_home": True}),
+    # a program that exits at once: no WARNING about its session.  instant_stub: the test HOME's env.sh puts a
+    # stub `python` (a shell script exiting 3) first on PATH, so the program is gone before the first poll
+    "instant": ("instant.py", [], 60, [], {}),
+    "instant_stub": ("instant.py", [], 60, [], {"fake_home": True, "stub_python": True}),
 }
 
 
@@ -221,7 +232,8 @@ def runs(tmp_path_factory):
     for name, text in (("exit.py", PROG_EXIT), ("ignore_int.py", PROG_IGNORE_INT),
                        ("ignore_both.py", PROG_IGNORE_BOTH), ("guarded_driver.py", GUARDED_DRIVER),
                        ("int_exits.py", PROG_INT_EXITS), ("sleeper.py", PROG_SLEEPER),
-                       ("group_sentinel.py", PROG_GROUP_SENTINEL), ("home_paths.py", PROG_HOME_PATHS)):
+                       ("group_sentinel.py", PROG_GROUP_SENTINEL), ("home_paths.py", PROG_HOME_PATHS),
+                       ("instant.py", PROG_INSTANT)):
         _write(str(progs / name), text)
     stub = str(root / "tt-smi-stub")
     _write(stub, STUB_TT_SMI, 0o755)
@@ -235,7 +247,12 @@ def runs(tmp_path_factory):
         if sc.get("fake_home"):
             home = d / "home-7qz"
             (home / "tt-vggt").mkdir(parents=True)
-            _write(str(home / "tt-vggt" / "env.sh"), "# test HOME: nothing to set up\n")
+            env_sh = "# test HOME: nothing to set up\n"
+            if sc.get("stub_python"):
+                (d / "bin").mkdir()
+                _write(str(d / "bin" / "python"), STUB_PYTHON, 0o755)
+                env_sh = f'# test HOME: a stub python first on PATH\nPATH="{d / "bin"}:$PATH"\nexport PATH\n'
+            _write(str(home / "tt-vggt" / "env.sh"), env_sh)
             logs = str(home / "logs")
             os.makedirs(logs)
             old = os.path.join(logs, "old_run.log")          # an earlier run's file: not this run's, untouched
@@ -583,6 +600,30 @@ def test_no_home_path_step_on_stalled_orphaned_or_busy_exits(runs):
         assert "home directory replaced by ~" not in _events(runs[name]), name
     for name in ("ok", "rc7", "sigterm", "hup_int", "nosetsid", "bad_snapshot", "redact_fail"):
         assert "home directory replaced by ~ in this run's files" in _events(runs[name]), name
+
+
+@pytest.mark.parametrize("name", ["instant", "instant_stub"])
+def test_program_that_exits_at_once_gets_no_session_warning(runs, name):
+    """A program that is gone before its session could be read is not reported as "not its own session": no
+    WARNING, the exit code passed through, the lock released.  With the stub python the program has always
+    exited before the first poll, so the plain note is written; the real one may still be found as its own
+    session leader (then neither line is written)."""
+    r = runs[name]
+    assert r["rc"] == 3, r["out"]
+    ev = _events(r)
+    assert "WARNING" not in ev and "not its own session" not in ev, ev
+    assert "program exit rc=3" in ev and "program failed (rc=3)" in ev
+    assert not os.path.exists(r["lock"])
+    import re
+
+    m = re.search(r"program pid (\d+) \((pid|group) (\d+)\), limit 60s", ev)
+    assert m and m.group(3) == m.group(1), ev
+    pid, target = m.group(1), m.group(2)
+    note = f"program pid {pid} already exited before its session could be read"
+    if name == "instant_stub":
+        assert note in ev and target == "pid", ev
+    else:
+        assert (note in ev and target == "pid") or (note not in ev and target == "group"), ev
 
 
 def test_driver_refuses_in_test_mode(runs):

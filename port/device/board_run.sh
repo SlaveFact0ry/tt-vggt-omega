@@ -56,7 +56,8 @@
 #      the program is its own group and session leader (pgid == sid == program pid, polled for up to
 #      2 s after the start) and that group/session differs from the runner's own; otherwise
 #      everything goes to the program pid only (leftover children of the program are then not
-#      tracked) and events.log says so.  Group 0, group 1 and pid 1 are never signalled.  Job control
+#      tracked) and events.log says so (a WARNING; only a plain note when the program had already exited
+#      before its session could be read).  Group 0, group 1 and pid 1 are never signalled.  Job control
 #      (set -m, bash -i) is refused at start (exit 64): only with it is an asynchronous command a group
 #      leader, so that setsid(1) forks and $! is not the program at all.
 #  14. events.log is written before stdout, and the stdout copy is written from a subshell: a closed
@@ -343,9 +344,13 @@ else
     group_ok=0
     pgid=""
     target="pid $pid"
-    note "WARNING: program pid $pid has pgid '${cpgid:-?}' sid '${csid:-?}' (runner pgid '${my_pgid:-?}' sid" \
-         "'${my_sid:-?}'): not its own session; signals, ps and gdb go to pid $pid only (children of the" \
-         "program are not tracked)"
+    if ! proc_alive "$pid"; then          # gone (ps finds nothing) or a zombie: nothing to say about its session
+        note "program pid $pid already exited before its session could be read"
+    else
+        note "WARNING: program pid $pid has pgid '${cpgid:-?}' sid '${csid:-?}' (runner pgid '${my_pgid:-?}' sid" \
+             "'${my_sid:-?}'): not its own session; signals, ps and gdb go to pid $pid only (children of the" \
+             "program are not tracked)"
+    fi
 fi
 note "program pid $pid ($target), limit ${limit}s: $prog $*"
 
