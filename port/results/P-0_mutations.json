@@ -1,0 +1,211 @@
+{
+  "started": "2026-12-06T18:12:08+09:00",
+  "python": "~/tt-metal/python_env/bin/python",
+  "repo": "~/tt-vggt-omega",
+  "env": {
+    "OMEGA_CKPT": "~/tt-vggt-omega/weights/vggt_omega_1b_416_reproduce.pt",
+    "OMEGA_UPSTREAM": "~/tt-vggt-omega/vggt-omega",
+    "OMEGA_GOLDEN": "~/tt-vggt-omega/golden"
+  },
+  "control": {
+    "cmd_nodeids": [
+      "models/tests/test_omega_host.py::test_block_frame_matches_upstream",
+      "models/tests/test_omega_host.py::test_fold_block_structure_all_blocks",
+      "models/tests/test_omega_host.py::test_block_backbone_matches_upstream",
+      "models/tests/test_omega_host.py::test_fold_qkv_bias_values",
+      "models/tests/test_omega_host.py::test_rope_table_from_module_matches_upstream_apply",
+      "models/tests/test_omega_host.py::test_resconv_graph_code_matches_upstream"
+    ],
+    "rc": 0,
+    "seconds": 15.4,
+    "failing_tests": [],
+    "error_tests": [],
+    "failure_excerpt": "",
+    "summary": "18 passed in 14.38s",
+    "stderr_tail": "",
+    "passed": true
+  },
+  "mutations": [
+    {
+      "defect": "D1 LayerScale",
+      "file": "models/demos/vggt_omega/tt/omega_tables.py",
+      "anchor": "from vggt_omega.models.layers import LayerScale  # D1: the vggt_omega LayerScale class",
+      "mutant": "LayerScale = type(\"VGGT1BLayerScale\", (), {})  # D1 mutant",
+      "primary_tests": [
+        "models/tests/test_omega_host.py::test_block_frame_matches_upstream"
+      ],
+      "signal": "block delta mismatch",
+      "anchor_found": true,
+      "rc": 1,
+      "detected": true,
+      "signal_seen": true,
+      "failing_tests": [
+        "models/tests/test_omega_host.py::test_block_frame_matches_upstream[special_first]",
+        "models/tests/test_omega_host.py::test_block_frame_matches_upstream[patch_first]"
+      ],
+      "failure_excerpt": "AssertionError: block delta mismatch: frame[0] special_first: delta pcc64=0.117980411 (min 0.999999), max|got-ref|=9.730e+00, max|delta_ref|=1.733e+00, ratio=5.614e+00 (max 0.0001) || block delta mismatch: frame[5] special_first: delta pcc64=0.019991770 (min 0.999999), max|got-ref|=2.873e+00, max|de",
+      "summary": "2 failed in 10.36s",
+      "seconds": 11.6,
+      "secondary": {
+        "tests": [
+          "models/tests/test_omega_host.py::test_fold_block_structure_all_blocks"
+        ],
+        "rc": 1,
+        "failing_tests": [
+          "models/tests/test_omega_host.py::test_fold_block_structure_all_blocks"
+        ],
+        "failure_excerpt": "AssertionError: LayerScale missing: backbone[0] | assert (None is not None) | +  where None = BlockFold(heads=16, head_dim=64, qk_norm=False, rope=True, scale_folded=True, scale=0.125, ln1_g=tensor([ 0.2581, -0.0...0.0383,  ..., -0.1196,  0.0233, -0.0869]), ls1=None, ls2=None, qn_g=None, qn_b=None, ",
+        "summary": "1 failed in 9.04s",
+        "signal": "LayerScale missing",
+        "signal_seen": true,
+        "seconds": 10.4
+      }
+    },
+    {
+      "defect": "D2 RoPE perm",
+      "file": "models/demos/vggt_omega/tt/omega_tables.py",
+      "anchor": "perm = None  # D2: Omega RoPE is already rotate-half (HF) layout; never tied to rope",
+      "mutant": "perm = rope_perm(Dh) if rope else None  # D2 mutant",
+      "primary_tests": [
+        "models/tests/test_omega_host.py::test_block_frame_matches_upstream"
+      ],
+      "signal": "block delta mismatch",
+      "anchor_found": true,
+      "rc": 1,
+      "detected": true,
+      "signal_seen": true,
+      "failing_tests": [
+        "models/tests/test_omega_host.py::test_block_frame_matches_upstream[special_first]",
+        "models/tests/test_omega_host.py::test_block_frame_matches_upstream[patch_first]"
+      ],
+      "failure_excerpt": "AssertionError: block delta mismatch: frame[0] special_first: delta pcc64=0.999966781 (min 0.999999), max|got-ref|=4.741e-02, max|delta_ref|=1.733e+00, ratio=2.736e-02 (max 0.0001) || block delta mismatch: frame[5] special_first: delta pcc64=0.996499468 (min 0.999999), max|got-ref|=1.842e-01, max|de",
+      "summary": "2 failed in 10.97s",
+      "seconds": 12.2,
+      "secondary": {
+        "tests": [
+          "models/tests/test_omega_host.py::test_block_backbone_matches_upstream",
+          "models/tests/test_omega_host.py::test_fold_block_structure_all_blocks"
+        ],
+        "rc": 1,
+        "failing_tests": [
+          "models/tests/test_omega_host.py::test_block_backbone_matches_upstream[special_first]",
+          "models/tests/test_omega_host.py::test_block_backbone_matches_upstream[patch_first]",
+          "models/tests/test_omega_host.py::test_fold_block_structure_all_blocks"
+        ],
+        "failure_excerpt": "AssertionError: block delta mismatch: backbone[0] special_first: delta pcc64=0.997947892 (min 0.999999), max|got-ref|=6.423e+02, max|delta_ref|=1.054e+04, ratio=6.094e-02 (max 0.0001) || block delta mismatch: backbone[12] special_first: delta pcc64=0.917589692 (min 0.999999), max|got-ref|=4.695e+01,",
+        "summary": "3 failed in 10.73s",
+        "signal": null,
+        "signal_seen": null,
+        "seconds": 11.9
+      }
+    },
+    {
+      "defect": "D3 bias mask",
+      "file": "models/demos/vggt_omega/tt/omega_tables.py",
+      "anchor": "b = bias * bias_mask.detach().float()  # D3: LinearKMaskedBias effective bias",
+      "mutant": "b = bias  # D3 mutant",
+      "primary_tests": [
+        "models/tests/test_omega_host.py::test_block_frame_matches_upstream"
+      ],
+      "signal": "block delta mismatch",
+      "anchor_found": true,
+      "rc": 1,
+      "detected": true,
+      "signal_seen": true,
+      "failing_tests": [
+        "models/tests/test_omega_host.py::test_block_frame_matches_upstream[special_first]",
+        "models/tests/test_omega_host.py::test_block_frame_matches_upstream[patch_first]"
+      ],
+      "failure_excerpt": "AssertionError: block delta mismatch: frame[0] special_first: delta pcc64=0.996850830 (min 0.999999), max|got-ref|=1.229e-01, max|delta_ref|=1.733e+00, ratio=7.093e-02 (max 0.0001) || block delta mismatch: frame[5] special_first: delta pcc64=0.998829098 (min 0.999999), max|got-ref|=1.219e-01, max|de",
+      "summary": "2 failed in 10.91s",
+      "seconds": 12.1,
+      "secondary": {
+        "tests": [
+          "models/tests/test_omega_host.py::test_fold_qkv_bias_values"
+        ],
+        "rc": 1,
+        "failing_tests": [
+          "models/tests/test_omega_host.py::test_fold_qkv_bias_values"
+        ],
+        "failure_excerpt": "AssertionError: camera trunk folded bias: camera[0] != bias * bias_mask || camera trunk folded bias: camera[0] K third non-zero || camera trunk folded bias: camera[1] != bias * bias_mask || camera trunk folded bias: camera[1] K third non-zero || camera trunk folded bias: camera[2] != bias * bias_mas",
+        "summary": "1 failed in 11.31s",
+        "signal": "camera trunk folded bias",
+        "signal_seen": true,
+        "seconds": 12.7
+      }
+    },
+    {
+      "defect": "D4 sin/cos",
+      "file": "models/demos/vggt_omega/tt/omega_tables.py",
+      "anchor": "sin, cos = rope_module(H=GRID_H, W=GRID_W)  # D4: upstream RopePositionEmbedding.forward returns (sin, cos)",
+      "mutant": "cos, sin = rope_module(H=GRID_H, W=GRID_W)  # D4 mutant",
+      "primary_tests": [
+        "models/tests/test_omega_host.py::test_rope_table_from_module_matches_upstream_apply"
+      ],
+      "signal": "rope table mismatch",
+      "anchor_found": true,
+      "rc": 1,
+      "detected": true,
+      "signal_seen": true,
+      "failing_tests": [
+        "models/tests/test_omega_host.py::test_rope_table_from_module_matches_upstream_apply[bb-special_first]",
+        "models/tests/test_omega_host.py::test_rope_table_from_module_matches_upstream_apply[bb-patch_first]",
+        "models/tests/test_omega_host.py::test_rope_table_from_module_matches_upstream_apply[agg-special_first]",
+        "models/tests/test_omega_host.py::test_rope_table_from_module_matches_upstream_apply[agg-patch_first]"
+      ],
+      "failure_excerpt": "AssertionError: rope table mismatch (bb, special_first): max|dq|=8.857e+00 max|dk|=9.017e+00 | assert (False) | +  where False = <built-in method equal of type object at 0x78b5cbc3dc00>(tensor([[[[-1.1258, -1.1524, -0.2506,  ..., -1.2341,  1.8197, -0.5515],\\n          [-0.5692,  0.9200,  1.1108,  ..",
+      "summary": "4 failed in 9.76s",
+      "seconds": 11.0,
+      "secondary": {
+        "tests": [
+          "models/tests/test_omega_host.py::test_block_backbone_matches_upstream",
+          "models/tests/test_omega_host.py::test_block_frame_matches_upstream"
+        ],
+        "rc": 1,
+        "failing_tests": [
+          "models/tests/test_omega_host.py::test_block_backbone_matches_upstream[special_first]",
+          "models/tests/test_omega_host.py::test_block_backbone_matches_upstream[patch_first]",
+          "models/tests/test_omega_host.py::test_block_frame_matches_upstream[special_first]",
+          "models/tests/test_omega_host.py::test_block_frame_matches_upstream[patch_first]"
+        ],
+        "failure_excerpt": "AssertionError: block delta mismatch: backbone[0] special_first: delta pcc64=0.997143040 (min 0.999999), max|got-ref|=2.319e+03, max|delta_ref|=1.054e+04, ratio=2.200e-01 (max 0.0001) || block delta mismatch: backbone[12] special_first: delta pcc64=0.887825864 (min 0.999999), max|got-ref|=5.075e+01,",
+        "summary": "4 failed in 12.10s",
+        "signal": "block delta mismatch",
+        "signal_seen": true,
+        "seconds": 13.3
+      }
+    },
+    {
+      "defect": "D5 ReLU residual",
+      "file": "models/demos/vggt_omega/tt/ttnn_vggt_omega.py",
+      "anchor": "res = x  # D5: Omega ResidualConvUnit uses ReLU(inplace=False): the residual is the unit's input x",
+      "mutant": "res = r  # D5 mutant",
+      "primary_tests": [
+        "models/tests/test_omega_host.py::test_resconv_graph_code_matches_upstream"
+      ],
+      "signal": "resconv mismatch",
+      "anchor_found": true,
+      "rc": 1,
+      "detected": true,
+      "signal_seen": true,
+      "failing_tests": [
+        "models/tests/test_omega_host.py::test_resconv_graph_code_matches_upstream[refinenet1-11x16]",
+        "models/tests/test_omega_host.py::test_resconv_graph_code_matches_upstream[refinenet1-84x128]",
+        "models/tests/test_omega_host.py::test_resconv_graph_code_matches_upstream[refinenet2-11x16]",
+        "models/tests/test_omega_host.py::test_resconv_graph_code_matches_upstream[refinenet2-84x128]",
+        "models/tests/test_omega_host.py::test_resconv_graph_code_matches_upstream[refinenet3-11x16]",
+        "models/tests/test_omega_host.py::test_resconv_graph_code_matches_upstream[refinenet3-84x128]",
+        "models/tests/test_omega_host.py::test_resconv_graph_code_matches_upstream[refinenet4-11x16]",
+        "models/tests/test_omega_host.py::test_resconv_graph_code_matches_upstream[refinenet4-84x128]"
+      ],
+      "failure_excerpt": "AssertionError: resconv mismatch (refinenet1, 11x16): max|d|=3.817e+00 max|ref|=7.093e+00 | assert 3.816777229309082 <= (0.0001 * 7.0925679206848145) | AssertionError: resconv mismatch (refinenet1, 84x128): max|d|=5.167e+00 max|ref|=9.099e+00 | assert 5.166603088378906 <= (0.0001 * 9.099355697631836",
+      "summary": "8 failed in 10.11s",
+      "seconds": 11.3
+    }
+  ],
+  "runner_errors": [],
+  "tree_unchanged": true,
+  "finished": "2026-12-06T18:14:10+09:00",
+  "detected": "5/5",
+  "ok": true
+}

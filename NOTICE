@@ -26,4 +26,12 @@ Each one states its origin (changh95/tt-vggt @51e97e7, Apache-2.0) and that it w
 
 Files derived from changh95/tt-vggt @51e97e7
 
-No derived files exist yet; this list is filled in as files are added, one line per file in the form "<path in this repo>  <-  <path in tt-vggt>  (modified)".
+One line per file, in the form "<path in this repo>  <-  <path in tt-vggt>  (modified)".
+
+models/demos/vggt_omega/tt/ttnn_vggt_omega.py  <-  models/demos/vggt/tt/ttnn_vggt_fused.py  (modified)
+models/demos/vggt_omega/tt/omega_tables.py  <-  models/demos/vggt/tt/fused_tables.py  (modified)
+models/demos/vggt_omega/metrics.py  <-  test_vggt.py  (modified)
+models/tests/fake_ttnn.py  <-  models/tests/fake_ttnn.py  (modified)
+models/tests/test_omega_graph_dryrun.py  <-  models/tests/test_fused_graph_dryrun.py  (modified)
+models/tests/test_omega_host.py  <-  models/tests/test_fused_host.py  (modified)
+models/tests/omega_mirror.py  <-  models/tests/test_fused_host.py  (modified)
