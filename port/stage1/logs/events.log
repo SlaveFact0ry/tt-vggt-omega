@@ -1,0 +1,14 @@
+2026-12-06 23:45:46 [p1_wrapper_check] lock taken: owner=agent-P1check pid=141727 start=2026-12-06T23:45:46+09:00 cmd=port/stage1/harness.py --help
+2026-12-06 23:45:47 [p1_wrapper_check] snapshot files stored with the identifier fields redacted (ttsmi.json: 7 field(s) redacted ttsmi.err: 0 field(s) redacted check.txt: 0 field(s) redacted)
+2026-12-06 23:45:47 [p1_wrapper_check] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=46.8 aiclk= 800 power= 19.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-06 23:45:47 [p1_wrapper_check] WARNING: program pid 141781 has pgid '?' sid '?' (runner pgid '141727' sid '141726'): not its own session; signals, ps and gdb go to pid 141781 only (children of the program are not tracked)
+2026-12-06 23:45:47 [p1_wrapper_check] program pid 141781 (pid 141781), limit 120s: port/stage1/harness.py --help
+2026-12-06 23:45:47 [p1_wrapper_check] program exit rc=0 after 0s (log ~/tt-vggt-omega/port/stage1/logs/p1_wrapper_check.log)
+2026-12-06 23:45:47 [p1_wrapper_check] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 1 of 5 file(s) rewritten
+2026-12-06 23:52:29 [p1_wrapper_check2] lock taken: owner=agent-P1check pid=156281 start=2026-12-06T23:52:29+09:00 cmd=port/stage1/harness.py --help
+2026-12-06 23:52:30 [p1_wrapper_check2] snapshot files stored with the identifier fields redacted (ttsmi.json: 7 field(s) redacted ttsmi.err: 0 field(s) redacted check.txt: 0 field(s) redacted)
+2026-12-06 23:52:30 [p1_wrapper_check2] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=47.3 aiclk= 800 power= 38.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-06 23:52:30 [p1_wrapper_check2] program pid 156333 already exited before its session could be read
+2026-12-06 23:52:30 [p1_wrapper_check2] program pid 156333 (pid 156333), limit 120s: port/stage1/harness.py --help
+2026-12-06 23:52:30 [p1_wrapper_check2] program exit rc=0 after 0s (log ~/tt-vggt-omega/port/stage1/logs/p1_wrapper_check2.log)
+2026-12-06 23:52:30 [p1_wrapper_check2] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 1 of 5 file(s) rewritten

@@ -1,0 +1,30 @@
+usage: harness.py [-h] --stage {assemble,register} [--S S] --kind
+                  {real,synthetic} --impl {placeholder,user}
+                  [--impl-path IMPL_PATH] [--block BLOCK]
+                  [--hook-tag HOOK_TAG] [--order {special_first,patch_first}]
+                  [--trace] [--replays REPLAYS] [--tag TAG]
+
+P-1 stage-1 harness (assemble / register) on the p150a. Start it through
+run_stage1.sh.
+
+options:
+  -h, --help            show this help message and exit
+  --stage {assemble,register}
+  --S S                 comma-separated frame counts (subset of 1,2,3,4)
+  --kind {real,synthetic}
+                        golden input kind
+  --impl {placeholder,user}
+                        placeholder = 자리 구현 (eager only); user = the module at
+                        --impl-path
+  --impl-path IMPL_PATH
+                        the user's stage-1 module (see user_impl_template.py)
+  --block BLOCK         register block index (golden for 2; other register
+                        blocks need --hook-tag dumps)
+  --hook-tag HOOK_TAG   hook_dump tag holding aggregator.frame_blocks.<b>
+                        (out) and .<b+1> (in) for --block != 2
+  --order {special_first,patch_first}
+                        token order override (default:
+                        omega_constants.TOKEN_ORDER)
+  --trace               also capture and replay a trace (user impl only)
+  --replays REPLAYS
+  --tag TAG             log name prefix
