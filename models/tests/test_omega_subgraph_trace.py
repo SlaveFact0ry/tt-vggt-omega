@@ -460,5 +460,127 @@ def test_call_sigint_deferred(sigint_default):
     assert out["r"] == (signal.default_int_handler, None)                               # no swap off the main thread
 
 
+# ---------------------------------------------------------------------------- __call__ and release (P-4, design 2)
+# D6: ``__call__`` decides "pre-warmed" from ``_warmed`` (filled only by a successful ``_eager_warm``), not from
+# ``_per_s`` (which ``_prepare`` fills without compiling anything); ``release()`` tries every trace, drops the device
+# tensors even after a failure and re-raises the first error.
+
+RELEASED_ATTRS = ("dino_blocks", "frame_blocks", "inter_blocks", "cam_blocks", "cam", "dense", "dino_norm", "_per_s",
+                  "rope_bb", "rope_agg", "gather_m", "interp_g")
+
+
+class _Spy:
+    """Ordered log ``(method, S, live traces at entry)`` of ``_eager_warm`` / ``_capture`` / ``_release_trace`` on one
+    port (instance attributes shadowing the methods; ``remove`` restores them)."""
+
+    NAMES = ("_eager_warm", "_capture", "_release_trace")
+
+    def __init__(self, port):
+        self.port, self.log = port, []
+        for name in self.NAMES:
+            def wrapper(S, *a, _orig=getattr(port, name), _name=name, **kw):
+                self.log.append((_name, S, tuple(sorted(port._traces))))
+                return _orig(S, *a, **kw)
+            setattr(port, name, wrapper)
+
+    def remove(self):
+        for name in self.NAMES:
+            vars(self.port).pop(name, None)
+
+
+def test_call_warms_an_unwarmed_S_before_capturing(fresh_port):
+    """``_prepare(2)`` puts S=2 in ``_per_s`` without compiling it; ``port(images S=2)`` with the S=1 trace live must
+    take the slow path: release S=1, ``_eager_warm(2)`` with no trace live, re-capture S=1 (warm run, nothing live),
+    capture S=2 (no-warm branch, S=1 live).  Before D6 ``__call__`` captured S=2 at once, its programs never compiled."""
+    port = fresh_port()
+    port._prepare(2)
+    port.warm((1,))
+    assert 2 in port._per_s and sorted(port._traces) == [1]
+    spy = _Spy(port)
+    try:
+        out = port(dry._images(2))
+    finally:
+        spy.remove()
+    dry._check_outputs(out, 2)
+    assert spy.log == [("_release_trace", 1, (1,)), ("_eager_warm", 2, ()), ("_capture", 1, ()),
+                       ("_capture", 2, (1,))], spy.log
+    assert "warm_s" in port._traces[1]["t"] and "warm_s" not in port._traces[2]["t"]
+    assert port._warmed == {1, 2} and sorted(port._traces) == [1, 2]
+    port.release()
+    assert fake.Stats.trace_ops == {}
+
+
+def test_call_replays_warmed_S_without_eager_or_capture(fresh_port):
+    port = fresh_port()
+    port.warm((1, 2))
+    assert port._warmed == {1, 2}
+    tids = {S: port._traces[S]["tid"] for S in (1, 2)}
+    spy = _Spy(port)
+    try:
+        for S in (2, 1):
+            n0, b0 = len(fake.Stats.launches), len(fake.Stats.buffers)
+            dry._check_outputs(port(dry._images(S)), S)
+            assert fake.Stats.launches[n0:] == ["execute_trace"], fake.Stats.launches[n0:][:8]
+            assert len(fake.Stats.buffers) == b0, "a replay created a device buffer"
+    finally:
+        spy.remove()
+    assert spy.log == [], spy.log
+    assert {S: port._traces[S]["tid"] for S in (1, 2)} == tids
+    port.release()
+    assert fake.Stats.trace_ops == {}
+
+
+def test_eager_warm_marks_warmed_only_on_success(fresh_port):
+    port = fresh_port()
+    port._prepare(3)                              # per-S constants only: not warmed
+    assert 3 in port._per_s and port._warmed == set()
+    port._eager_warm(1)
+    assert port._warmed == {1}
+
+    def graph_fails(x_in, S):
+        raise RuntimeError("injected graph failure")
+    port._graph = graph_fails
+    try:
+        with pytest.raises(RuntimeError, match="injected graph failure"):
+            port._eager_warm(2)
+    finally:
+        vars(port).pop("_graph")
+    with Hooked(port) as hooked:
+        def sync_fails(device):
+            raise RuntimeError("injected synchronize failure")
+        hooked.synchronize_device = sync_fails    # the graph ran; the closing synchronize fails
+        with pytest.raises(RuntimeError, match="injected synchronize failure"):
+            port._eager_warm(2)
+    assert port._warmed == {1}
+    port._capture(1)
+    with pytest.raises(RuntimeError, match="live"):
+        port._eager_warm(2)                       # refused with a trace live
+    assert port._warmed == {1}
+    port.release()
+    assert fake.Stats.trace_ops == {}
+
+
+@pytest.mark.parametrize("at", ("release_raises", "release"))
+def test_release_continues_after_a_failing_trace(fresh_port, sigint_default, at):
+    """Four live traces; ``release_trace`` of S=1 raises (kept for a retry) or is interrupted by the watchdog's
+    SIGINT (released, the SIGINT delivered after the bookkeeping): S=2..4 are still released, every device tensor is
+    dropped, and the first error is re-raised.  Before the change the loop stopped at S=1."""
+    port = fresh_port()
+    port.warm(S_ALL)
+    tids = [port._traces[S]["tid"] for S in S_ALL]
+    with Hooked(port, at=at) as hooked:
+        with pytest.raises(RuntimeError if at == "release_raises" else KeyboardInterrupt):
+            port.release()
+        assert hooked.tids("release") == (tids[1:] if at == "release_raises" else tids), hooked.calls
+        left = [a for a in RELEASED_ATTRS if hasattr(port, a)]
+        assert not left, f"device tensors not dropped after a failing release: {left}"
+        if at == "release_raises":
+            assert hooked.tids("release_failed") == tids[:1]
+            assert sorted(port._traces) == [1] and sorted(fake.Stats.trace_ops) == tids[:1]
+            assert port.release() == 1            # the retry releases the kept trace
+        assert not port._traces
+    assert fake.Stats.trace_ops == {}
+
+
 def test_real_ttnn_never_imported():
     assert "ttnn" not in sys.modules, "the sub-graph trace tests must not import the real ttnn"

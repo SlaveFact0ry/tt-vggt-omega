@@ -244,6 +244,7 @@ class TtVggtOmega:
         self.register_token = agg.register_token.detach().float()
 
         self._per_s: Dict[int, Dict[str, Any]] = {}
+        self._warmed: set = set()        # S whose full graph ran in _eager_warm (programs, reshape tables, prepared convs)
         self._traces: Dict[int, Dict[str, Any]] = {}
         self._capturing = False
         self._stage_t0 = 0.0
@@ -1136,6 +1137,7 @@ class TtVggtOmega:
         self._finish(got, torch.zeros(1, S, 3, consts.IMG_H, consts.IMG_W), S)  # exercises the host tail too
         self._free(*self._flat_outs(outs), x_in)
         ttnn.synchronize_device(self.device)
+        self._warmed.add(S)              # only on success
         if self.cfg.verbose:
             _log(f"eager warm S={S}: {time.perf_counter() - t0:.1f}s")
 
@@ -1284,11 +1286,11 @@ class TtVggtOmega:
             if self.cfg.trace_mode == "ondemand":
                 for other in list(self._traces):
                     self._release_trace(other)
-            if S not in self._per_s:
-                # An eager warm allocates program-cache entries, reshape tables, prepared conv
-                # weights and per-S constants.  Allocating those while other traces are live is
-                # unsafe (their replay could overwrite them), so every live trace is released
-                # and re-captured afterwards.  Cheap to avoid: warm every S first.
+            if S not in self._warmed:
+                # Only a successful `_eager_warm(S)` compiles S's programs and makes the reshape tables and
+                # prepared conv weights; `_per_s` says only that the per-S constants exist.  Allocating those
+                # while other traces are live is unsafe (their replay could overwrite them), so every live
+                # trace is released and re-captured afterwards.  Cheap to avoid: warm every S first.
                 live = sorted(self._traces)
                 _log(f"WARNING: S={S} was not pre-warmed; releasing {live}, compiling S={S}, re-capturing")
                 for other in live:
@@ -1306,17 +1308,25 @@ class TtVggtOmega:
         return self._finish(got, images, S)
 
     def release(self) -> int:
-        """Release traces and drop every device tensor (call before ``ttnn.close_device``)."""
-        n = 0
+        """Release traces and drop every device tensor (call before ``ttnn.close_device``).  Every trace is tried
+        and the device tensors are dropped even after a failure (a failed trace stays for a retry); then the
+        first error is re-raised."""
+        n, first = 0, None
         for S in list(self._traces):
-            self._release_trace(S)
-            n += 1
+            try:
+                self._release_trace(S)
+                n += 1
+            except BaseException as e:       # also a SIGINT delivered after the bookkeeping (_release_trace)
+                first = e if first is None else first
+                _log(f"release: S={S} failed: {type(e).__name__}: {e}")
         for attr in ("dino_blocks", "frame_blocks", "inter_blocks", "cam_blocks", "cam", "dense", "dino_norm",
                      "_per_s", "rope_bb", "rope_agg", "gather_m", "interp_g"):
             if hasattr(self, attr):
                 delattr(self, attr)
                 n += 1
         gc.collect()
+        if first is not None:
+            raise first                      # the first error, its own traceback
         return n
 
     # ------------------------------------------------------------------ golden-injection entry points (P-1 .. P-3)

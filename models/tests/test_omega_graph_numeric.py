@@ -98,7 +98,7 @@ from models.demos.vggt_omega.tt.ttnn_vggt_omega import FusedConfig, TtVggtOmega 
 
 FULL = os.environ.get("OMEGA_NUMERIC_ALL") == "1"
 if FULL:
-    CASES = [(o, k, S) for o in K.TOKEN_ORDERS for k in gio.KINDS for S in K.S_VALUES]
+    CASES = [(o, k, S) for o in K.TOKEN_ORDERS for k in gio.kinds() for S in gio.s_values(k)]
 else:
     CASES = [(o, "synthetic", S) for o in K.TOKEN_ORDERS for S in (1, 2)] + [(K.SPECIAL_FIRST, "real", 4)]
 CASES.append((None, "synthetic", 1))       # order=None -> TOKEN_ORDER (the one-line switch)
