@@ -1,0 +1,465 @@
+{
+ "schema": "p4-ttvggt/1",
+ "argv": [
+  "~/tt-vggt-omega/port/device/ttvggt_runner.py",
+  "--export",
+  "/tmp/claude-1000/s/883963389314/scratchpad/tt-vggt-51e97e7",
+  "--S",
+  "1",
+  "--prewarm",
+  "1"
+ ],
+ "start": "2026-12-08T03:56:02+0900",
+ "end": "2026-12-08T03:56:36+0900",
+ "exit_code": 0,
+ "interrupted": false,
+ "all_ok": true,
+ "host_check": false,
+ "git": {
+  "head": "0855479c32f6af4075d15787ac544f80d95d5e45",
+  "dirty_tracked": [
+   " M port/LOG.md",
+   " M port/results/P-4_device/events.log"
+  ]
+ },
+ "env": {
+  "BOARD_LOCK_PID": "234938",
+  "BOARD_LOGS": "~/tt-vggt-omega/port/results/P-4_device",
+  "BOARD_RUN_NAME": "p4_v1_ttvggt_s1",
+  "HF_HUB_OFFLINE": "1",
+  "PYTHONDONTWRITEBYTECODE": "1",
+  "TT_DEVICE_ID": "0",
+  "TT_METAL_HOME": "~/tt-metal",
+  "TT_METAL_RUNTIME_ROOT": "~/tt-metal",
+  "TT_WEIGHTS_REVISION": "860abec7937da0a4c03c41d3c269c366e82abdf9",
+  "VGGT_REF": "~/tt-vggt/vggt_ref"
+ },
+ "host": {
+  "cpu_count": 24,
+  "loadavg_start": [
+   0.7568359375,
+   0.7802734375,
+   0.34814453125
+  ],
+  "gpu_compute_apps": [],
+  "torch_threads": 12,
+  "loadavg_at_device_phase_start": [
+   1.69,
+   0.97,
+   0.42
+  ]
+ },
+ "phases_s": {
+  "verify": 0.925,
+  "reference": 12.259,
+  "import": 1.222,
+  "open_device": 0.345,
+  "install": 15.583,
+  "S=1": 2.995,
+  "release": 0.259,
+  "close_device": 0.002
+ },
+ "runner": {
+  "path": "port/device/ttvggt_runner.py",
+  "sha256": "17c8dc83b3a1881fc3b821a7e3336bf8bd6fa874f0e0eac7199cd666caf715b8"
+ },
+ "ttvggt_tree": {
+  "path": "~/tt-vggt",
+  "start_epoch": 1796669762.459857,
+  "status_sha256_start": "6a34e58bb14521a5c44b2c77a85a16deab44dbb2189b7698bab56a1586337fcb",
+  "status_sha256_end": "6a34e58bb14521a5c44b2c77a85a16deab44dbb2189b7698bab56a1586337fcb",
+  "changed_since_start": [],
+  "status_unchanged": true,
+  "untouched": true
+ },
+ "prewarm": [
+  1
+ ],
+ "S": [
+  1
+ ],
+ "runs": 3,
+ "decomp": 3,
+ "mem": {
+  "after_open": {
+   "DRAM": {
+    "num_banks": 8,
+    "total_bytes_per_bank": 4071014784,
+    "allocated_bytes_per_bank": 0,
+    "free_bytes_per_bank": 4071014784,
+    "largest_free_block_bytes_per_bank": 4071014784
+   },
+   "L1": {
+    "num_banks": 110,
+    "total_bytes_per_bank": 1395840,
+    "allocated_bytes_per_bank": 0,
+    "free_bytes_per_bank": 1395840,
+    "largest_free_block_bytes_per_bank": 1395840
+   },
+   "L1_SMALL": {
+    "num_banks": 110,
+    "total_bytes_per_bank": 65536,
+    "allocated_bytes_per_bank": 0,
+    "free_bytes_per_bank": 65536,
+    "largest_free_block_bytes_per_bank": 65536
+   },
+   "TRACE": {
+    "num_banks": 8,
+    "total_bytes_per_bank": 201326592,
+    "allocated_bytes_per_bank": 0,
+    "free_bytes_per_bank": 201326592,
+    "largest_free_block_bytes_per_bank": 201326592
+   }
+  },
+  "after_install": {
+   "DRAM": {
+    "num_banks": 8,
+    "total_bytes_per_bank": 4071014784,
+    "allocated_bytes_per_bank": 400293376,
+    "free_bytes_per_bank": 3670721408,
+    "largest_free_block_bytes_per_bank": 3659344512
+   },
+   "L1": {
+    "num_banks": 110,
+    "total_bytes_per_bank": 1395840,
+    "allocated_bytes_per_bank": 0,
+    "free_bytes_per_bank": 1395840,
+    "largest_free_block_bytes_per_bank": 1395840
+   },
+   "L1_SMALL": {
+    "num_banks": 110,
+    "total_bytes_per_bank": 65536,
+    "allocated_bytes_per_bank": 14784,
+    "free_bytes_per_bank": 50752,
+    "largest_free_block_bytes_per_bank": 50752
+   },
+   "TRACE": {
+    "num_banks": 8,
+    "total_bytes_per_bank": 201326592,
+    "allocated_bytes_per_bank": 3383296,
+    "free_bytes_per_bank": 197943296,
+    "largest_free_block_bytes_per_bank": 197943296
+   }
+  },
+  "after_replays": {
+   "DRAM": {
+    "num_banks": 8,
+    "total_bytes_per_bank": 4071014784,
+    "allocated_bytes_per_bank": 400293376,
+    "free_bytes_per_bank": 3670721408,
+    "largest_free_block_bytes_per_bank": 3659344512
+   },
+   "L1": {
+    "num_banks": 110,
+    "total_bytes_per_bank": 1395840,
+    "allocated_bytes_per_bank": 0,
+    "free_bytes_per_bank": 1395840,
+    "largest_free_block_bytes_per_bank": 1395840
+   },
+   "L1_SMALL": {
+    "num_banks": 110,
+    "total_bytes_per_bank": 65536,
+    "allocated_bytes_per_bank": 14784,
+    "free_bytes_per_bank": 50752,
+    "largest_free_block_bytes_per_bank": 50752
+   },
+   "TRACE": {
+    "num_banks": 8,
+    "total_bytes_per_bank": 201326592,
+    "allocated_bytes_per_bank": 3383296,
+    "free_bytes_per_bank": 197943296,
+    "largest_free_block_bytes_per_bank": 197943296
+   }
+  },
+  "peak_dram_mb_test_vggt_raw": 0.0,
+  "peak_dram_available": false,
+  "peak_dram_mb_test_vggt": null,
+  "after_release": {
+   "DRAM": {
+    "num_banks": 8,
+    "total_bytes_per_bank": 4071014784,
+    "allocated_bytes_per_bank": 31778304,
+    "free_bytes_per_bank": 4039236480,
+    "largest_free_block_bytes_per_bank": 3659344512
+   },
+   "L1": {
+    "num_banks": 110,
+    "total_bytes_per_bank": 1395840,
+    "allocated_bytes_per_bank": 0,
+    "free_bytes_per_bank": 1395840,
+    "largest_free_block_bytes_per_bank": 1395840
+   },
+   "L1_SMALL": {
+    "num_banks": 110,
+    "total_bytes_per_bank": 65536,
+    "allocated_bytes_per_bank": 14784,
+    "free_bytes_per_bank": 50752,
+    "largest_free_block_bytes_per_bank": 50752
+   },
+   "TRACE": {
+    "num_banks": 8,
+    "total_bytes_per_bank": 201326592,
+    "allocated_bytes_per_bank": 0,
+    "free_bytes_per_bank": 201326592,
+    "largest_free_block_bytes_per_bank": 201326592
+   }
+  },
+  "derived": {
+   "trace_total": 3383296,
+   "dram_install": 400293376
+  }
+ },
+ "cases": [
+  {
+   "S": 1,
+   "status": "pass",
+   "loadavg": [
+    2.67,
+    1.22,
+    0.51
+   ],
+   "gpu_compute_apps": [],
+   "timing_valid": true,
+   "timing_valid_sample": "loadavg[0]: 1-min load average read right before this case's warm-up call",
+   "warmup_ms": 414.6545,
+   "latency_ms_all": [
+    421.8553,
+    423.4564,
+    423.4797
+   ],
+   "latency_ms": 421.8553,
+   "repeat_identical_all": [
+    true,
+    true,
+    true
+   ],
+   "repeat_identical": true,
+   "pcc_min": 0.9960274708361864,
+   "pcc_per_key": {
+    "depth": 0.9999817065427347,
+    "depth_conf": 0.9993785990340731,
+    "world_points": 1.0000578276535665,
+    "world_points_conf": 0.9960274708361864,
+    "pose_enc": 0.9999996344460066
+   },
+   "pcc64_per_key": {
+    "depth": 0.9999729524615055,
+    "depth_conf": 0.999377408340975,
+    "world_points": 0.9999940458793081,
+    "world_points_conf": 0.9960497110797825,
+    "pose_enc": 0.9999996718245835
+   },
+   "pcc64_min": 0.9960497110797825,
+   "pcc_keys_complete": true,
+   "test_vggt_status": "PASS",
+   "decomp": [
+    {
+     "host_embed_ms": 4.8738,
+     "host_input_ms": 1.023,
+     "upload_ms": 0.7505,
+     "execute_dispatch_ms": 0.0139,
+     "execute_ms": 393.1285,
+     "read_ms": 22.6457,
+     "finish_ms": 2.5257,
+     "sum_ms": 424.9472,
+     "identical_to_timed": true
+    },
+    {
+     "host_embed_ms": 4.6158,
+     "host_input_ms": 1.0053,
+     "upload_ms": 0.7367,
+     "execute_dispatch_ms": 0.0129,
+     "execute_ms": 392.6488,
+     "read_ms": 22.42,
+     "finish_ms": 2.3758,
+     "sum_ms": 423.8024,
+     "identical_to_timed": true
+    },
+    {
+     "host_embed_ms": 4.8293,
+     "host_input_ms": 0.6586,
+     "upload_ms": 0.729,
+     "execute_dispatch_ms": 0.0172,
+     "execute_ms": 392.679,
+     "read_ms": 22.387,
+     "finish_ms": 2.3878,
+     "sum_ms": 423.6707,
+     "identical_to_timed": true
+    }
+   ],
+   "decomp_min": {
+    "host_embed_ms": 4.6158,
+    "host_input_ms": 0.6586,
+    "upload_ms": 0.729,
+    "execute_dispatch_ms": 0.0129,
+    "execute_ms": 392.6488,
+    "read_ms": 22.387,
+    "finish_ms": 2.3758,
+    "sum_ms": 423.6707
+   },
+   "checks": [
+    {
+     "name": "repeat_identical",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "pcc_keys_complete",
+     "value": {
+      "pcc": [
+       "depth",
+       "depth_conf",
+       "pose_enc",
+       "world_points",
+       "world_points_conf"
+      ],
+      "pcc64": [
+       "depth",
+       "depth_conf",
+       "pose_enc",
+       "world_points",
+       "world_points_conf"
+      ]
+     },
+     "threshold": [
+      "depth",
+      "depth_conf",
+      "pose_enc",
+      "world_points",
+      "world_points_conf"
+     ],
+     "ok": true,
+     "reason": null
+    }
+   ],
+   "fail_reasons": []
+  }
+ ],
+ "vggt_ref": {
+  "path": "~/tt-vggt/vggt_ref",
+  "head": "a288dd0f14786c93483e45524328726ab7b1b4ce",
+  "clean": true
+ },
+ "export": {
+  "dir": "/tmp/claude-1000/s/883963389314/scratchpad/tt-vggt-51e97e7",
+  "commit": "51e97e7d57229a41a02e56ae2958507ed822c3a2",
+  "files_checked": 25,
+  "ok": true
+ },
+ "weights": {
+  "path": "~/.cache/huggingface/hub/models--facebook--VGGT-1B/snapshots/860abec7937da0a4c03c41d3c269c366e82abdf9/model.safetensors",
+  "size": 5026367224,
+  "revision": "860abec7937da0a4c03c41d3c269c366e82abdf9"
+ },
+ "device": {
+  "arch": "Arch.BLACKHOLE",
+  "grid": [
+   11,
+   10
+  ],
+  "device_id": 0,
+  "l1_small_size": 65536,
+  "trace_region_size": 1610612736,
+  "enable_program_cache_called": true
+ },
+ "install_s": 15.583,
+ "knobs": {
+  "trace": "multi",
+  "attn": "matmul",
+  "matmul": "linear",
+  "softmax": "legacy",
+  "camera": "device",
+  "input": "rowmajor",
+  "gather": "matmul",
+  "interp": "exact",
+  "ln32": "kernel",
+  "prelude": "bf16",
+  "reshape": "rm",
+  "oc2_fp32": false,
+  "mm_blocks": [
+   8,
+   4,
+   4,
+   2,
+   2
+  ],
+  "sdpa_chunks": [
+   128,
+   256
+  ],
+  "large_softmax_n": 4000
+ },
+ "install_checks": [
+  {
+   "name": "install.traces",
+   "value": [
+    1
+   ],
+   "threshold": [
+    1
+   ],
+   "ok": true,
+   "reason": null
+  },
+  {
+   "name": "install.knobs_default",
+   "value": {
+    "trace": "multi",
+    "attn": "matmul",
+    "matmul": "linear",
+    "softmax": "legacy",
+    "camera": "device",
+    "input": "rowmajor",
+    "gather": "matmul",
+    "interp": "exact",
+    "ln32": "kernel",
+    "prelude": "bf16",
+    "reshape": "rm",
+    "oc2_fp32": false,
+    "mm_blocks": [
+     8,
+     4,
+     4,
+     2,
+     2
+    ],
+    "sdpa_chunks": [
+     128,
+     256
+    ],
+    "large_softmax_n": 4000
+   },
+   "threshold": {
+    "trace": "multi",
+    "attn": "matmul",
+    "matmul": "linear",
+    "softmax": "legacy",
+    "camera": "device",
+    "input": "rowmajor",
+    "gather": "matmul",
+    "interp": "exact",
+    "ln32": "kernel",
+    "prelude": "bf16",
+    "reshape": "rm",
+    "oc2_fp32": false,
+    "mm_blocks": [
+     8,
+     4,
+     4,
+     2,
+     2
+    ],
+    "sdpa_chunks": [
+     128,
+     256
+    ],
+    "large_softmax_n": 4000
+   },
+   "ok": true,
+   "reason": null
+  }
+ ],
+ "released": 17
+}

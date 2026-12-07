@@ -1,0 +1,126 @@
+[p23] pid 232787 prctl(PR_SET_PTRACER_ANY) -> 0
+[p4e +0.8] scenes: kinds found ['synthetic', 'real', 'real_tabletop'], cases [['synthetic', 1], ['synthetic', 2]], absent (pending, not an error) ['real_indoor']
+[p4e +0.8] phase golden_load begin
+[p4e +0.9] phase golden_load end 0.10
+[p4e +0.9] phase model_load begin
+[p4e +9.4] phase model_load end 8.57
+[p4e +9.4] phase host_tokens begin
+[p4e +9.5] phase host_tokens end 0.03
+[p4e +9.5] phase import begin
+2026-12-08 03:53:02.207 | DEBUG    | ttnn:<module>:78 - Initial ttnn.CONFIG:
+Config{cache_path=~/.cache/ttnn,model_cache_path=~/.cache/ttnn/models,tmp_dir=/tmp/ttnn,enable_model_cache=false,enable_fast_runtime_mode=true,validate_program_args=false,throw_exception_on_fallback=false,enable_logging=false,enable_graph_report=false,enable_graph_python_stack_traces=false,enable_detailed_buffer_report=false,enable_detailed_tensor_report=false,enable_comparison_mode=false,comparison_mode_should_raise_exception=false,comparison_mode_pcc=0.9999,root_report_path=generated/ttnn/reports,report_name=std::nullopt,std::nullopt}
+[p4e +10.8] phase import end 1.29
+[p4e +10.8] phase open_device begin
+2026-12-08 03:53:02.269 | info     |          Device | Opening user mode device driver (tt_cluster.cpp:227)
+2026-12-08 03:53:02.269 | info     |             UMD | Cluster constructor started. (cluster.cpp:389)
+2026-12-08 03:53:02.269 | info     |             UMD | Creating TopologyDiscovery for architecture: blackhole (topology_discovery.cpp:96)
+2026-12-08 03:53:02.269 | info     |             UMD | Starting topology discovery. (topology_discovery.cpp:115)
+2026-12-08 03:53:02.272 | info     |             UMD | Established firmware bundle version: 19.11.0 (topology_discovery.cpp:575)
+2026-12-08 03:53:02.272 | info     |             UMD | Completed topology discovery. (topology_discovery.cpp:119)
+2026-12-08 03:53:02.291 | info     |             UMD | Opening local chip ids/PCIe ids: {0}/[0] and remote chip ids {} (cluster.cpp:173)
+2026-12-08 03:53:02.291 | info     |             UMD | IOMMU: disabled (cluster.cpp:147)
+2026-12-08 03:53:02.291 | info     |             UMD | KMD version: 2.9.0 (cluster.cpp:150)
+2026-12-08 03:53:02.291 | info     |             UMD | Cluster constructor completed. (cluster.cpp:648)
+2026-12-08 03:53:02.292 | info     |             UMD | Starting devices in cluster (cluster.cpp:1188)
+2026-12-08 03:53:02.354 | info     |             UMD | Starting devices in cluster completed. (cluster.cpp:1196)
+2026-12-08 03:53:02.474 | info     |     Distributed | Using auto discovery to generate mesh graph. (metal_env.cpp:424)
+2026-12-08 03:53:02.474 | info     |     Distributed | Constructing control plane using auto-discovery (no mesh graph descriptor). (metal_env.cpp:486)
+2026-12-08 03:53:02.474 | warning  |          Always | Unknown motherboard 'X570 AORUS PRO' for chip_id=0 (bus_id=0x8) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:119)
+2026-12-08 03:53:02.474 | info     |          Fabric | Logical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {0:1} (topology_mapper_utils.cpp:3341)
+2026-12-08 03:53:02.474 | info     |          Fabric | Physical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {0:1} (topology_mapper_utils.cpp:3349)
+[p4e +11.0] phase open_device end 0.29
+[p4e +11.0] phase upload_weights begin
+[vggt-omega] device weights + tables uploaded in 3.2s; parts ('backbone', 'aggregator', 'camera', 'dense'); order special_first; knobs {'trace': 'multi', 'attn': 'matmul', 'matmul': 'linear', 'softmax': 'legacy', 'camera': 'device', 'input': 'rowmajor', 'gather': 'matmul', 'interp': 'exact', 'ln32': 'kernel', 'prelude': 'bf16', 'reshape': 'rm', 'oc2_fp32': False, 'mm_blocks': [8, 4, 4, 2, 2], 'sdpa_chunks': [128, 256], 'large_softmax_n': 4000}
+[p4e +14.3] phase upload_weights end 3.21
+[p4e +14.3] phase eager_phase begin
+[p4e +14.3] eager synthetic S=1 begin
+[p4e +14.3] run 0 warm begin
+[p4e +15.4] run 0 warm end 1161.705
+[p4e +15.4] run 1 timed begin
+[p4e +15.6] run 1 timed end 125.829
+[p4e +15.6] run 2 timed begin
+[p4e +15.7] run 2 timed end 113.340
+[p4e +15.7] run 3 timed begin
+[p4e +15.8] run 3 timed end 113.762
+[p4e +15.8] run 4 instr begin
+[p4e +15.9] run 4 instr end 138.584
+[p4e +15.9] run 5 instr begin
+[p4e +16.1] run 5 instr end 137.563
+[p4e +16.1] run 6 instr begin
+[p4e +16.2] run 6 instr end 138.246
+[p4e +16.3] eager synthetic S=1 end status=pass
+[p4e +16.3] eager synthetic S=2 begin
+[p4e +16.3] run 0 warm begin
+[p4e +16.9] run 0 warm end 579.086
+[p4e +16.9] run 1 timed begin
+[p4e +17.1] run 1 timed end 202.589
+[p4e +17.1] run 2 timed begin
+[p4e +17.3] run 2 timed end 202.491
+[p4e +17.3] run 3 timed begin
+[p4e +17.5] run 3 timed end 202.506
+[p4e +17.5] run 4 instr begin
+[p4e +17.8] run 4 instr end 243.967
+[p4e +17.8] run 5 instr begin
+[p4e +18.0] run 5 instr end 243.958
+[p4e +18.0] run 6 instr begin
+[p4e +18.2] run 6 instr end 244.196
+[p4e +18.4] eager synthetic S=2 end status=pass
+[p4e +18.4] phase eager_phase end 4.12
+[p4e +18.4] phase warm begin
+[vggt-omega] eager warm S=1: 0.1s
+[p4e +18.5] warm eager_warm S=1 0.12 s
+[vggt-omega] eager warm S=2: 0.2s
+[p4e +18.7] warm eager_warm S=2 0.21 s
+[vggt-omega] capture S=1 full: warm run on the persistent input (no live trace)
+[vggt-omega] capture S=1 full: begin_trace_capture
+[vggt-omega] capture S=1 full: end_trace_capture done, synchronizing
+[vggt-omega] trace captured S=1 full: 0.2s (1 live trace(s))
+[p4e +19.0] warm capture S=1 0.25 s tid 0 warm_run True live [1]
+2026-12-08 03:53:10.479 | warning  |           Metal | Allocating device buffers is potentially unsafe due to the existence of an active trace. These buffers may be corrupted once a trace is executed if they are not released before then. Use the trace allocation tracker to verify. (allocator.cpp:130)
+[vggt-omega] capture S=2 full: 1 live trace(s), capturing without a warm run
+[vggt-omega] capture S=2 full: begin_trace_capture
+[vggt-omega] capture S=2 full: end_trace_capture done, synchronizing
+[vggt-omega] trace captured S=2 full: 0.2s (2 live trace(s))
+[p4e +19.1] warm capture S=2 0.17 s tid 1 warm_run False live [1, 2]
+[p4e +19.1] warm end 0.76 s: status pass captured [1, 2] warm_run {'1': True, '2': False}
+[p4e +19.1] phase warm end 0.77
+[p4e +19.1] phase traced_phase begin
+[p4e +19.1] case synthetic S=1 begin
+[p4e +19.4] case synthetic S=1 e2e 1 105.636 ms
+[p4e +19.5] case synthetic S=1 e2e 2 105.605 ms
+[p4e +19.6] case synthetic S=1 e2e 3 105.655 ms
+[p4e +19.7] case synthetic S=1 decomp 1 {'host_embed_ms': 3.0926, 'host_input_ms': 0.2525, 'upload_ms': 0.2713, 'execute_dispatch_ms': 0.0461, 'execute_ms': 100.7673, 'read_ms': 0.7036, 'finish_ms': 0.4848, 'sum_ms': 105.5722}
+[p4e +19.8] case synthetic S=1 decomp 2 {'host_embed_ms': 3.259, 'host_input_ms': 0.8716, 'upload_ms': 0.2761, 'execute_dispatch_ms': 0.0096, 'execute_ms': 100.7432, 'read_ms': 0.6826, 'finish_ms': 0.4932, 'sum_ms': 106.3257}
+[p4e +19.9] case synthetic S=1 decomp 3 {'host_embed_ms': 3.2755, 'host_input_ms': 0.2452, 'upload_ms': 0.2701, 'execute_dispatch_ms': 0.0059, 'execute_ms': 100.7803, 'read_ms': 0.6569, 'finish_ms': 0.4665, 'sum_ms': 105.6943}
+[p4e +19.9] case synthetic S=1 end status=pass e2e_ms 105.6046
+[p4e +19.9] case synthetic S=2 begin
+[p4e +20.4] case synthetic S=2 e2e 1 209.801 ms
+[p4e +20.6] case synthetic S=2 e2e 2 210.888 ms
+[p4e +20.8] case synthetic S=2 e2e 3 211.454 ms
+[p4e +21.0] case synthetic S=2 decomp 1 {'host_embed_ms': 5.3917, 'host_input_ms': 1.5023, 'upload_ms': 0.5062, 'execute_dispatch_ms': 0.0117, 'execute_ms': 202.548, 'read_ms': 1.273, 'finish_ms': 0.8194, 'sum_ms': 212.0407}
+[p4e +21.2] case synthetic S=2 decomp 2 {'host_embed_ms': 5.3198, 'host_input_ms': 0.3142, 'upload_ms': 0.5617, 'execute_dispatch_ms': 0.0089, 'execute_ms': 202.4809, 'read_ms': 1.1893, 'finish_ms': 0.7718, 'sum_ms': 210.6377}
+[p4e +21.4] case synthetic S=2 decomp 3 {'host_embed_ms': 5.4376, 'host_input_ms': 0.3427, 'upload_ms': 0.5326, 'execute_dispatch_ms': 0.0083, 'execute_ms': 202.3829, 'read_ms': 1.1793, 'finish_ms': 0.8037, 'sum_ms': 210.6788}
+[p4e +21.4] case synthetic S=2 end status=pass e2e_ms 209.8012
+[p4e +21.4] phase traced_phase end 2.30
+[p4e +21.4] phase cross_s begin
+[p4e +21.6] cross-S synthetic S=1: identical True
+[p4e +21.8] cross-S synthetic S=2: identical True
+[p4e +21.8] phase cross_s end 0.33
+[p4e +22.0] phase close_device begin
+[p4e +22.0] phase close_device end 0.00
+[p4e +22.0] device closed
+[p4e +22.0] wrote ~/tt-vggt-omega/port/results/P-4_device/p4_e2_syn_s12.json
+[p4e +22.0] summary eager synthetic S=1: pass eager_ms 113.3395 repeat_identical True input_intact True reasons []
+[p4e +22.0] summary eager synthetic S=2: pass eager_ms 202.4905 repeat_identical True input_intact True reasons []
+[p4e +22.0] summary warm: pass captured [1, 2]
+[p4e +22.0] summary case synthetic S=1: pass e2e_ms 105.6046 pcc64 {'pose_enc': 0.9999931733279322, 'depth': 0.9999238247947961, 'depth_conf': 0.9994566901504947, 'camera_and_register_tokens': 0.9999755578101706} checks failed []
+[p4e +22.0] summary case synthetic S=2: pass e2e_ms 209.8012 pcc64 {'pose_enc': 0.9998905396383763, 'depth': 0.999734639979546, 'depth_conf': 0.998177759963654, 'camera_and_register_tokens': 0.9999131660742768} checks failed []
+[p4e +22.0] summary cross_s {'1': {'kind': 'synthetic', 'status': 'pass', 'identical': True}, '2': {'kind': 'synthetic', 'status': 'pass', 'identical': True}}
+[p4e +22.0] exit 0
+2026-12-08 03:53:13.881 | info     |    BuildKernels | JIT cache stats: 964/964 hits (100.0%) [964 cached, 454 build-once dedup, 0 merged artifacts, 0 merged genfiles] (build_cache_telemetry.cpp:207)
+2026-12-08 03:53:13.881 | info     |    BuildKernels | JIT telemetry: 3 registered TelemetryTokens (build_cache_telemetry.cpp:230)
+2026-12-08 03:53:13.889 | info     |          Device | Closing user mode device drivers (tt_cluster.cpp:547)
+2026-12-08 03:53:13.889 | info     |             UMD | Closing devices in cluster (cluster.cpp:1201)
+2026-12-08 03:53:14.121 | info     |             UMD | Closing devices in cluster completed. (cluster.cpp:1210)
+2026-12-08 03:53:14.121 | info     |             UMD | Cluster destructor started. (cluster.cpp:916)
+2026-12-08 03:53:14.121 | info     |             UMD | Cluster destructor completed. (cluster.cpp:919)

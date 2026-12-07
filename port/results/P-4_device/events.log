@@ -10,3 +10,51 @@
 2026-12-08 00:59:31 [p4_v0_hostcheck] program pid 192266 (group 192266), limit 300s: port/device/ttvggt_runner.py --export /tmp/claude-1000/s/883963389314/scratchpad/tt-vggt-51e97e7 --host-check
 2026-12-08 00:59:33 [p4_v0_hostcheck] program exit rc=0 after 2s (log ~/tt-vggt-omega/port/results/P-4_device/p4_v0_hostcheck.log)
 2026-12-08 00:59:33 [p4_v0_hostcheck] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 3 of 6 file(s) rewritten
+2026-12-08 03:51:50 [p4_e1_syn_s1] lock taken: owner=agent-P4 pid=231728 start=2026-12-08T03:51:50+09:00 cmd=port/device/e2e_driver.py --kind synthetic --S 1 --impl-sha256 848c7e9a78d79fbd
+2026-12-08 03:51:50 [p4_e1_syn_s1] snapshot files stored with the identifier fields redacted (ttsmi.json: 7 field(s) redacted ttsmi.err: 0 field(s) redacted check.txt: 0 field(s) redacted)
+2026-12-08 03:51:50 [p4_e1_syn_s1] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=46.0 aiclk= 800 power= 19.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-08 03:51:50 [p4_e1_syn_s1] program pid 231793 (group 231793), limit 600s: port/device/e2e_driver.py --kind synthetic --S 1 --impl-sha256 848c7e9a78d79fbd
+2026-12-08 03:52:10 [p4_e1_syn_s1] program exit rc=0 after 20s (log ~/tt-vggt-omega/port/results/P-4_device/p4_e1_syn_s1.log)
+2026-12-08 03:52:10 [p4_e1_syn_s1] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 3 of 6 file(s) rewritten
+2026-12-08 03:52:51 [p4_e2_syn_s12] lock taken: owner=agent-P4 pid=232708 start=2026-12-08T03:52:51+09:00 cmd=port/device/e2e_driver.py --kind synthetic --S 1,2 --impl-sha256 848c7e9a78d79fbd
+2026-12-08 03:52:51 [p4_e2_syn_s12] snapshot files stored with the identifier fields redacted (ttsmi.json: 7 field(s) redacted ttsmi.err: 0 field(s) redacted check.txt: 0 field(s) redacted)
+2026-12-08 03:52:51 [p4_e2_syn_s12] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=47.5 aiclk= 800 power= 20.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-08 03:52:51 [p4_e2_syn_s12] program pid 232787 (group 232787), limit 600s: port/device/e2e_driver.py --kind synthetic --S 1,2 --impl-sha256 848c7e9a78d79fbd
+2026-12-08 03:53:15 [p4_e2_syn_s12] program exit rc=0 after 24s (log ~/tt-vggt-omega/port/results/P-4_device/p4_e2_syn_s12.log)
+2026-12-08 03:53:15 [p4_e2_syn_s12] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 3 of 6 file(s) rewritten
+2026-12-08 03:54:00 [p4_e3_all] lock taken: owner=agent-P4 pid=233757 start=2026-12-08T03:54:00+09:00 cmd=port/device/e2e_driver.py --kind all --S 1,2,3,4 --impl-sha256 848c7e9a78d79fbd
+2026-12-08 03:54:00 [p4_e3_all] snapshot files stored with the identifier fields redacted (ttsmi.json: 7 field(s) redacted ttsmi.err: 0 field(s) redacted check.txt: 0 field(s) redacted)
+2026-12-08 03:54:00 [p4_e3_all] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=48.6 aiclk= 800 power= 20.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-08 03:54:00 [p4_e3_all] program pid 233806 (group 233806), limit 900s: port/device/e2e_driver.py --kind all --S 1,2,3,4 --impl-sha256 848c7e9a78d79fbd
+2026-12-08 03:55:03 [p4_e3_all] program exit rc=0 after 63s (log ~/tt-vggt-omega/port/results/P-4_device/p4_e3_all.log)
+2026-12-08 03:55:03 [p4_e3_all] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 3 of 6 file(s) rewritten
+2026-12-08 03:56:02 [p4_v1_ttvggt_s1] lock taken: owner=agent-P4 pid=234938 start=2026-12-08T03:56:02+09:00 cmd=port/device/ttvggt_runner.py --export /tmp/claude-1000/s/883963389314/scratchpad/tt-vggt-51e97e7 --S 1 --prewarm 1
+2026-12-08 03:56:02 [p4_v1_ttvggt_s1] snapshot files stored with the identifier fields redacted (ttsmi.json: 7 field(s) redacted ttsmi.err: 0 field(s) redacted check.txt: 0 field(s) redacted)
+2026-12-08 03:56:02 [p4_v1_ttvggt_s1] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=49.1 aiclk= 800 power= 20.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-08 03:56:02 [p4_v1_ttvggt_s1] program pid 235005 (group 235005), limit 900s: port/device/ttvggt_runner.py --export /tmp/claude-1000/s/883963389314/scratchpad/tt-vggt-51e97e7 --S 1 --prewarm 1
+2026-12-08 03:56:38 [p4_v1_ttvggt_s1] program exit rc=0 after 36s (log ~/tt-vggt-omega/port/results/P-4_device/p4_v1_ttvggt_s1.log)
+2026-12-08 03:56:38 [p4_v1_ttvggt_s1] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 3 of 6 file(s) rewritten
+2026-12-08 03:57:38 [p4_v2_ttvggt_s2] lock taken: owner=agent-P4 pid=236344 start=2026-12-08T03:57:38+09:00 cmd=port/device/ttvggt_runner.py --export /tmp/claude-1000/s/883963389314/scratchpad/tt-vggt-51e97e7 --S 2 --prewarm 1,2
+2026-12-08 03:57:38 [p4_v2_ttvggt_s2] snapshot files stored with the identifier fields redacted (ttsmi.json: 7 field(s) redacted ttsmi.err: 0 field(s) redacted check.txt: 0 field(s) redacted)
+2026-12-08 03:57:38 [p4_v2_ttvggt_s2] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=49.6 aiclk= 800 power= 20.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-08 03:57:38 [p4_v2_ttvggt_s2] program pid 236393 (group 236393), limit 900s: port/device/ttvggt_runner.py --export /tmp/claude-1000/s/883963389314/scratchpad/tt-vggt-51e97e7 --S 2 --prewarm 1,2
+2026-12-08 03:58:22 [p4_v2_ttvggt_s2] program exit rc=0 after 44s (log ~/tt-vggt-omega/port/results/P-4_device/p4_v2_ttvggt_s2.log)
+2026-12-08 03:58:22 [p4_v2_ttvggt_s2] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 3 of 6 file(s) rewritten
+2026-12-08 03:59:17 [p4_v3_ttvggt_all] lock taken: owner=agent-P4 pid=237710 start=2026-12-08T03:59:17+09:00 cmd=port/device/ttvggt_runner.py --export /tmp/claude-1000/s/883963389314/scratchpad/tt-vggt-51e97e7 --S 1,2 --prewarm 1,2,3,4
+2026-12-08 03:59:18 [p4_v3_ttvggt_all] snapshot files stored with the identifier fields redacted (ttsmi.json: 7 field(s) redacted ttsmi.err: 0 field(s) redacted check.txt: 0 field(s) redacted)
+2026-12-08 03:59:18 [p4_v3_ttvggt_all] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=50.3 aiclk= 800 power= 20.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-08 03:59:18 [p4_v3_ttvggt_all] program pid 237757 (group 237757), limit 1200s: port/device/ttvggt_runner.py --export /tmp/claude-1000/s/883963389314/scratchpad/tt-vggt-51e97e7 --S 1,2 --prewarm 1,2,3,4
+2026-12-08 04:00:16 [p4_v3_ttvggt_all] program exit rc=0 after 58s (log ~/tt-vggt-omega/port/results/P-4_device/p4_v3_ttvggt_all.log)
+2026-12-08 04:00:16 [p4_v3_ttvggt_all] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 3 of 6 file(s) rewritten
+2026-12-08 04:01:47 [p4_e4_syn_real] lock taken: owner=agent-P4 pid=239327 start=2026-12-08T04:01:47+09:00 cmd=port/device/e2e_driver.py --kind synthetic,real --S 1,2,3,4 --impl-sha256 848c7e9a78d79fbd
+2026-12-08 04:01:47 [p4_e4_syn_real] snapshot files stored with the identifier fields redacted (ttsmi.json: 7 field(s) redacted ttsmi.err: 0 field(s) redacted check.txt: 0 field(s) redacted)
+2026-12-08 04:01:47 [p4_e4_syn_real] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=48.7 aiclk= 800 power= 20.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-08 04:01:47 [p4_e4_syn_real] program pid 239376 (group 239376), limit 900s: port/device/e2e_driver.py --kind synthetic,real --S 1,2,3,4 --impl-sha256 848c7e9a78d79fbd
+2026-12-08 04:02:43 [p4_e4_syn_real] program exit rc=0 after 56s (log ~/tt-vggt-omega/port/results/P-4_device/p4_e4_syn_real.log)
+2026-12-08 04:02:43 [p4_e4_syn_real] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 3 of 6 file(s) rewritten
+2026-12-08 04:03:03 [p4_s_snapshot] lock taken: owner=agent-P4 pid=240270 start=2026-12-08T04:03:03+09:00 cmd=port/device/e2e_driver.py --help
+2026-12-08 04:03:04 [p4_s_snapshot] snapshot files stored with the identifier fields redacted (ttsmi.json: 7 field(s) redacted ttsmi.err: 0 field(s) redacted check.txt: 0 field(s) redacted)
+2026-12-08 04:03:04 [p4_s_snapshot] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=53.5 aiclk= 800 power= 20.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-08 04:03:04 [p4_s_snapshot] program pid 240317 (group 240317), limit 120s: port/device/e2e_driver.py --help
+2026-12-08 04:03:06 [p4_s_snapshot] program exit rc=0 after 2s (log ~/tt-vggt-omega/port/results/P-4_device/p4_s_snapshot.log)
+2026-12-08 04:03:06 [p4_s_snapshot] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 1 of 5 file(s) rewritten

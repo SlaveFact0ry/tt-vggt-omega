@@ -1,0 +1,106 @@
+[p4v +0.0] phase verify begin
+[p4v +0.9] phase verify end 0.93
+[p4v +0.9] sources ok: export 25 files = 51e97e7d57229a41a02e56ae2958507ed822c3a2, vggt_ref a288dd0f14786c93483e45524328726ab7b1b4ce, weights 5026367224 B
+[p23] pid 237757 prctl(PR_SET_PTRACER_ANY) -> 0
+[p4v +0.9] phase reference begin
+~/tt-vggt/vggt_ref/vggt/models/vggt.py:65: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+[p4v +22.0] phase reference end 21.03
+[p4v +22.0] phase import begin
+2026-12-08 03:59:41.484 | DEBUG    | ttnn:<module>:78 - Initial ttnn.CONFIG:
+Config{cache_path=~/.cache/ttnn,model_cache_path=~/.cache/ttnn/models,tmp_dir=/tmp/ttnn,enable_model_cache=false,enable_fast_runtime_mode=true,validate_program_args=false,throw_exception_on_fallback=false,enable_logging=false,enable_graph_report=false,enable_graph_python_stack_traces=false,enable_detailed_buffer_report=false,enable_detailed_tensor_report=false,enable_comparison_mode=false,comparison_mode_should_raise_exception=false,comparison_mode_pcc=0.9999,root_report_path=generated/ttnn/reports,report_name=std::nullopt,std::nullopt}
+[p4v +23.2] phase import end 1.21
+[p4v +23.2] phase open_device begin
+2026-12-08 03:59:41.545 | info     |          Device | Opening user mode device driver (tt_cluster.cpp:227)
+2026-12-08 03:59:41.545 | info     |             UMD | Cluster constructor started. (cluster.cpp:389)
+2026-12-08 03:59:41.545 | info     |             UMD | Creating TopologyDiscovery for architecture: blackhole (topology_discovery.cpp:96)
+2026-12-08 03:59:41.545 | info     |             UMD | Starting topology discovery. (topology_discovery.cpp:115)
+2026-12-08 03:59:41.548 | info     |             UMD | Established firmware bundle version: 19.11.0 (topology_discovery.cpp:575)
+2026-12-08 03:59:41.548 | info     |             UMD | Completed topology discovery. (topology_discovery.cpp:119)
+2026-12-08 03:59:41.564 | info     |             UMD | Opening local chip ids/PCIe ids: {0}/[0] and remote chip ids {} (cluster.cpp:173)
+2026-12-08 03:59:41.564 | info     |             UMD | IOMMU: disabled (cluster.cpp:147)
+2026-12-08 03:59:41.564 | info     |             UMD | KMD version: 2.9.0 (cluster.cpp:150)
+2026-12-08 03:59:41.564 | info     |             UMD | Cluster constructor completed. (cluster.cpp:648)
+2026-12-08 03:59:41.565 | info     |             UMD | Starting devices in cluster (cluster.cpp:1188)
+2026-12-08 03:59:41.599 | info     |             UMD | Starting devices in cluster completed. (cluster.cpp:1196)
+2026-12-08 03:59:41.733 | info     |     Distributed | Using auto discovery to generate mesh graph. (metal_env.cpp:424)
+2026-12-08 03:59:41.733 | info     |     Distributed | Constructing control plane using auto-discovery (no mesh graph descriptor). (metal_env.cpp:486)
+2026-12-08 03:59:41.733 | warning  |          Always | Unknown motherboard 'X570 AORUS PRO' for chip_id=0 (bus_id=0x8) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:119)
+2026-12-08 03:59:41.733 | info     |          Fabric | Logical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {0:1} (topology_mapper_utils.cpp:3341)
+2026-12-08 03:59:41.733 | info     |          Fabric | Physical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {0:1} (topology_mapper_utils.cpp:3349)
+[p4v +23.5] phase open_device end 0.31
+2026-12-08 03:59:41.852 | info     |           Metal | Enabling program cache on MeshDevice 1 (mesh_device.cpp:1140)
+[p4v +23.5] phase install begin
+[vggt-fused] device weights + tables uploaded in 4.0s; knobs {'trace': 'multi', 'attn': 'matmul', 'matmul': 'linear', 'softmax': 'legacy', 'camera': 'device', 'input': 'rowmajor', 'gather': 'matmul', 'interp': 'exact', 'ln32': 'kernel', 'prelude': 'bf16', 'reshape': 'rm', 'oc2_fp32': False, 'mm_blocks': [8, 4, 4, 2, 2], 'sdpa_chunks': [128, 256], 'large_softmax_n': 4000}
+[vggt-fused] eager warm S=1: 4.2s
+[vggt-fused] eager warm S=2: 1.0s
+[vggt-fused] eager warm S=3: 2.0s
+[vggt-fused] eager warm S=4: 2.9s
+[vggt-fused] capture S=1: warm run on the persistent input (no live trace)
+[vggt-fused] capture S=1: begin_trace_capture
+[vggt-fused] capture S=1: end_trace_capture done, synchronizing
+[vggt-fused] trace captured S=1: 0.6s (1 live trace(s))
+2026-12-08 04:00:03.450 | warning  |           Metal | Allocating device buffers is potentially unsafe due to the existence of an active trace. These buffers may be corrupted once a trace is executed if they are not released before then. Use the trace allocation tracker to verify. (allocator.cpp:130)
+[vggt-fused] capture S=2: 1 live trace(s), capturing without a warm run
+[vggt-fused] capture S=2: begin_trace_capture
+[vggt-fused] capture S=2: end_trace_capture done, synchronizing
+[vggt-fused] trace captured S=2: 0.4s (2 live trace(s))
+[vggt-fused] capture S=3: 2 live trace(s), capturing without a warm run
+[vggt-fused] capture S=3: begin_trace_capture
+[vggt-fused] capture S=3: end_trace_capture done, synchronizing
+[vggt-fused] trace captured S=3: 0.5s (3 live trace(s))
+[vggt-fused] capture S=4: 3 live trace(s), capturing without a warm run
+[vggt-fused] capture S=4: begin_trace_capture
+[vggt-fused] capture S=4: end_trace_capture done, synchronizing
+[vggt-fused] trace captured S=4: 0.6s (4 live trace(s))
+[p4v +46.5] phase install end 23.06
+[p4v +46.5] phase S=1 begin
+[p4v +49.5] phase S=1 end 2.99
+[p4v +49.6] S=1 pass latency_ms 421.6787 pcc 0.9960274708361864 pcc64 0.9960497110797825 
+[p4v +49.6] phase S=2 begin
+[p4v +56.0] phase S=2 end 6.36
+[p4v +56.0] S=2 pass latency_ms 902.1403 pcc 0.9987461045432418 pcc64 0.997982949752045 
+[p4v +56.0] test_vggt's device_peak_dram_mb returned 0.0 (not accessible on this tt-metal): recorded as null; the print_result lines below keep tt-vggt's format
+--- layer: end_to_end
+pcc: 0.9960
+pcc_depth: 1.0000
+pcc_depth_conf: 0.9994
+pcc_world_points: 1.0001
+pcc_world_points_conf: 0.9960
+pcc_pose_enc: 1.0000
+latency_ms: 421.68
+inference_speed: 2.3715
+accuracy: 99.6027
+peak_dram: 0.00
+status: PASS
+---
+--- layer: end_to_end
+pcc: 0.9987
+pcc_depth: 1.0000
+pcc_depth_conf: 0.9998
+pcc_world_points: 1.0000
+pcc_world_points_conf: 0.9987
+pcc_pose_enc: 1.0000
+latency_ms: 902.14
+inference_speed: 2.2170
+accuracy: 99.8746
+peak_dram: 0.00
+status: PASS
+---
+[p4v +56.0] phase release begin
+[p4v +56.2] phase release end 0.26
+[p4v +56.3] phase close_device begin
+[p4v +56.3] phase close_device end 0.00
+[p4v +56.3] device closed
+[p4v +56.4] ~/tt-vggt untouched: True []
+[p4v +56.4] wrote ~/tt-vggt-omega/port/results/P-4_device/p4_v3_ttvggt_all.json
+[p4v +56.4] summary S=1: pass latency_ms 421.6787 pcc 0.9960274708361864 pcc64 0.9960497110797825 test_vggt PASS repeat_identical True
+[p4v +56.4] summary S=2: pass latency_ms 902.1403 pcc 0.9987461045432418 pcc64 0.997982949752045 test_vggt PASS repeat_identical True
+[p4v +56.4] exit 0
+2026-12-08 04:00:15.095 | info     |    BuildKernels | JIT cache stats: 1450/1450 hits (100.0%) [1450 cached, 780 build-once dedup, 0 merged artifacts, 0 merged genfiles] (build_cache_telemetry.cpp:207)
+2026-12-08 04:00:15.095 | info     |    BuildKernels | JIT telemetry: 3 registered TelemetryTokens (build_cache_telemetry.cpp:230)
+2026-12-08 04:00:15.115 | info     |          Device | Closing user mode device drivers (tt_cluster.cpp:547)
+2026-12-08 04:00:15.115 | info     |             UMD | Closing devices in cluster (cluster.cpp:1201)
+2026-12-08 04:00:15.376 | info     |             UMD | Closing devices in cluster completed. (cluster.cpp:1210)
+2026-12-08 04:00:15.376 | info     |             UMD | Cluster destructor started. (cluster.cpp:916)
+2026-12-08 04:00:15.376 | info     |             UMD | Cluster destructor completed. (cluster.cpp:919)

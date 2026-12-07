@@ -1,0 +1,350 @@
+[p23] pid 233806 prctl(PR_SET_PTRACER_ANY) -> 0
+[p4e +0.8] scenes: kinds found ['synthetic', 'real', 'real_tabletop'], cases [['synthetic', 1], ['real', 1], ['real_tabletop', 1], ['synthetic', 2], ['real', 2], ['real_tabletop', 2], ['synthetic', 3], ['real', 3], ['synthetic', 4], ['real', 4]], absent (pending, not an error) ['real_indoor']
+[p4e +0.8] phase golden_load begin
+[p4e +1.3] phase golden_load end 0.56
+[p4e +1.3] phase model_load begin
+[p4e +9.7] phase model_load end 8.43
+[p4e +9.7] phase host_tokens begin
+[p4e +10.0] phase host_tokens end 0.21
+[p4e +10.0] phase import begin
+2026-12-08 03:54:12.226 | DEBUG    | ttnn:<module>:78 - Initial ttnn.CONFIG:
+Config{cache_path=~/.cache/ttnn,model_cache_path=~/.cache/ttnn/models,tmp_dir=/tmp/ttnn,enable_model_cache=false,enable_fast_runtime_mode=true,validate_program_args=false,throw_exception_on_fallback=false,enable_logging=false,enable_graph_report=false,enable_graph_python_stack_traces=false,enable_detailed_buffer_report=false,enable_detailed_tensor_report=false,enable_comparison_mode=false,comparison_mode_should_raise_exception=false,comparison_mode_pcc=0.9999,root_report_path=generated/ttnn/reports,report_name=std::nullopt,std::nullopt}
+[p4e +11.3] phase import end 1.31
+[p4e +11.3] phase open_device begin
+2026-12-08 03:54:12.288 | info     |          Device | Opening user mode device driver (tt_cluster.cpp:227)
+2026-12-08 03:54:12.288 | info     |             UMD | Cluster constructor started. (cluster.cpp:389)
+2026-12-08 03:54:12.289 | info     |             UMD | Creating TopologyDiscovery for architecture: blackhole (topology_discovery.cpp:96)
+2026-12-08 03:54:12.289 | info     |             UMD | Starting topology discovery. (topology_discovery.cpp:115)
+2026-12-08 03:54:12.292 | info     |             UMD | Established firmware bundle version: 19.11.0 (topology_discovery.cpp:575)
+2026-12-08 03:54:12.292 | info     |             UMD | Completed topology discovery. (topology_discovery.cpp:119)
+2026-12-08 03:54:12.307 | info     |             UMD | Opening local chip ids/PCIe ids: {0}/[0] and remote chip ids {} (cluster.cpp:173)
+2026-12-08 03:54:12.307 | info     |             UMD | IOMMU: disabled (cluster.cpp:147)
+2026-12-08 03:54:12.307 | info     |             UMD | KMD version: 2.9.0 (cluster.cpp:150)
+2026-12-08 03:54:12.307 | info     |             UMD | Cluster constructor completed. (cluster.cpp:648)
+2026-12-08 03:54:12.307 | info     |             UMD | Starting devices in cluster (cluster.cpp:1188)
+2026-12-08 03:54:12.362 | info     |             UMD | Starting devices in cluster completed. (cluster.cpp:1196)
+2026-12-08 03:54:12.489 | info     |     Distributed | Using auto discovery to generate mesh graph. (metal_env.cpp:424)
+2026-12-08 03:54:12.489 | info     |     Distributed | Constructing control plane using auto-discovery (no mesh graph descriptor). (metal_env.cpp:486)
+2026-12-08 03:54:12.489 | warning  |          Always | Unknown motherboard 'X570 AORUS PRO' for chip_id=0 (bus_id=0x8) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:119)
+2026-12-08 03:54:12.490 | info     |          Fabric | Logical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {0:1} (topology_mapper_utils.cpp:3341)
+2026-12-08 03:54:12.490 | info     |          Fabric | Physical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {0:1} (topology_mapper_utils.cpp:3349)
+[p4e +11.6] phase open_device end 0.29
+[p4e +11.6] phase upload_weights begin
+[vggt-omega] device weights + tables uploaded in 3.1s; parts ('backbone', 'aggregator', 'camera', 'dense'); order special_first; knobs {'trace': 'multi', 'attn': 'matmul', 'matmul': 'linear', 'softmax': 'legacy', 'camera': 'device', 'input': 'rowmajor', 'gather': 'matmul', 'interp': 'exact', 'ln32': 'kernel', 'prelude': 'bf16', 'reshape': 'rm', 'oc2_fp32': False, 'mm_blocks': [8, 4, 4, 2, 2], 'sdpa_chunks': [128, 256], 'large_softmax_n': 4000}
+[p4e +14.7] phase upload_weights end 3.14
+[p4e +14.7] phase eager_phase begin
+[p4e +14.7] eager synthetic S=1 begin
+[p4e +14.8] run 0 warm begin
+[p4e +16.0] run 0 warm end 1284.872
+[p4e +16.1] run 1 timed begin
+[p4e +16.2] run 1 timed end 124.224
+[p4e +16.2] run 2 timed begin
+[p4e +16.3] run 2 timed end 114.670
+[p4e +16.3] run 3 timed begin
+[p4e +16.4] run 3 timed end 115.349
+[p4e +16.4] run 4 instr begin
+[p4e +16.6] run 4 instr end 138.948
+[p4e +16.6] run 5 instr begin
+[p4e +16.7] run 5 instr end 138.563
+[p4e +16.7] run 6 instr begin
+[p4e +16.8] run 6 instr end 138.150
+[p4e +16.9] eager synthetic S=1 end status=pass
+[p4e +16.9] eager real S=1 begin
+[p4e +16.9] run 0 warm begin
+[p4e +17.0] run 0 warm end 137.571
+[p4e +17.0] run 1 timed begin
+[p4e +17.2] run 1 timed end 115.832
+[p4e +17.2] run 2 timed begin
+[p4e +17.3] run 2 timed end 117.399
+[p4e +17.3] run 3 timed begin
+[p4e +17.4] run 3 timed end 117.752
+[p4e +17.4] run 4 instr begin
+[p4e +17.5] run 4 instr end 139.244
+[p4e +17.5] run 5 instr begin
+[p4e +17.7] run 5 instr end 141.111
+[p4e +17.7] run 6 instr begin
+[p4e +17.8] run 6 instr end 138.758
+[p4e +17.9] eager real S=1 end status=pass
+[p4e +17.9] eager real_tabletop S=1 begin
+[p4e +17.9] run 0 warm begin
+[p4e +18.0] run 0 warm end 135.629
+[p4e +18.0] run 1 timed begin
+[p4e +18.2] run 1 timed end 122.182
+[p4e +18.2] run 2 timed begin
+[p4e +18.3] run 2 timed end 131.286
+[p4e +18.3] run 3 timed begin
+[p4e +18.4] run 3 timed end 127.267
+[p4e +18.4] run 4 instr begin
+[p4e +18.6] run 4 instr end 151.246
+[p4e +18.6] run 5 instr begin
+[p4e +18.7] run 5 instr end 152.466
+[p4e +18.7] run 6 instr begin
+[p4e +18.9] run 6 instr end 143.829
+[p4e +18.9] eager real_tabletop S=1 end status=pass
+[p4e +18.9] eager synthetic S=2 begin
+[p4e +18.9] run 0 warm begin
+[p4e +19.4] run 0 warm end 526.310
+[p4e +19.5] run 1 timed begin
+[p4e +19.7] run 1 timed end 202.580
+[p4e +19.7] run 2 timed begin
+[p4e +19.9] run 2 timed end 202.506
+[p4e +19.9] run 3 timed begin
+[p4e +20.1] run 3 timed end 202.562
+[p4e +20.1] run 4 instr begin
+[p4e +20.3] run 4 instr end 251.608
+[p4e +20.3] run 5 instr begin
+[p4e +20.6] run 5 instr end 245.980
+[p4e +20.6] run 6 instr begin
+[p4e +20.8] run 6 instr end 247.720
+[p4e +21.0] eager synthetic S=2 end status=pass
+[p4e +21.0] eager real S=2 begin
+[p4e +21.0] run 0 warm begin
+[p4e +21.2] run 0 warm end 244.679
+[p4e +21.2] run 1 timed begin
+[p4e +21.4] run 1 timed end 202.519
+[p4e +21.4] run 2 timed begin
+[p4e +21.6] run 2 timed end 202.634
+[p4e +21.6] run 3 timed begin
+[p4e +21.8] run 3 timed end 202.272
+[p4e +21.8] run 4 instr begin
+[p4e +22.1] run 4 instr end 243.988
+[p4e +22.1] run 5 instr begin
+[p4e +22.3] run 5 instr end 245.983
+[p4e +22.3] run 6 instr begin
+[p4e +22.6] run 6 instr end 245.486
+[p4e +22.7] eager real S=2 end status=pass
+[p4e +22.7] eager real_tabletop S=2 begin
+[p4e +22.7] run 0 warm begin
+[p4e +22.9] run 0 warm end 239.590
+[p4e +23.0] run 1 timed begin
+[p4e +23.2] run 1 timed end 202.561
+[p4e +23.2] run 2 timed begin
+[p4e +23.4] run 2 timed end 202.358
+[p4e +23.4] run 3 timed begin
+[p4e +23.6] run 3 timed end 202.511
+[p4e +23.6] run 4 instr begin
+[p4e +23.8] run 4 instr end 247.502
+[p4e +23.8] run 5 instr begin
+[p4e +24.1] run 5 instr end 244.993
+[p4e +24.1] run 6 instr begin
+[p4e +24.3] run 6 instr end 246.242
+[p4e +24.4] eager real_tabletop S=2 end status=pass
+[p4e +24.4] eager synthetic S=3 begin
+[p4e +24.4] run 0 warm begin
+[p4e +25.0] run 0 warm end 565.240
+[p4e +25.0] run 1 timed begin
+[p4e +25.4] run 1 timed end 319.677
+[p4e +25.4] run 2 timed begin
+[p4e +25.7] run 2 timed end 319.604
+[p4e +25.7] run 3 timed begin
+[p4e +26.0] run 3 timed end 319.333
+[p4e +26.0] run 4 instr begin
+[p4e +26.4] run 4 instr end 373.036
+[p4e +26.4] run 5 instr begin
+[p4e +26.8] run 5 instr end 401.019
+[p4e +26.8] run 6 instr begin
+[p4e +27.2] run 6 instr end 404.099
+[p4e +27.5] eager synthetic S=3 end status=pass
+[p4e +27.5] eager real S=3 begin
+[p4e +27.5] run 0 warm begin
+[p4e +27.9] run 0 warm end 380.314
+[p4e +27.9] run 1 timed begin
+[p4e +28.2] run 1 timed end 319.489
+[p4e +28.2] run 2 timed begin
+[p4e +28.6] run 2 timed end 319.500
+[p4e +28.6] run 3 timed begin
+[p4e +28.9] run 3 timed end 319.474
+[p4e +28.9] run 4 instr begin
+[p4e +29.2] run 4 instr end 374.078
+[p4e +29.3] run 5 instr begin
+[p4e +29.6] run 5 instr end 376.445
+[p4e +29.6] run 6 instr begin
+[p4e +30.0] run 6 instr end 374.605
+[p4e +30.2] eager real S=3 end status=pass
+[p4e +30.2] eager synthetic S=4 begin
+[p4e +30.2] run 0 warm begin
+[p4e +31.1] run 0 warm end 822.719
+[p4e +31.1] run 1 timed begin
+[p4e +31.6] run 1 timed end 455.238
+[p4e +31.6] run 2 timed begin
+[p4e +32.0] run 2 timed end 455.340
+[p4e +32.0] run 3 timed begin
+[p4e +32.5] run 3 timed end 454.961
+[p4e +32.5] run 4 instr begin
+[p4e +33.0] run 4 instr end 523.448
+[p4e +33.0] run 5 instr begin
+[p4e +33.5] run 5 instr end 550.222
+[p4e +33.5] run 6 instr begin
+[p4e +34.1] run 6 instr end 554.542
+[p4e +34.4] eager synthetic S=4 end status=pass
+[p4e +34.4] eager real S=4 begin
+[p4e +34.5] run 0 warm begin
+[p4e +35.0] run 0 warm end 544.987
+[p4e +35.0] run 1 timed begin
+[p4e +35.5] run 1 timed end 455.058
+[p4e +35.5] run 2 timed begin
+[p4e +35.9] run 2 timed end 455.293
+[p4e +35.9] run 3 timed begin
+[p4e +36.4] run 3 timed end 455.261
+[p4e +36.4] run 4 instr begin
+[p4e +36.9] run 4 instr end 531.609
+[p4e +36.9] run 5 instr begin
+[p4e +37.5] run 5 instr end 562.348
+[p4e +37.5] run 6 instr begin
+[p4e +38.1] run 6 instr end 573.796
+[p4e +38.5] eager real S=4 end status=pass
+[p4e +38.5] phase eager_phase end 23.71
+[p4e +38.5] phase warm begin
+[vggt-omega] eager warm S=1: 0.1s
+[p4e +38.6] warm eager_warm S=1 0.13 s
+[vggt-omega] eager warm S=2: 0.2s
+[p4e +38.8] warm eager_warm S=2 0.21 s
+[vggt-omega] eager warm S=3: 0.3s
+[p4e +39.1] warm eager_warm S=3 0.32 s
+[vggt-omega] eager warm S=4: 0.5s
+[p4e +39.6] warm eager_warm S=4 0.46 s
+[vggt-omega] capture S=1 full: warm run on the persistent input (no live trace)
+[vggt-omega] capture S=1 full: begin_trace_capture
+[vggt-omega] capture S=1 full: end_trace_capture done, synchronizing
+[vggt-omega] trace captured S=1 full: 0.3s (1 live trace(s))
+[p4e +39.9] warm capture S=1 0.27 s tid 0 warm_run True live [1]
+2026-12-08 03:54:40.920 | warning  |           Metal | Allocating device buffers is potentially unsafe due to the existence of an active trace. These buffers may be corrupted once a trace is executed if they are not released before then. Use the trace allocation tracker to verify. (allocator.cpp:130)
+[vggt-omega] capture S=2 full: 1 live trace(s), capturing without a warm run
+[vggt-omega] capture S=2 full: begin_trace_capture
+[vggt-omega] capture S=2 full: end_trace_capture done, synchronizing
+[vggt-omega] trace captured S=2 full: 0.1s (2 live trace(s))
+[p4e +40.0] warm capture S=2 0.15 s tid 1 warm_run False live [1, 2]
+[vggt-omega] capture S=3 full: 2 live trace(s), capturing without a warm run
+[vggt-omega] capture S=3 full: begin_trace_capture
+[vggt-omega] capture S=3 full: end_trace_capture done, synchronizing
+[vggt-omega] trace captured S=3 full: 0.2s (3 live trace(s))
+[p4e +40.2] warm capture S=3 0.19 s tid 2 warm_run False live [1, 2, 3]
+[vggt-omega] capture S=4 full: 3 live trace(s), capturing without a warm run
+[vggt-omega] capture S=4 full: begin_trace_capture
+[vggt-omega] capture S=4 full: end_trace_capture done, synchronizing
+[vggt-omega] trace captured S=4 full: 0.2s (4 live trace(s))
+[p4e +40.5] warm capture S=4 0.23 s tid 3 warm_run False live [1, 2, 3, 4]
+[p4e +40.5] warm end 2.03 s: status pass captured [1, 2, 3, 4] warm_run {'1': True, '2': False, '3': False, '4': False}
+[p4e +40.5] phase warm end 2.04
+[p4e +40.5] phase traced_phase begin
+[p4e +40.5] case synthetic S=1 begin
+[p4e +40.7] case synthetic S=1 e2e 1 105.107 ms
+[p4e +40.8] case synthetic S=1 e2e 2 105.183 ms
+[p4e +41.0] case synthetic S=1 e2e 3 105.392 ms
+[p4e +41.1] case synthetic S=1 decomp 1 {'host_embed_ms': 2.9802, 'host_input_ms': 0.8428, 'upload_ms': 0.2567, 'execute_dispatch_ms': 0.005, 'execute_ms': 100.7914, 'read_ms': 0.629, 'finish_ms': 0.4953, 'sum_ms': 105.9954}
+[p4e +41.2] case synthetic S=1 decomp 2 {'host_embed_ms': 3.0096, 'host_input_ms': 0.8133, 'upload_ms': 0.2659, 'execute_dispatch_ms': 0.0079, 'execute_ms': 100.7603, 'read_ms': 0.7066, 'finish_ms': 0.4319, 'sum_ms': 105.9876}
+[p4e +41.3] case synthetic S=1 decomp 3 {'host_embed_ms': 2.2824, 'host_input_ms': 0.2863, 'upload_ms': 0.2667, 'execute_dispatch_ms': 0.0091, 'execute_ms': 100.8212, 'read_ms': 0.7009, 'finish_ms': 0.4277, 'sum_ms': 104.7851}
+[p4e +41.3] case synthetic S=1 end status=pass e2e_ms 105.1067
+[p4e +41.3] case real S=1 begin
+[p4e +41.5] case real S=1 e2e 1 104.520 ms
+[p4e +41.6] case real S=1 e2e 2 105.250 ms
+[p4e +41.7] case real S=1 e2e 3 105.148 ms
+[p4e +41.9] case real S=1 decomp 1 {'host_embed_ms': 2.968, 'host_input_ms': 0.7969, 'upload_ms': 0.2673, 'execute_dispatch_ms': 0.0062, 'execute_ms': 100.7444, 'read_ms': 0.6067, 'finish_ms': 0.507, 'sum_ms': 105.8904}
+[p4e +42.0] case real S=1 decomp 2 {'host_embed_ms': 3.0224, 'host_input_ms': 0.2896, 'upload_ms': 0.2894, 'execute_dispatch_ms': 0.0051, 'execute_ms': 100.7496, 'read_ms': 0.653, 'finish_ms': 0.4964, 'sum_ms': 105.5003}
+[p4e +42.1] case real S=1 decomp 3 {'host_embed_ms': 2.9149, 'host_input_ms': 0.8243, 'upload_ms': 0.2571, 'execute_dispatch_ms': 0.0057, 'execute_ms': 100.7173, 'read_ms': 0.6558, 'finish_ms': 0.5173, 'sum_ms': 105.8868}
+[p4e +42.1] case real S=1 end status=pass e2e_ms 104.5201
+[p4e +42.1] case real_tabletop S=1 begin
+[p4e +42.3] case real_tabletop S=1 e2e 1 104.481 ms
+[p4e +42.4] case real_tabletop S=1 e2e 2 105.230 ms
+[p4e +42.5] case real_tabletop S=1 e2e 3 105.699 ms
+[p4e +42.6] case real_tabletop S=1 decomp 1 {'host_embed_ms': 3.0358, 'host_input_ms': 0.2749, 'upload_ms': 0.2584, 'execute_dispatch_ms': 0.0064, 'execute_ms': 100.7064, 'read_ms': 0.7007, 'finish_ms': 0.8102, 'sum_ms': 105.7864}
+[p4e +42.8] case real_tabletop S=1 decomp 2 {'host_embed_ms': 3.018, 'host_input_ms': 0.8288, 'upload_ms': 0.2798, 'execute_dispatch_ms': 0.0062, 'execute_ms': 100.7888, 'read_ms': 0.6401, 'finish_ms': 0.4938, 'sum_ms': 106.0493}
+[p4e +42.9] case real_tabletop S=1 decomp 3 {'host_embed_ms': 2.9246, 'host_input_ms': 0.4168, 'upload_ms': 0.2639, 'execute_dispatch_ms': 0.0055, 'execute_ms': 100.683, 'read_ms': 0.6552, 'finish_ms': 0.5114, 'sum_ms': 105.4548}
+[p4e +42.9] case real_tabletop S=1 end status=pass e2e_ms 104.481
+[p4e +42.9] case synthetic S=2 begin
+[p4e +43.3] case synthetic S=2 e2e 1 209.354 ms
+[p4e +43.5] case synthetic S=2 e2e 2 209.795 ms
+[p4e +43.8] case synthetic S=2 e2e 3 210.528 ms
+[p4e +44.0] case synthetic S=2 decomp 1 {'host_embed_ms': 5.3786, 'host_input_ms': 0.3345, 'upload_ms': 0.5581, 'execute_dispatch_ms': 0.0079, 'execute_ms': 202.3758, 'read_ms': 1.1684, 'finish_ms': 0.775, 'sum_ms': 210.5905}
+[p4e +44.2] case synthetic S=2 decomp 2 {'host_embed_ms': 5.5482, 'host_input_ms': 1.627, 'upload_ms': 0.4988, 'execute_dispatch_ms': 0.0097, 'execute_ms': 202.1759, 'read_ms': 1.2127, 'finish_ms': 0.7268, 'sum_ms': 211.7895}
+[p4e +44.4] case synthetic S=2 decomp 3 {'host_embed_ms': 5.453, 'host_input_ms': 1.6513, 'upload_ms': 0.4939, 'execute_dispatch_ms': 0.008, 'execute_ms': 202.2439, 'read_ms': 1.1598, 'finish_ms': 1.1274, 'sum_ms': 212.1294}
+[p4e +44.4] case synthetic S=2 end status=pass e2e_ms 209.3543
+[p4e +44.4] case real S=2 begin
+[p4e +44.9] case real S=2 e2e 1 210.637 ms
+[p4e +45.1] case real S=2 e2e 2 210.509 ms
+[p4e +45.3] case real S=2 e2e 3 210.478 ms
+[p4e +45.5] case real S=2 decomp 1 {'host_embed_ms': 5.3769, 'host_input_ms': 0.3537, 'upload_ms': 0.5083, 'execute_dispatch_ms': 0.0113, 'execute_ms': 202.4407, 'read_ms': 1.1744, 'finish_ms': 0.7462, 'sum_ms': 210.6002}
+[p4e +45.7] case real S=2 decomp 2 {'host_embed_ms': 5.4618, 'host_input_ms': 1.6025, 'upload_ms': 0.5519, 'execute_dispatch_ms': 0.0085, 'execute_ms': 202.3464, 'read_ms': 1.174, 'finish_ms': 0.734, 'sum_ms': 211.8706}
+[p4e +45.9] case real S=2 decomp 3 {'host_embed_ms': 5.4381, 'host_input_ms': 1.6523, 'upload_ms': 0.5186, 'execute_dispatch_ms': 0.0076, 'execute_ms': 202.2773, 'read_ms': 1.2642, 'finish_ms': 0.7217, 'sum_ms': 211.8721}
+[p4e +46.0] case real S=2 end status=pass e2e_ms 210.4778
+[p4e +46.0] case real_tabletop S=2 begin
+[p4e +46.4] case real_tabletop S=2 e2e 1 210.592 ms
+[p4e +46.6] case real_tabletop S=2 e2e 2 210.540 ms
+[p4e +46.8] case real_tabletop S=2 e2e 3 210.581 ms
+[p4e +47.0] case real_tabletop S=2 decomp 1 {'host_embed_ms': 5.4129, 'host_input_ms': 0.3151, 'upload_ms': 0.4943, 'execute_dispatch_ms': 0.0079, 'execute_ms': 202.4037, 'read_ms': 1.1419, 'finish_ms': 0.6674, 'sum_ms': 210.4353}
+[p4e +47.3] case real_tabletop S=2 decomp 2 {'host_embed_ms': 5.4658, 'host_input_ms': 1.6423, 'upload_ms': 0.6148, 'execute_dispatch_ms': 0.0084, 'execute_ms': 202.4618, 'read_ms': 1.2263, 'finish_ms': 0.791, 'sum_ms': 212.202}
+[p4e +47.5] case real_tabletop S=2 decomp 3 {'host_embed_ms': 5.4237, 'host_input_ms': 1.6534, 'upload_ms': 0.5228, 'execute_dispatch_ms': 0.0079, 'execute_ms': 202.5532, 'read_ms': 1.1591, 'finish_ms': 0.813, 'sum_ms': 212.1253}
+[p4e +47.5] case real_tabletop S=2 end status=pass e2e_ms 210.5405
+[p4e +47.5] case synthetic S=3 begin
+[p4e +48.2] case synthetic S=3 e2e 1 330.837 ms
+[p4e +48.5] case synthetic S=3 e2e 2 331.512 ms
+[p4e +48.9] case synthetic S=3 e2e 3 333.203 ms
+[p4e +49.2] case synthetic S=3 decomp 1 {'host_embed_ms': 7.9371, 'host_input_ms': 2.1332, 'upload_ms': 0.6987, 'execute_dispatch_ms': 0.0113, 'execute_ms': 319.4872, 'read_ms': 1.5745, 'finish_ms': 1.7405, 'sum_ms': 333.5711}
+[p4e +49.5] case synthetic S=3 decomp 2 {'host_embed_ms': 12.2075, 'host_input_ms': 1.474, 'upload_ms': 0.6998, 'execute_dispatch_ms': 0.0111, 'execute_ms': 319.3953, 'read_ms': 1.6472, 'finish_ms': 1.194, 'sum_ms': 336.6178}
+[p4e +49.9] case synthetic S=3 decomp 3 {'host_embed_ms': 12.1346, 'host_input_ms': 2.2831, 'upload_ms': 0.7021, 'execute_dispatch_ms': 0.0093, 'execute_ms': 319.5466, 'read_ms': 1.5975, 'finish_ms': 1.3895, 'sum_ms': 337.6534}
+[p4e +49.9] case synthetic S=3 end status=pass e2e_ms 330.8367
+[p4e +49.9] case real S=3 begin
+[p4e +50.6] case real S=3 e2e 1 332.432 ms
+[p4e +50.9] case real S=3 e2e 2 334.576 ms
+[p4e +51.3] case real S=3 e2e 3 337.333 ms
+[p4e +51.6] case real S=3 decomp 1 {'host_embed_ms': 11.9065, 'host_input_ms': 2.3094, 'upload_ms': 0.6933, 'execute_dispatch_ms': 0.0123, 'execute_ms': 319.6115, 'read_ms': 1.6334, 'finish_ms': 1.1548, 'sum_ms': 337.3089}
+[p4e +51.9] case real S=3 decomp 2 {'host_embed_ms': 12.0812, 'host_input_ms': 1.2041, 'upload_ms': 0.698, 'execute_dispatch_ms': 0.0091, 'execute_ms': 319.4956, 'read_ms': 1.5978, 'finish_ms': 1.3887, 'sum_ms': 336.4655}
+[p4e +52.3] case real S=3 decomp 3 {'host_embed_ms': 12.3533, 'host_input_ms': 2.3027, 'upload_ms': 0.7031, 'execute_dispatch_ms': 0.0119, 'execute_ms': 319.432, 'read_ms': 1.6078, 'finish_ms': 1.1891, 'sum_ms': 337.588}
+[p4e +52.4] case real S=3 end status=pass e2e_ms 332.4325
+[p4e +52.4] case synthetic S=4 begin
+[p4e +53.3] case synthetic S=4 e2e 1 471.328 ms
+[p4e +53.8] case synthetic S=4 e2e 2 470.988 ms
+[p4e +54.3] case synthetic S=4 e2e 3 471.038 ms
+[p4e +54.7] case synthetic S=4 decomp 1 {'host_embed_ms': 10.7875, 'host_input_ms': 0.5879, 'upload_ms': 0.9159, 'execute_dispatch_ms': 0.0103, 'execute_ms': 454.9928, 'read_ms': 2.1388, 'finish_ms': 1.3046, 'sum_ms': 470.7275}
+[p4e +55.2] case synthetic S=4 decomp 2 {'host_embed_ms': 11.0458, 'host_input_ms': 0.6343, 'upload_ms': 0.9464, 'execute_dispatch_ms': 0.0119, 'execute_ms': 454.5332, 'read_ms': 2.0589, 'finish_ms': 1.3312, 'sum_ms': 470.5497}
+[p4e +55.7] case synthetic S=4 decomp 3 {'host_embed_ms': 11.1231, 'host_input_ms': 3.0383, 'upload_ms': 0.9489, 'execute_dispatch_ms': 0.01, 'execute_ms': 455.0236, 'read_ms': 2.0941, 'finish_ms': 1.2263, 'sum_ms': 473.4543}
+[p4e +55.8] case synthetic S=4 end status=pass e2e_ms 470.9879
+[p4e +55.8] case real S=4 begin
+[p4e +56.8] case real S=4 e2e 1 474.044 ms
+[p4e +57.2] case real S=4 e2e 2 473.418 ms
+[p4e +57.7] case real S=4 e2e 3 471.668 ms
+[p4e +58.2] case real S=4 decomp 1 {'host_embed_ms': 16.4258, 'host_input_ms': 0.6218, 'upload_ms': 0.9154, 'execute_dispatch_ms': 0.0126, 'execute_ms': 454.8442, 'read_ms': 2.0822, 'finish_ms': 1.4982, 'sum_ms': 476.3876}
+[p4e +58.7] case real S=4 decomp 2 {'host_embed_ms': 16.4853, 'host_input_ms': 0.603, 'upload_ms': 0.9227, 'execute_dispatch_ms': 0.0393, 'execute_ms': 455.1699, 'read_ms': 2.1848, 'finish_ms': 1.5823, 'sum_ms': 476.9481}
+[p4e +59.1] case real S=4 decomp 3 {'host_embed_ms': 16.613, 'host_input_ms': 3.0996, 'upload_ms': 0.9327, 'execute_dispatch_ms': 0.0097, 'execute_ms': 455.4317, 'read_ms': 2.1315, 'finish_ms': 2.0516, 'sum_ms': 480.26}
+[p4e +59.2] case real S=4 end status=pass e2e_ms 471.6679
+[p4e +59.2] phase traced_phase end 18.66
+[p4e +59.2] phase cross_s begin
+[p4e +59.3] cross-S synthetic S=1: identical True
+[p4e +59.5] cross-S synthetic S=2: identical True
+[p4e +59.8] cross-S synthetic S=3: identical True
+[p4e +60.3] cross-S synthetic S=4: identical True
+[p4e +60.3] phase cross_s end 1.17
+[p4e +60.6] phase close_device begin
+[p4e +60.6] phase close_device end 0.00
+[p4e +60.6] device closed
+[p4e +60.6] wrote ~/tt-vggt-omega/port/results/P-4_device/p4_e3_all.json
+[p4e +60.6] summary eager synthetic S=1: pass eager_ms 114.6704 repeat_identical True input_intact True reasons []
+[p4e +60.6] summary eager real S=1: pass eager_ms 115.8317 repeat_identical True input_intact True reasons []
+[p4e +60.6] summary eager real_tabletop S=1: pass eager_ms 122.1816 repeat_identical True input_intact True reasons []
+[p4e +60.6] summary eager synthetic S=2: pass eager_ms 202.5062 repeat_identical True input_intact True reasons []
+[p4e +60.6] summary eager real S=2: pass eager_ms 202.2725 repeat_identical True input_intact True reasons []
+[p4e +60.6] summary eager real_tabletop S=2: pass eager_ms 202.3582 repeat_identical True input_intact True reasons []
+[p4e +60.6] summary eager synthetic S=3: pass eager_ms 319.3333 repeat_identical True input_intact True reasons []
+[p4e +60.6] summary eager real S=3: pass eager_ms 319.4738 repeat_identical True input_intact True reasons []
+[p4e +60.6] summary eager synthetic S=4: pass eager_ms 454.9611 repeat_identical True input_intact True reasons []
+[p4e +60.6] summary eager real S=4: pass eager_ms 455.0585 repeat_identical True input_intact True reasons []
+[p4e +60.6] summary warm: pass captured [1, 2, 3, 4]
+[p4e +60.6] summary case synthetic S=1: pass e2e_ms 105.1067 pcc64 {'pose_enc': 0.9999931733279322, 'depth': 0.9999238247947961, 'depth_conf': 0.9994566901504947, 'camera_and_register_tokens': 0.9999755578101706} checks failed []
+[p4e +60.6] summary case real S=1: pass e2e_ms 104.5201 pcc64 {'pose_enc': 0.9999984780724221, 'depth': 0.9995859896776897, 'depth_conf': 0.9999051269084589, 'camera_and_register_tokens': 0.9999960942882207} checks failed []
+[p4e +60.6] summary case real_tabletop S=1: pass e2e_ms 104.481 pcc64 {'pose_enc': 0.9999991149166698, 'depth': 0.9999483604392013, 'depth_conf': 0.9997397813293495, 'camera_and_register_tokens': 0.9999858069019641} checks failed []
+[p4e +60.6] summary case synthetic S=2: pass e2e_ms 209.3543 pcc64 {'pose_enc': 0.9998905396383763, 'depth': 0.999734639979546, 'depth_conf': 0.998177759963654, 'camera_and_register_tokens': 0.9999131660742768} checks failed []
+[p4e +60.6] summary case real S=2: pass e2e_ms 210.4778 pcc64 {'pose_enc': 0.9999966483255078, 'depth': 0.9996659255354987, 'depth_conf': 0.9997739529482736, 'camera_and_register_tokens': 0.9999908716766263} checks failed []
+[p4e +60.6] summary case real_tabletop S=2: pass e2e_ms 210.5405 pcc64 {'pose_enc': 0.9999989391509845, 'depth': 0.9999244377459643, 'depth_conf': 0.9996420390136386, 'camera_and_register_tokens': 0.9999806464488685} checks failed []
+[p4e +60.6] summary case synthetic S=3: pass e2e_ms 330.8367 pcc64 {'pose_enc': 0.9999688114215839, 'depth': 0.9998094482301196, 'depth_conf': 0.99834076446244, 'camera_and_register_tokens': 0.9999801723574273} checks failed []
+[p4e +60.6] summary case real S=3: pass e2e_ms 332.4325 pcc64 {'pose_enc': 0.9999979718103179, 'depth': 0.9995838384871543, 'depth_conf': 0.9998009028493967, 'camera_and_register_tokens': 0.9999954156903679} checks failed []
+[p4e +60.6] summary case synthetic S=4: pass e2e_ms 470.9879 pcc64 {'pose_enc': 0.9999916027485225, 'depth': 0.9998270805950344, 'depth_conf': 0.9984668435122822, 'camera_and_register_tokens': 0.9999883296928186} checks failed []
+[p4e +60.6] summary case real S=4: pass e2e_ms 471.6679 pcc64 {'pose_enc': 0.9999986441288288, 'depth': 0.9995670232018279, 'depth_conf': 0.9998322879287582, 'camera_and_register_tokens': 0.9999928302586069} checks failed []
+[p4e +60.6] summary cross_s {'1': {'kind': 'synthetic', 'status': 'pass', 'identical': True}, '2': {'kind': 'synthetic', 'status': 'pass', 'identical': True}, '3': {'kind': 'synthetic', 'status': 'pass', 'identical': True}, '4': {'kind': 'synthetic', 'status': 'pass', 'identical': True}}
+[p4e +60.6] exit 0
+2026-12-08 03:55:01.964 | info     |    BuildKernels | JIT cache stats: 1325/1325 hits (100.0%) [1325 cached, 917 build-once dedup, 0 merged artifacts, 0 merged genfiles] (build_cache_telemetry.cpp:207)
+2026-12-08 03:55:01.964 | info     |    BuildKernels | JIT telemetry: 3 registered TelemetryTokens (build_cache_telemetry.cpp:230)
+2026-12-08 03:55:01.978 | info     |          Device | Closing user mode device drivers (tt_cluster.cpp:547)
+2026-12-08 03:55:01.978 | info     |             UMD | Closing devices in cluster (cluster.cpp:1201)
+2026-12-08 03:55:02.234 | info     |             UMD | Closing devices in cluster completed. (cluster.cpp:1210)
+2026-12-08 03:55:02.234 | info     |             UMD | Cluster destructor started. (cluster.cpp:916)
+2026-12-08 03:55:02.234 | info     |             UMD | Cluster destructor completed. (cluster.cpp:919)

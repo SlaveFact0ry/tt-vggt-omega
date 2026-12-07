@@ -1,0 +1,73 @@
+[p4v +0.0] phase verify begin
+[p4v +0.9] phase verify end 0.93
+[p4v +0.9] sources ok: export 25 files = 51e97e7d57229a41a02e56ae2958507ed822c3a2, vggt_ref a288dd0f14786c93483e45524328726ab7b1b4ce, weights 5026367224 B
+[p23] pid 235005 prctl(PR_SET_PTRACER_ANY) -> 0
+[p4v +0.9] phase reference begin
+~/tt-vggt/vggt_ref/vggt/models/vggt.py:65: FutureWarning: `torch.cuda.amp.autocast(args...)` is deprecated. Please use `torch.amp.autocast('cuda', args...)` instead.
+  with torch.cuda.amp.autocast(enabled=False):
+[p4v +13.2] phase reference end 12.26
+[p4v +13.2] phase import begin
+2026-12-08 03:56:16.805 | DEBUG    | ttnn:<module>:78 - Initial ttnn.CONFIG:
+Config{cache_path=~/.cache/ttnn,model_cache_path=~/.cache/ttnn/models,tmp_dir=/tmp/ttnn,enable_model_cache=false,enable_fast_runtime_mode=true,validate_program_args=false,throw_exception_on_fallback=false,enable_logging=false,enable_graph_report=false,enable_graph_python_stack_traces=false,enable_detailed_buffer_report=false,enable_detailed_tensor_report=false,enable_comparison_mode=false,comparison_mode_should_raise_exception=false,comparison_mode_pcc=0.9999,root_report_path=generated/ttnn/reports,report_name=std::nullopt,std::nullopt}
+[p4v +14.4] phase import end 1.22
+[p4v +14.4] phase open_device begin
+2026-12-08 03:56:16.867 | info     |          Device | Opening user mode device driver (tt_cluster.cpp:227)
+2026-12-08 03:56:16.867 | info     |             UMD | Cluster constructor started. (cluster.cpp:389)
+2026-12-08 03:56:16.867 | info     |             UMD | Creating TopologyDiscovery for architecture: blackhole (topology_discovery.cpp:96)
+2026-12-08 03:56:16.867 | info     |             UMD | Starting topology discovery. (topology_discovery.cpp:115)
+2026-12-08 03:56:16.870 | info     |             UMD | Established firmware bundle version: 19.11.0 (topology_discovery.cpp:575)
+2026-12-08 03:56:16.870 | info     |             UMD | Completed topology discovery. (topology_discovery.cpp:119)
+2026-12-08 03:56:16.886 | info     |             UMD | Opening local chip ids/PCIe ids: {0}/[0] and remote chip ids {} (cluster.cpp:173)
+2026-12-08 03:56:16.886 | info     |             UMD | IOMMU: disabled (cluster.cpp:147)
+2026-12-08 03:56:16.886 | info     |             UMD | KMD version: 2.9.0 (cluster.cpp:150)
+2026-12-08 03:56:16.886 | info     |             UMD | Cluster constructor completed. (cluster.cpp:648)
+2026-12-08 03:56:16.886 | info     |             UMD | Starting devices in cluster (cluster.cpp:1188)
+2026-12-08 03:56:16.976 | info     |             UMD | Starting devices in cluster completed. (cluster.cpp:1196)
+2026-12-08 03:56:17.119 | info     |     Distributed | Using auto discovery to generate mesh graph. (metal_env.cpp:424)
+2026-12-08 03:56:17.119 | info     |     Distributed | Constructing control plane using auto-discovery (no mesh graph descriptor). (metal_env.cpp:486)
+2026-12-08 03:56:17.119 | warning  |          Always | Unknown motherboard 'X570 AORUS PRO' for chip_id=0 (bus_id=0x8) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:119)
+2026-12-08 03:56:17.119 | info     |          Fabric | Logical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {0:1} (topology_mapper_utils.cpp:3341)
+2026-12-08 03:56:17.119 | info     |          Fabric | Physical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {0:1} (topology_mapper_utils.cpp:3349)
+[p4v +14.8] phase open_device end 0.34
+2026-12-08 03:56:17.212 | info     |           Metal | Enabling program cache on MeshDevice 1 (mesh_device.cpp:1140)
+[p4v +14.8] phase install begin
+[vggt-fused] device weights + tables uploaded in 4.0s; knobs {'trace': 'multi', 'attn': 'matmul', 'matmul': 'linear', 'softmax': 'legacy', 'camera': 'device', 'input': 'rowmajor', 'gather': 'matmul', 'interp': 'exact', 'ln32': 'kernel', 'prelude': 'bf16', 'reshape': 'rm', 'oc2_fp32': False, 'mm_blocks': [8, 4, 4, 2, 2], 'sdpa_chunks': [128, 256], 'large_softmax_n': 4000}
+[vggt-fused] eager warm S=1: 4.3s
+[vggt-fused] capture S=1: warm run on the persistent input (no live trace)
+[vggt-fused] capture S=1: begin_trace_capture
+[vggt-fused] capture S=1: end_trace_capture done, synchronizing
+[vggt-fused] trace captured S=1: 0.6s (1 live trace(s))
+[p4v +30.3] phase install end 15.58
+[p4v +30.3] phase S=1 begin
+[p4v +33.3] phase S=1 end 3.00
+[p4v +33.4] S=1 pass latency_ms 421.8553 pcc 0.9960274708361864 pcc64 0.9960497110797825 
+[p4v +33.4] test_vggt's device_peak_dram_mb returned 0.0 (not accessible on this tt-metal): recorded as null; the print_result lines below keep tt-vggt's format
+--- layer: end_to_end
+pcc: 0.9960
+pcc_depth: 1.0000
+pcc_depth_conf: 0.9994
+pcc_world_points: 1.0001
+pcc_world_points_conf: 0.9960
+pcc_pose_enc: 1.0000
+latency_ms: 421.86
+inference_speed: 2.3705
+accuracy: 99.6027
+peak_dram: 0.00
+status: PASS
+---
+[p4v +33.4] phase release begin
+[p4v +33.7] phase release end 0.26
+[p4v +33.8] phase close_device begin
+[p4v +33.8] phase close_device end 0.00
+[p4v +33.8] device closed
+[p4v +33.8] ~/tt-vggt untouched: True []
+[p4v +33.8] wrote ~/tt-vggt-omega/port/results/P-4_device/p4_v1_ttvggt_s1.json
+[p4v +33.8] summary S=1: pass latency_ms 421.8553 pcc 0.9960274708361864 pcc64 0.9960497110797825 test_vggt PASS repeat_identical True
+[p4v +33.8] exit 0
+2026-12-08 03:56:36.588 | info     |    BuildKernels | JIT cache stats: 1002/1002 hits (100.0%) [1002 cached, 354 build-once dedup, 0 merged artifacts, 0 merged genfiles] (build_cache_telemetry.cpp:207)
+2026-12-08 03:56:36.588 | info     |    BuildKernels | JIT telemetry: 3 registered TelemetryTokens (build_cache_telemetry.cpp:230)
+2026-12-08 03:56:36.594 | info     |          Device | Closing user mode device drivers (tt_cluster.cpp:547)
+2026-12-08 03:56:36.594 | info     |             UMD | Closing devices in cluster (cluster.cpp:1201)
+2026-12-08 03:56:36.851 | info     |             UMD | Closing devices in cluster completed. (cluster.cpp:1210)
+2026-12-08 03:56:36.852 | info     |             UMD | Cluster destructor started. (cluster.cpp:916)
+2026-12-08 03:56:36.852 | info     |             UMD | Cluster destructor completed. (cluster.cpp:919)

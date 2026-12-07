@@ -1,0 +1,23 @@
+usage: e2e_driver.py [-h] [--kind KIND] [--S S] [--impl-path IMPL_PATH]
+                     --impl-sha256 IMPL_SHA256 [--runs RUNS] [--instr INSTR]
+                     [--decomp DECOMP] [--out OUT]
+
+P-4 end-to-end driver (full-graph traces of VGGT-Omega, all S live). Start it
+through port/device/board_run.sh.
+
+options:
+  -h, --help            show this help message and exit
+  --kind KIND           all (every kind golden offers, golden_io.kinds()) or
+                        comma-separated kinds
+  --S S                 comma-separated frame counts (subset of 1,2,3,4; run
+                        ascending)
+  --impl-path IMPL_PATH
+                        the user's stage-1 module (repo-relative or absolute)
+  --impl-sha256 IMPL_SHA256
+                        required prefix (>= 8 hex digits) of the module's
+                        sha256
+  --runs RUNS           timed eager runs and timed end-to-end calls per case
+                        (best-of)
+  --instr INSTR         instrumented eager runs per case (stage breakdown)
+  --decomp DECOMP       decomposed replays per traced case
+  --out OUT             JSON path (default $BOARD_LOGS/$BOARD_RUN_NAME.json)
