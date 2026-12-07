@@ -3,18 +3,26 @@ imported here (an import hook in the subprocess of the refusal cases makes any `
 
 ``main()`` runs in this process on the shape fake ``fake_ttnn`` behind ``TtnnStandIn``, installed as
 ``sys.modules["ttnn"]`` for one test: ``CONFIG``, open/close bookkeeping, a log of the trace calls (with the launch
-and device-buffer counts at every call), ``numeric_ttnn``'s static ``get_memory_view`` / ``BufferType``, and one
-injected SIGINT or error.  The port class main() builds is ``HookedPort`` (``TtVggtOmega`` plus a SIGINT hook in
-``_block``).  Fixture ``driver_env``: the lock guard reads a lock in a temporary directory (``td.gd.LOCK``,
-``BOARD_LOCK_PID`` = our parent), the GPU check and prctl are stubbed, the golden case files are zeros of the right
-shapes (``golden_io.case_path`` / ``load_case`` patched, ``targets.json`` in a temporary ``GOLDEN_ROOT``), the
-checkpoint is the dry run's random model, ``metrics.pcc`` / ``pcc64`` return a fixed value (fake outputs are zeros).
-The stage-1 module is the user's ``port/stage1/user_impl.py``, its sha256 prefix checked as on the board.
+and device-buffer counts at every call), ``numeric_ttnn``'s static ``get_memory_view`` / ``BufferType``, data for the
+persistent inputs (what ``from_torch`` / ``to_device`` / ``copy_host_to_device_tensor`` put there is what ``to_torch``
+reads back), the four aggregator outputs told apart by a per-cache value, and one injected SIGINT, error or data
+change.  The port class main() builds is ``HookedPort`` (``TtVggtOmega`` plus a SIGINT hook in ``_block``, the cache
+tags and an event log).  ``SEQ`` is one run's ordered event log: the stand-in's device calls, the port's graph entries,
+``release`` and eager frees, and the driver's window clock reads (``_Clock``).  Fixture ``driver_env``: the lock guard
+reads a lock in a temporary directory (``td.gd.LOCK``, ``BOARD_LOCK_PID`` = our parent), the GPU check and prctl are
+stubbed, the golden is ``_golden_tensor`` (row-, key-, kind- and S-dependent values of the right shapes;
+``golden_io.case_path`` / ``load_case`` patched, ``targets.json`` in a temporary ``GOLDEN_ROOT``), the checkpoint is
+the dry run's random model, ``metrics.pcc`` / ``pcc64`` return a fixed value.  The stage-1 module is the user's
+``port/stage1/user_impl.py``, its sha256 prefix checked as on the board.
 
 What is checked: refusals before ``import ttnn``; a clean run per graph (rc 0, one begin / end / release per S, only
-``execute_trace`` launches and no new device buffer between end and release, the JSON fields); the watchdog's SIGINT at
-every point (rc 130, the device closed once, every begun trace ended and released once, no capture open); a failed
-check, a replay mismatch and an ``end_trace_capture`` error stop the remaining S; the driver's source contract (AST).
+``execute_trace`` launches and no new device buffer between end and release, the timing windows of design 3.5, the
+clean-up order SIG_IGN -> ``port.release()`` -> ``close_device``, the JSON fields and its rewrite after every replay
+round); the watchdog's SIGINT at every point (rc 130, the device closed once after the release, every begun trace ended
+and released once, no capture open); every judging check (pcc, repeat_identical, input_intact, replay_identical,
+trace_input_intact) and an ``end_trace_capture`` error stop the remaining S; every ``gd.compare`` pairs an output with its
+own golden key in port order (``patch_first``, where the order matters) and the loader equals golden_driver's; the
+driver's source contract (AST).
 """
 from __future__ import annotations
 
@@ -26,6 +34,7 @@ import os
 import signal
 import subprocess
 import sys
+import time
 from types import SimpleNamespace
 
 import pytest
@@ -46,10 +55,15 @@ from models.demos.vggt_omega import metrics  # noqa: E402
 from models.demos.vggt_omega.reference import golden_io as gio  # noqa: E402
 from models.demos.vggt_omega.tt import omega_constants as K  # noqa: E402
 from models.demos.vggt_omega.tt import omega_host  # noqa: E402
+from models.demos.vggt_omega.tt import omega_tables as T  # noqa: E402
 from models.demos.vggt_omega.tt import ttnn_vggt_omega as tvo  # noqa: E402
 
 DRIVER = os.path.join(_R, "port", "device", "trace_driver.py")
 USER_IMPL = os.path.join(_R, "port", "stage1", "user_impl.py")
+CACHES = tuple(f"cache_{i:02d}" for i in K.CACHE_LAYERS)
+TAGS = {k: float(i + 1) for i, k in enumerate(CACHES)}     # what to_torch reads from the port's output of cache k
+INPUT = {"agg": ("agg_tokens_in", K.AGG_N_SPECIAL), "bbagg": ("bb_tokens_in", K.BB_N_SPECIAL)}
+SEQ = []
 
 
 def _load_driver():
@@ -74,20 +88,32 @@ class _Device(fake.FakeDevice):
         return SimpleNamespace(x=13, y=10)
 
 
+def _live():
+    return bool(fake.Stats.trace_ops) or fake.Stats.capturing
+
+
 class TtnnStandIn:
     """``sys.modules["ttnn"]`` for one test: ``fake_ttnn`` plus ``CONFIG``, open/close bookkeeping, the trace-call log
-    ``trace`` = [(call, tid, len(Stats.launches), len(Stats.buffers))] and ONE injected ``event``:
+    ``trace`` = [(call, tid, len(Stats.launches), len(Stats.buffers))], data for the persistent inputs (``data``:
+    buffer -> host tensor; ``uploads`` = what every ``to_device`` carried, ``copies`` = what every
+    ``copy_host_to_device_tensor`` carried), ``disk`` = the JSON on disk at every ``execute_trace``, and ONE ``event``:
       open / begin / end / replay / release   the watchdog's SIGINT inside that call, after its effect
       after_capture   SIGINT inside the first get_memory_view while a trace is live and not yet replayed
       end_raises      RuntimeError after the fake ended the capture (e.g. a trace region overflow)
-      ones            to_torch returns ones after an execute_trace until the release (replay != eager)"""
+      ones            to_torch returns ones after an execute_trace until the release (replay != eager)
+      eager_read      the EAGER_READ_K-th read of a port output while no trace is live is off by 0.5
+      eager_input     the first eager input tilize changes its (persistent) input
+      trace_input     every execute_trace changes the trace input"""
+
+    EAGER_READ_K = 13      # agg: run 0 reads 1-4, run_stage("aggregator") 5-8, timed run 1 9-12, timed run 2 13-16
 
     def __init__(self, event=None):
         self.event = event
         self.CONFIG = type("Config", (), {})()
         self.BufferType = nt.BufferType
         self.opened, self.closed, self.open_kw, self.trace = [], [], [], []
-        self.replayed = False
+        self.data, self.uploads, self.copies, self.disk = {}, [], [], []
+        self.replayed, self.trace_in, self.tag_reads, self.out_path = False, None, 0, None
 
     def __getattr__(self, name):
         return getattr(fake, name)
@@ -111,12 +137,58 @@ class TtnnStandIn:
         return dev
 
     def close_device(self, dev):
+        SEQ.append(("close", signal.getsignal(signal.SIGINT) == signal.SIG_IGN, not _live()))
         self.closed.append(dev)
 
     def get_memory_view(self, dev, buffer_type):
         if fake.Stats.trace_ops and not fake.Stats.capturing and not self.replayed:
             self._fire("after_capture")
         return nt.get_memory_view(dev, buffer_type)
+
+    def from_torch(self, t, *args, **kw):
+        out = fake.from_torch(t, *args, **kw)
+        if kw.get("device") is None and out.layout is fake.ROW_MAJOR_LAYOUT:      # host_input: a persistent input
+            self.data[out.buf] = t.detach().float().clone()
+        return out
+
+    def to_device(self, t, device, **kw):
+        out = fake.to_device(t, device, **kw)
+        if t.buf in self.data:
+            self.data[out.buf] = self.data[t.buf].clone()
+        self.uploads.append(self.data.get(out.buf))
+        return out
+
+    def copy_host_to_device_tensor(self, host, dev, cq_id=None):
+        fake.copy_host_to_device_tensor(host, dev, cq_id=cq_id)
+        self.data[dev.buf] = self.data[host.buf].clone()
+        self.copies.append(self.data[dev.buf])
+        self.trace_in = dev.buf
+        SEQ.append(("copy",))
+
+    def tilize_with_zero_padding(self, t, **kw):
+        if self.event == "eager_input" and not _live() and t.buf in self.data:
+            self.event = None
+            self.data[t.buf] = self.data[t.buf] + 1.0      # the graph wrote into its persistent input
+        return fake.tilize_with_zero_padding(t, **kw)
+
+    def synchronize_device(self, dev):
+        SEQ.append(("sync",))
+        fake.synchronize_device(dev)
+
+    def to_torch(self, t, *args, **kw):
+        SEQ.append(("read",))
+        if t.buf in self.data:
+            return self.data[t.buf].clone()
+        tag = getattr(t, "tag", None)
+        if tag is not None:
+            out = torch.full(tuple(t.shape), tag)
+            if not _live():
+                self.tag_reads += 1
+                if self.event == "eager_read" and self.tag_reads == self.EAGER_READ_K:
+                    out += 0.5
+        else:
+            out = fake.to_torch(t, *args, **kw)
+        return torch.ones_like(out) if self.event == "ones" and self.replayed else out
 
     def begin_trace_capture(self, dev, cq_id=None):
         tid = fake.begin_trace_capture(dev, cq_id=cq_id)
@@ -131,9 +203,16 @@ class TtnnStandIn:
         self._fire("end_raises")
 
     def execute_trace(self, dev, tid, cq_id=None, blocking=True):
+        if self.out_path is not None and os.path.exists(self.out_path):
+            with open(self.out_path) as f:
+                e = json.load(f)["traces"][-1]
+            self.disk.append((e["S"], "capture" in e, sum(len(v) for v in e.get("replay_ms_all", {}).values())))
         fake.execute_trace(dev, tid, cq_id=cq_id, blocking=blocking)
+        SEQ.append(("exec", blocking))
         self.replayed = True
         self._log("execute", tid)
+        if self.event == "trace_input":
+            self.data[self.trace_in] = self.data[self.trace_in] + 1.0
         self._fire("replay")
 
     def release_trace(self, dev, tid):
@@ -142,14 +221,12 @@ class TtnnStandIn:
         self.replayed = False
         self._fire("release")
 
-    def to_torch(self, t, *args, **kw):
-        out = fake.to_torch(t, *args, **kw)
-        return torch.ones_like(out) if self.event == "ones" and self.replayed else out
-
 
 class HookedPort(tvo.TtVggtOmega):
     """The port class main() builds here: the watchdog's SIGINT in the first ``_block`` of an eager case
-    (``eager``), of ``_capture``'s warm run (``warm``) or of the captured run (``capture``)."""
+    (``eager``), of ``_capture``'s warm run (``warm``) or of the captured run (``capture``); the 4 aggregator outputs
+    carry ``tag`` (what the stand-in's ``to_torch`` returns for them); graph entries, ``release`` and the frees of
+    ``trace_driver._eager_run`` go to SEQ."""
 
     event = None
 
@@ -169,13 +246,70 @@ class HookedPort(tvo.TtVggtOmega):
             signal.raise_signal(signal.SIGINT)
         return super()._block(*args, **kw)
 
+    def _aggregator(self, tokens, S):
+        inters = super()._aggregator(tokens, S)
+        for k, t in zip(CACHES, inters):
+            t.tag = TAGS[k]
+        return inters
 
-def _zero_case(kind, S, precision="fp32", keys=None, mmap=True):
+    def _graph_agg(self, x_in, S):
+        SEQ.append(("fn", sys._getframe(1).f_code.co_name))
+        out = super()._graph_agg(x_in, S)
+        SEQ.append(("fn_end",))
+        return out
+
+    def _graph_bbagg(self, x_in, S):
+        SEQ.append(("fn", sys._getframe(1).f_code.co_name))
+        out = super()._graph_bbagg(x_in, S)
+        SEQ.append(("fn_end",))
+        return out
+
+    def _free(self, *ts):
+        if sys._getframe(1).f_code.co_name == "_eager_run":
+            SEQ.append(("free",))
+        return super()._free(*ts)
+
+    def release(self):
+        SEQ.append(("release", signal.getsignal(signal.SIGINT) == signal.SIG_IGN))
+        return super().release()
+
+
+class _Clock:
+    """``td.time`` for one test: the ``perf_counter`` calls the driver's ``_eager_run`` / ``_live_window`` make go to
+    SEQ as ("t", caller); everything else is the real time module."""
+
+    WINDOWS = ("_eager_run", "_live_window")
+
+    def __getattr__(self, name):
+        return getattr(time, name)
+
+    def perf_counter(self):
+        caller = sys._getframe(1).f_code.co_name
+        if caller in self.WINDOWS:
+            SEQ.append(("t", caller))
+        return time.perf_counter()
+
+
+def _shapes(S):
     C, C2 = K.EMBED_DIM, 2 * K.EMBED_DIM
-    shapes = {"bb_tokens_in": (S, K.BB_TOKENS, C), "bb_out_norm": (S, K.BB_TOKENS, C),
-              "agg_tokens_in": (S, K.AGG_TOKENS, C), "camera_and_register_tokens": (1, S, K.AGG_N_SPECIAL, C2),
-              **{f"cache_{i:02d}": (S, K.AGG_TOKENS, C2) for i in K.CACHE_LAYERS}}
-    return {k: torch.zeros(shapes[k]) for k in keys}
+    return {"bb_tokens_in": (S, K.BB_TOKENS, C), "bb_out_norm": (S, K.BB_TOKENS, C),
+            "agg_tokens_in": (S, K.AGG_TOKENS, C), "camera_and_register_tokens": (1, S, K.AGG_N_SPECIAL, C2),
+            **{k: (S, K.AGG_TOKENS, C2) for k in CACHES}}
+
+
+def _golden_tensor(kind, S, key, shape=None):
+    """Upstream-order golden ``key`` of (kind, S): row index + an offset per key, kind and S (every pairing and every
+    row move shows in the values)."""
+    shape = shape or _shapes(S)[key]
+    keys = ("bb_tokens_in", "bb_out_norm", "bb_out_prenorm", "agg_tokens_in", "reg2_stage_out",
+            "camera_and_register_tokens", *CACHES)
+    base = 1000.0 * keys.index(key) + 100.0 * gio.KINDS.index(kind) + 10.0 * S
+    rows = shape[-2]
+    return (torch.arange(rows, dtype=torch.float32).view(rows, 1) + base).expand(*shape).contiguous()
+
+
+def _fake_case(kind, S, precision="fp32", keys=None, mmap=True):
+    return {k: _golden_tensor(kind, S, k) for k in keys}
 
 
 @pytest.fixture
@@ -186,17 +320,18 @@ def driver_env(monkeypatch, tmp_path):
     monkeypatch.setattr(td.gd, "LOCK", str(lock))
     monkeypatch.setattr(td.gd, "gpu_compute_apps", lambda: ([], None))
     monkeypatch.setattr(td.gd, "allow_ptrace", lambda: None)
+    monkeypatch.setattr(td, "time", _Clock())
     monkeypatch.setenv("BOARD_LOCK_PID", str(ppid))
     for k in [k for k in os.environ if k.startswith("VGGT_FUSED_") or k in td.gd.REFUSED_ENV or k in td.REFUSED_ENV]:
         monkeypatch.delenv(k)
     root = tmp_path / "golden"
     root.mkdir()
     (root / "targets.json").write_text(json.dumps({"min_over_cases_pcc64": {"camera_and_register_tokens": 0.9999952}}))
-    case = tmp_path / "zero_case.pt"
+    case = tmp_path / "fake_case.pt"
     case.write_bytes(b"")
     monkeypatch.setattr(gio, "GOLDEN_ROOT", str(root))
     monkeypatch.setattr(gio, "case_path", lambda kind, S, precision="fp32": str(case))
-    monkeypatch.setattr(gio, "load_case", _zero_case)
+    monkeypatch.setattr(gio, "load_case", _fake_case)
     ckpt = tmp_path / "ckpt.pt"
     ckpt.write_bytes(b"")
     model = dry._model()
@@ -206,18 +341,21 @@ def driver_env(monkeypatch, tmp_path):
     monkeypatch.setattr(metrics, "pcc64", lambda a, b: 1.0)
     monkeypatch.setattr(tvo, "TtVggtOmega", HookedPort)
     HookedPort.event = None
+    SEQ.clear()
     fake.Stats.reset()
     saved = signal.getsignal(signal.SIGINT)
     signal.signal(signal.SIGINT, signal.default_int_handler)     # as board_run.sh starts the program
     yield tmp_path
     signal.signal(signal.SIGINT, saved)
     HookedPort.event = None
+    SEQ.clear()
     fake.Stats.reset()
 
 
 def _main(env, monkeypatch, stand_in, argv):
     monkeypatch.setitem(sys.modules, "ttnn", stand_in)
     out = env / "r.json"
+    stand_in.out_path = str(out)
     rc = td.main([*argv, "--impl-sha256", _user_sha()[:16], "--out", str(out)])
     assert signal.getsignal(signal.SIGINT) == signal.SIG_IGN      # the clean-up ignores SIGINT
     return rc, (json.loads(out.read_text()) if out.exists() else None)
@@ -237,6 +375,32 @@ def _assert_trace_log(t, n_traces):
         assert set(fake.Stats.launches[end[2]:rel[2]]) <= {"execute_trace"}, "graph ops while a trace was live"
         assert rel[3] == end[3], "a device buffer was created while a trace was live"
     assert fake.Stats.capturing is False and fake.Stats.trace_ops == {}
+
+
+def _assert_cleanup(port_built=True):
+    """Clean-up order: SIG_IGN first, then port.release() (it releases a live trace), then close_device with no
+    trace live and no capture open."""
+    got = [e for e in SEQ if e[0] in ("release", "close")]
+    assert got == ([("release", True)] if port_built else []) + [("close", True, True)], got
+
+
+def _assert_windows(n_eager, n_replays):
+    """Design 3.5.  Eager: sync, t0, fn, t_ret, sync, t1, then the read-back and the free.  Replay: upload + sync
+    (timed), then sync, t0, execute_trace(blocking=False), t_ret, sync, t1, then the read-back."""
+    E, L = ("t", "_eager_run"), ("t", "_live_window")
+    eager = [i for i, e in enumerate(SEQ) if e == ("fn", "_eager_run")]
+    assert len(eager) == n_eager, len(eager)
+    for i in eager:
+        j = SEQ.index(("fn_end",), i)
+        assert SEQ[i - 2:i] == [("sync",), E], SEQ[i - 2:i]
+        assert set(SEQ[i + 1:j]) <= {("sync",)}, "the eager window holds more than the graph call"   # instr: clock syncs
+        assert SEQ[j + 1:j + 9] == [E, ("sync",), E] + [("read",)] * 4 + [("free",)], SEQ[j + 1:j + 9]
+    replays = [i for i, e in enumerate(SEQ) if e[0] == "exec"]
+    assert len(replays) == n_replays, len(replays)
+    for i in replays:
+        assert SEQ[i] == ("exec", False), SEQ[i]
+        assert SEQ[i - 6:i] == [L, ("copy",), ("sync",), L, ("sync",), L], SEQ[i - 6:i]
+        assert SEQ[i + 1:i + 8] == [L, ("sync",), L] + [("read",)] * 4, SEQ[i + 1:i + 8]
 
 
 TOP_FIELDS = ("schema", "graph", "argv", "start", "end", "exit_code", "interrupted", "all_ok", "git", "env", "host",
@@ -263,6 +427,8 @@ def test_happy_path(driver_env, monkeypatch, graph):
     assert len(t.opened) == 1 and t.closed == t.opened
     assert t.open_kw == [{"device_id": 0, "l1_small_size": 64 << 10, "trace_region_size": 1536 << 20}]
     _assert_trace_log(t, 2)
+    _assert_cleanup()
+    _assert_windows(n_eager=2 * 2 * 6, n_replays=2 * 3 * 2)
     for f in TOP_FIELDS:
         assert f in r, f
     assert r["schema"] == "p2-trace/1" and r["graph"] == graph and r["parts"] == list(td.PARTS[graph])
@@ -276,7 +442,7 @@ def test_happy_path(driver_env, monkeypatch, graph):
         assert c["status"] == "pass" and c["repeat_identical"] and c["input_intact"], c
         assert len(c["repeat_identical_all"]) == 6 and len(c["eager_ms_all"]) == 3
         assert set(c["breakdown_ms"]) - {"instr_total_all"} == BREAKDOWN[graph], c["breakdown_ms"]
-        assert set(c["metrics"]) == {"cache_04", "cache_11", "cache_17", "cache_23", "camera_and_register_tokens"}
+        assert set(c["metrics"]) == {*CACHES, "camera_and_register_tokens"}
         assert c["metrics"]["camera_and_register_tokens"]["target_scope"] == td.TARGET_SCOPE[graph]
         if graph == "agg":
             assert c["same_as_run_stage"] is True and "taps" not in c
@@ -297,6 +463,8 @@ def test_happy_path(driver_env, monkeypatch, graph):
                 "trace_live_extra_dram_per_bank", "leak_bytes_per_bank"} <= set(e["mem"])
         assert e["mem"]["leak_bytes_per_bank"] == 0
         assert [c[0] for c in t.trace if c[1] == e["tid"]].count("execute") == 3 * 2
+        # the JSON on disk at every execute_trace: the capture before the first replay, every finished round
+        assert [d for d in t.disk if d[0] == e["S"]] == [(e["S"], True, n) for n in (0, 0, 2, 2, 4, 4)], t.disk
     assert r["released"] > 0
 
 
@@ -313,6 +481,7 @@ def test_interrupt_paths(driver_env, monkeypatch, where):
     assert t.event is None and HookedPort.event is None, "the injected SIGINT never fired"
     assert len(t.opened) == 1 and t.closed == t.opened, "the device was not closed exactly once"
     _assert_trace_log(t, 0 if where in ("open", "eager", "warm") else 1)
+    _assert_cleanup(port_built=where != "open")
     if where == "open":
         assert "device" not in r and r["cases"] == [] and r["traces"] == []
     else:
@@ -322,17 +491,52 @@ def test_interrupt_paths(driver_env, monkeypatch, where):
         assert r["cases"] == [{"kind": "synthetic", "S": 1, "status": "interrupted"}]
 
 
+def _assert_eager_failure(t, r, rc, reason):
+    """rc 1; the first case failed with exactly ``reason``; no capture began; the rest skipped; clean-up in order."""
+    assert rc == 1 and r["all_ok"] is False
+    assert t.trace == [], "a capture began after a failed eager check"
+    assert r["cases"][0]["status"] == "fail" and r["cases"][0]["fail_reasons"] == [reason], r["cases"][0]
+    assert all(c["status"] == "skipped" for c in r["cases"][1:]), r["cases"]
+    assert [(e["S"], e["status"]) for e in r["traces"]] == [(1, "skipped: eager checks failed"), (2, "skipped")]
+    assert t.closed == t.opened
+    _assert_cleanup()
+
+
 def test_check_failure_stops_remaining_S(driver_env, monkeypatch):
     monkeypatch.setattr(metrics, "pcc64", lambda a, b: 0.5)
     t = TtnnStandIn()
     rc, r = _main(driver_env, monkeypatch, t, ["--graph", "agg", "--kind", "synthetic,real", "--S", "1,2"])
+    _assert_eager_failure(t, r, rc, td.gd.MANDATORY_BELOW)
+    assert [(c["kind"], c["S"]) for c in r["cases"]] == [("synthetic", 1), ("real", 1), ("synthetic", 2), ("real", 2)]
+
+
+def test_eager_repeat_mismatch_fails(driver_env, monkeypatch):
+    t = TtnnStandIn("eager_read")
+    rc, r = _main(driver_env, monkeypatch, t, ["--graph", "agg", "--kind", "synthetic", "--S", "1,2"])
+    _assert_eager_failure(t, r, rc, "repeat_identical failed")
+    assert r["cases"][0]["repeat_identical_all"] == [True, False, True, True, True, True]   # timed run 2 read back wrong
+    assert r["cases"][0]["same_as_run_stage"] is True and r["cases"][0]["input_intact"] is True
+
+
+def test_eager_input_changed_fails(driver_env, monkeypatch):
+    t = TtnnStandIn("eager_input")
+    rc, r = _main(driver_env, monkeypatch, t, ["--graph", "bbagg", "--kind", "synthetic", "--S", "1,2"])
+    _assert_eager_failure(t, r, rc, "input_intact failed")
+    assert r["cases"][0]["input_intact"] is False and r["cases"][0]["repeat_identical"] is True
+
+
+def test_trace_input_changed_fails(driver_env, monkeypatch):
+    t = TtnnStandIn("trace_input")
+    rc, r = _main(driver_env, monkeypatch, t, ["--graph", "agg", "--kind", "synthetic,real", "--S", "1,2",
+                                               "--replays", "2"])
     assert rc == 1 and r["all_ok"] is False
-    assert t.trace == [], "a capture began after a failed eager check"
-    assert [(c["kind"], c["S"], c["status"]) for c in r["cases"]] == [
-        ("synthetic", 1, "fail"), ("real", 1, "skipped"), ("synthetic", 2, "skipped"), ("real", 2, "skipped")]
-    assert r["cases"][0]["fail_reasons"] == [td.gd.MANDATORY_BELOW]
-    assert [(e["S"], e["status"]) for e in r["traces"]] == [(1, "skipped: eager checks failed"), (2, "skipped")]
-    assert t.closed == t.opened
+    _assert_trace_log(t, 1)                     # captured, replayed, released
+    _assert_cleanup()
+    e1, e2 = r["traces"]
+    assert e1["status"] == "fail" and e1["fail_reasons"] == ["trace_input_intact failed"], e1
+    assert e1["trace_input_intact"] is False and all(e1["replay_identical"].values())
+    assert e2 == {"S": 2, "graph": "agg", "status": "skipped"}
+    assert [c["status"] for c in r["cases"]] == ["pass", "pass", "skipped", "skipped"]
 
 
 def test_replay_mismatch_fails(driver_env, monkeypatch):
@@ -340,6 +544,7 @@ def test_replay_mismatch_fails(driver_env, monkeypatch):
     rc, r = _main(driver_env, monkeypatch, t, ["--graph", "bbagg", "--kind", "synthetic", "--S", "1,2", "--replays", "2"])
     assert rc == 1 and r["all_ok"] is False
     _assert_trace_log(t, 1)
+    _assert_cleanup()
     e1, e2 = r["traces"]
     assert e1["status"] == "fail" and e1["replay_identical"]["synthetic"] is False, e1
     assert "replay_identical.synthetic failed" in e1["fail_reasons"] and "synthetic" in e1["replay_metrics"]
@@ -352,10 +557,95 @@ def test_end_error_releases_and_stops(driver_env, monkeypatch):
     rc, r = _main(driver_env, monkeypatch, t, ["--graph", "agg", "--kind", "synthetic", "--S", "1,2"])
     assert rc == 3 and r["all_ok"] is False
     _assert_trace_log(t, 1)                     # begin, end, then _abandon_capture's release: exactly once each
+    _assert_cleanup()
     e1, e2 = r["traces"]
     assert e1["status"] == "error" and "injected end_raises" in e1["error"], e1
     assert {"DRAM", "TRACE"} <= set(e1["mem"]["after_release"]), "no memory views after the failed capture"
     assert e2["status"] == "skipped" and t.closed == t.opened
+
+
+# ---------------------------------------------------------------------------- reference pairing
+
+@pytest.mark.parametrize("graph", td.GRAPHS)
+def test_reference_pairing(driver_env, monkeypatch, graph):
+    """``patch_first`` (port order != upstream order): every ``gd.compare`` pairs the port's output of a key with that
+    key's golden of the same case converted by ``to_port_order`` with the right n_special (17 for aggregator rows, 5
+    for backbone rows; camera_and_register_tokens unconverted, cut from cache_23); the eager uploads carry the converted
+    golden input of their case and the replays upload each kind's own input."""
+    monkeypatch.setattr(K, "TOKEN_ORDER", K.PATCH_FIRST)
+    order = K.PATCH_FIRST
+    calls = []
+    compare = td.gd.compare
+
+    def spy(name, got, ref, **kw):
+        calls.append((name, got, ref, kw))
+        return compare(name, got, ref, **kw)
+
+    monkeypatch.setattr(td.gd, "compare", spy)
+    t = TtnnStandIn()
+    rc, r = _main(driver_env, monkeypatch, t, ["--graph", graph, "--kind", "synthetic,real", "--S", "1,2",
+                                               "--replays", "2"])
+    assert rc == 0 and r["all_ok"] is True and r["order"] == order, r.get("error")
+    key, n = INPUT[graph]
+    names = [*CACHES, "camera_and_register_tokens"] + (["bb_norm_patch", "agg_tokens"] if graph == "bbagg" else [])
+    it = iter(calls)
+    for S in (1, 2):
+        x = {kind: T.to_port_order(_golden_tensor(kind, S, key), n, order) for kind in gio.KINDS}
+        for kind in gio.KINDS:
+            assert torch.equal(t.uploads.pop(0), x[kind]), f"eager upload {kind} S={S} is not its converted golden input"
+            for name in names:
+                got_name, got, ref, kw = next(it)
+                assert got_name == name, (got_name, name)
+                if name in CACHES:
+                    assert torch.equal(ref, T.to_port_order(_golden_tensor(kind, S, name), K.AGG_N_SPECIAL, order)), name
+                    assert torch.equal(got, torch.full(_shapes(S)[name], TAGS[name])), f"{name}: not the port's {name}"
+                elif name == "camera_and_register_tokens":
+                    assert torch.equal(ref, _golden_tensor(kind, S, name)) and kw["target_key"] == name
+                    assert torch.equal(got, torch.full(_shapes(S)[name], TAGS[CACHES[-1]])), "not cut from cache_23"
+                elif name == "bb_norm_patch":
+                    assert torch.equal(ref, T.to_port_order(_golden_tensor(kind, S, "bb_out_norm"), K.BB_N_SPECIAL, order))
+                    assert kw["rows"] == K.bb_patch_rows(order)
+                else:
+                    assert torch.equal(ref, T.to_port_order(_golden_tensor(kind, S, "agg_tokens_in"), K.AGG_N_SPECIAL,
+                                                            order))
+        assert torch.equal(t.uploads.pop(0), torch.zeros(S, {"agg": K.AGG_TOKENS, "bbagg": K.BB_TOKENS}[graph],
+                                                         K.EMBED_DIM))         # the trace's own input
+        for _ in range(2):
+            for kind in gio.KINDS:
+                assert torch.equal(t.copies.pop(0), x[kind]), f"replay upload {kind} S={S}"
+    assert next(it, None) is None and t.uploads == [] and t.copies == []
+
+
+@pytest.mark.parametrize("order", K.TOKEN_ORDERS)
+def test_load_golden_matches_golden_driver(tmp_path, monkeypatch, order):
+    """``load_golden`` == golden_driver's ``load_case_inputs`` (backbone / aggregator stages) on a temporary golden of
+    narrow tensors with row-dependent values: the same inputs and references, in port order, for both graphs."""
+    monkeypatch.setattr(K, "TOKEN_ORDER", order)
+    monkeypatch.setattr(gio, "GOLDEN_ROOT", str(tmp_path))
+    W = 3
+    for kind in gio.KINDS:
+        for S in (1, 2):
+            shapes = {"bb_tokens_in": (S, K.BB_TOKENS, W), "bb_out_norm": (S, K.BB_TOKENS, W),
+                      "bb_out_prenorm": (S, K.BB_TOKENS, W), "agg_tokens_in": (S, K.AGG_TOKENS, W),
+                      "reg2_stage_out": (S, K.AGG_TOKENS, W), "camera_and_register_tokens": (1, S, K.AGG_N_SPECIAL, W),
+                      **{k: (S, K.AGG_TOKENS, W) for k in CACHES}}
+            path = gio.case_path(kind, S, "fp32")
+            os.makedirs(os.path.dirname(path))
+            torch.save({k: _golden_tensor(kind, S, k, shape) for k, shape in shapes.items()}, path)
+    for kind in gio.KINDS:
+        for S in (1, 2):
+            agg, bb = (td.load_golden(g, kind, S, K, T) for g in ("agg", "bbagg"))
+            ga, gb = (td.gd.load_case_inputs(st, kind, S, K, T, td.gd.parse_args(["--stage", st, "--kind", kind,
+                                                                                   "--S", str(S)]))
+                      for st in ("aggregator", "backbone"))
+            assert agg["golden"] == bb["golden"] == ga.golden == gb.golden and agg["order"] == ga.order == order
+            assert torch.equal(agg["x"], ga.inputs["agg_tokens"]) and torch.equal(bb["x"], gb.inputs["bb_tokens"])
+            assert torch.equal(bb["refs"]["bb_out_norm"], gb.refs["bb_out_norm"])
+            assert torch.equal(bb["refs"]["agg_tokens_in"], ga.inputs["agg_tokens"])
+            for k in (*CACHES, "camera_and_register_tokens"):
+                assert torch.equal(agg["refs"][k], ga.refs[k]) and torch.equal(bb["refs"][k], ga.refs[k]), k
+            raw = _golden_tensor(kind, S, "agg_tokens_in", (S, K.AGG_TOKENS, W))
+            assert torch.equal(agg["x"], raw) == (order == K.SPECIAL_FIRST)     # patch_first really moves rows
 
 
 # ---------------------------------------------------------------------------- source contract
@@ -383,6 +673,7 @@ def test_driver_source_contract():
     assert port_calls.count("_capture") == 1 and port_calls.count("_release_trace") == 1, port_calls
     assert set(_attr_calls(tree, "ttnn")) <= {"open_device", "close_device", "to_device", "synchronize_device", "to_torch",
                                               "copy_host_to_device_tensor", "execute_trace"}, set(_attr_calls(tree, "ttnn"))
+
     # the capture is followed only by the live window, and the release is the finally of that same try
     def stmt_call(stmt):
         return stmt.value.func if isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Call) else None
@@ -400,11 +691,11 @@ def test_driver_source_contract():
     assert set(_attr_calls(win, "ttnn")) == {"copy_host_to_device_tensor", "execute_trace", "synchronize_device",
                                              "to_torch"}
     assert set(_attr_calls(win, "port")) == {"_read"}
-    assert set(_attr_calls(win, "gd")) == {"memory_view", "_same"}
+    assert set(_attr_calls(win, "gd")) == {"memory_view", "_same", "write_json"}
     called = {n.func.id if isinstance(n.func, ast.Name) else n.func.attr for n in _calls(win)}
     allowed = {"perf_counter", "round", "int", "bool", "all", "min", "range", "append", "items", "float", "log",
-               "equal", "_cache_metrics", "memory_view", "_same", "_read", "to_torch", "copy_host_to_device_tensor",
-               "execute_trace", "synchronize_device"}
+               "equal", "_cache_metrics", "memory_view", "_same", "write_json", "_read", "to_torch",
+               "copy_host_to_device_tensor", "execute_trace", "synchronize_device"}
     assert called <= allowed, called - allowed
     for helper in ("_cache_metrics", "_compare"):
         used = {n.func.id if isinstance(n.func, ast.Name) else n.func.attr for n in _calls(funcs[helper])}

@@ -359,10 +359,11 @@ def run_case(ctx, kind, S, data, keep) -> dict:
 
 # ============================================================================ one S: eager cases, then the trace
 
-def _live_window(ctx, S, entry, keep, call_s) -> None:
+def _live_window(ctx, S, entry, keep, call_s, report, out_path) -> None:
     """Everything that runs while the trace of S is live (design 3.4 step 6).  Device calls: copy_host_to_device_tensor,
     execute_trace, synchronize_device, to_torch (``port._read``) and get_memory_view (``gd.memory_view``) only -- no
-    graph code, no device allocation (CONTEX §10).  ``test_trace_driver_host.test_driver_source_contract`` pins it."""
+    graph code, no device allocation (CONTEX §10).  ``test_trace_driver_host.test_driver_source_contract`` pins it.
+    The JSON is rewritten before the first replay and after every round, so a run stopped by SIGTERM keeps them."""
     import torch
 
     port, ttnn, dev, kinds = ctx.port, ctx.ttnn, ctx.dev, ctx.kinds
@@ -374,6 +375,9 @@ def _live_window(ctx, S, entry, keep, call_s) -> None:
     ctx.log(f"capture S={S} {ctx.graph} end: tid {entry['tid']} {entry['capture']}")
     up, rep, disp = {k: [] for k in kinds}, {k: [] for k in kinds}, {k: [] for k in kinds}
     same_eager, same_first, first, metrics = {k: [] for k in kinds}, {k: [] for k in kinds}, {}, {}
+    entry["upload_ms_all"], entry["replay_ms_all"], entry["replay_dispatch_ms_all"] = up, rep, disp   # filled in place
+    entry["replay_identical_all"] = same_eager
+    gd.write_json(out_path, report)
     for r in range(ctx.replays):
         for kind in kinds:
             t0 = time.perf_counter()
@@ -398,11 +402,10 @@ def _live_window(ctx, S, entry, keep, call_s) -> None:
                     metrics[kind] = _cache_metrics(ctx, S, raw, keep[kind]["refs"])
             same_first[kind].append(gd._same(raw, first[kind]))
             raw = None
-    entry["upload_ms_all"], entry["replay_ms_all"], entry["replay_dispatch_ms_all"] = up, rep, disp
+        gd.write_json(out_path, report)
     entry["replay_ms"] = {k: min(v) for k, v in rep.items()}
     entry["replay_identical"] = {k: bool(all(v)) for k, v in same_eager.items()}
     entry["replay_repeat_identical"] = {k: bool(all(v)) for k, v in same_first.items()}
-    entry["replay_identical_all"] = same_eager
     if metrics:
         entry["replay_metrics"] = metrics
     entry["trace_input_intact"] = bool(torch.equal(ttnn.to_torch(tr["in"]).float(), keep[kinds[-1]]["x"]))
@@ -450,7 +453,7 @@ def run_S(ctx, S, cases, report, out_path) -> dict:
         t_call = time.perf_counter()
         try:
             port._capture(S, graph=ctx.graph)
-            _live_window(ctx, S, entry, keep, time.perf_counter() - t_call)
+            _live_window(ctx, S, entry, keep, time.perf_counter() - t_call, report, out_path)
         finally:
             try:
                 port._release_trace(S)

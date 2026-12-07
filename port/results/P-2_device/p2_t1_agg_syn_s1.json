@@ -1,0 +1,694 @@
+{
+ "schema": "p2-trace/1",
+ "graph": "agg",
+ "argv": [
+  "~/tt-vggt-omega/port/device/trace_driver.py",
+  "--graph",
+  "agg",
+  "--kind",
+  "synthetic",
+  "--S",
+  "1",
+  "--impl-sha256",
+  "848c7e9a78d79fbd"
+ ],
+ "start": "2026-12-07T20:09:40+0900",
+ "end": "2026-12-07T20:09:56+0900",
+ "exit_code": 0,
+ "interrupted": false,
+ "all_ok": true,
+ "git": {
+  "head": "8a504f925665467158fc5e2b0e0350cc3e8a4675",
+  "dirty_tracked": [
+   " M port/results/P-2_device/events.log"
+  ]
+ },
+ "env": {
+  "BOARD_LOCK_PID": "51479",
+  "BOARD_LOGS": "~/tt-vggt-omega/port/results/P-2_device",
+  "BOARD_RUN_NAME": "p2_t1_agg_syn_s1",
+  "TT_DEVICE_ID": "0",
+  "TT_METAL_HOME": "~/tt-metal",
+  "TT_METAL_RUNTIME_ROOT": "~/tt-metal",
+  "TT_WEIGHTS_REVISION": "860abec7937da0a4c03c41d3c269c366e82abdf9"
+ },
+ "host": {
+  "cpu_count": 24,
+  "loadavg_start": [
+   0.41845703125,
+   6.19482421875,
+   8.18701171875
+  ],
+  "gpu_compute_apps": []
+ },
+ "phases_s": {
+  "golden_load": 0.068,
+  "model_load": 9.224,
+  "import": 1.872,
+  "open_device": 0.349,
+  "upload_weights": 1.444,
+  "close_device": 0.002
+ },
+ "replays": 5,
+ "mem": {
+  "after_open": {
+   "DRAM": {
+    "num_banks": 8,
+    "total_bytes_per_bank": 4071014784,
+    "allocated_bytes_per_bank": 0,
+    "free_bytes_per_bank": 4071014784,
+    "largest_free_block_bytes_per_bank": 4071014784
+   },
+   "L1": {
+    "num_banks": 110,
+    "total_bytes_per_bank": 1395840,
+    "allocated_bytes_per_bank": 0,
+    "free_bytes_per_bank": 1395840,
+    "largest_free_block_bytes_per_bank": 1395840
+   },
+   "L1_SMALL": {
+    "num_banks": 110,
+    "total_bytes_per_bank": 65536,
+    "allocated_bytes_per_bank": 0,
+    "free_bytes_per_bank": 65536,
+    "largest_free_block_bytes_per_bank": 65536
+   },
+   "TRACE": {
+    "num_banks": 8,
+    "total_bytes_per_bank": 201326592,
+    "allocated_bytes_per_bank": 0,
+    "free_bytes_per_bank": 201326592,
+    "largest_free_block_bytes_per_bank": 201326592
+   }
+  },
+  "after_weights": {
+   "DRAM": {
+    "num_banks": 8,
+    "total_bytes_per_bank": 4071014784,
+    "allocated_bytes_per_bank": 156131328,
+    "free_bytes_per_bank": 3914883456,
+    "largest_free_block_bytes_per_bank": 3914883456
+   }
+  },
+  "weights_mib_per_bank": 148.8984375
+ },
+ "cases": [
+  {
+   "kind": "synthetic",
+   "S": 1,
+   "golden": "~/tt-vggt-omega/golden/synthetic/S1/fp32.pt",
+   "status": "pass",
+   "first_call_s": 0.341,
+   "same_as_run_stage": true,
+   "loadavg": [
+    2.32,
+    6.33,
+    8.2
+   ],
+   "gpu_compute_apps": [],
+   "timing_valid": true,
+   "eager_ms_all": [
+    60.7755,
+    60.5763,
+    60.5723
+   ],
+   "dispatch_ms_all": [
+    59.3157,
+    59.1178,
+    59.1339
+   ],
+   "eager_ms": 60.5723,
+   "breakdown_ms": {
+    "frame": 38.2854,
+    "global": 27.741,
+    "register": 7.6553,
+    "glue": 2.6087,
+    "instr_total_all": [
+     76.3558,
+     76.4076,
+     76.2905
+    ]
+   },
+   "sync_overhead_ms": 15.7182,
+   "repeat_identical": true,
+   "repeat_identical_all": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "input_intact": true,
+   "metrics": {
+    "cache_04": {
+     "shape": [
+      1,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      1,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.0001791419882884,
+     "pcc64": 0.99999541099007,
+     "max_abs_diff": 0.19708633422851562,
+     "max_abs_ref": 63.04685974121094,
+     "rel": 0.0031260293539995144,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "cache_11": {
+     "shape": [
+      1,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      1,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.0001046088494119,
+     "pcc64": 0.9999817979972411,
+     "max_abs_diff": 0.20341110229492188,
+     "max_abs_ref": 54.629661560058594,
+     "rel": 0.0037234552894181193,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "cache_17": {
+     "shape": [
+      1,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      1,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 0.9999957901486239,
+     "pcc64": 0.9999368560286676,
+     "max_abs_diff": 0.3222084045410156,
+     "max_abs_ref": 57.366580963134766,
+     "rel": 0.005616656930418688,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "cache_23": {
+     "shape": [
+      1,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      1,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.000204164491129,
+     "pcc64": 0.9999917369744655,
+     "max_abs_diff": 0.39215850830078125,
+     "max_abs_ref": 208.61671447753906,
+     "rel": 0.001879803875173211,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "camera_and_register_tokens": {
+     "shape": [
+      1,
+      1,
+      17,
+      2048
+     ],
+     "ref_shape": [
+      1,
+      1,
+      17,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 0.9999952288049111,
+     "pcc64": 0.9999943408652429,
+     "max_abs_diff": 0.3383617401123047,
+     "max_abs_ref": 208.61671447753906,
+     "rel": 0.001621930155307545,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "target_pcc64": 0.9999952034843005,
+     "target_ok": false,
+     "target_scope": "agg: golden aggregator input",
+     "checked": true
+    }
+   },
+   "checks": [
+    {
+     "name": "cache_04.shape",
+     "value": [
+      1,
+      689,
+      2048
+     ],
+     "threshold": [
+      1,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_04.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_04.pcc",
+     "value": {
+      "pcc": 1.0001791419882884,
+      "pcc64": 0.99999541099007
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_11.shape",
+     "value": [
+      1,
+      689,
+      2048
+     ],
+     "threshold": [
+      1,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_11.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_11.pcc",
+     "value": {
+      "pcc": 1.0001046088494119,
+      "pcc64": 0.9999817979972411
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_17.shape",
+     "value": [
+      1,
+      689,
+      2048
+     ],
+     "threshold": [
+      1,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_17.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_17.pcc",
+     "value": {
+      "pcc": 0.9999957901486239,
+      "pcc64": 0.9999368560286676
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_23.shape",
+     "value": [
+      1,
+      689,
+      2048
+     ],
+     "threshold": [
+      1,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_23.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_23.pcc",
+     "value": {
+      "pcc": 1.000204164491129,
+      "pcc64": 0.9999917369744655
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "camera_and_register_tokens.shape",
+     "value": [
+      1,
+      1,
+      17,
+      2048
+     ],
+     "threshold": [
+      1,
+      1,
+      17,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "camera_and_register_tokens.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "camera_and_register_tokens.pcc",
+     "value": {
+      "pcc": 0.9999952288049111,
+      "pcc64": 0.9999943408652429
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "repeat_identical",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "input_intact",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    }
+   ],
+   "fail_reasons": []
+  }
+ ],
+ "traces": [
+  {
+   "S": 1,
+   "graph": "agg",
+   "status": "pass",
+   "kinds": [
+    "synthetic"
+   ],
+   "mem": {
+    "before": {
+     "num_banks": 8,
+     "total_bytes_per_bank": 4071014784,
+     "allocated_bytes_per_bank": 156131328,
+     "free_bytes_per_bank": 3914883456,
+     "largest_free_block_bytes_per_bank": 3914883456
+    },
+    "after_eager": {
+     "num_banks": 8,
+     "total_bytes_per_bank": 4071014784,
+     "allocated_bytes_per_bank": 156256256,
+     "free_bytes_per_bank": 3914758528,
+     "largest_free_block_bytes_per_bank": 3914758528
+    },
+    "trace_live": {
+     "DRAM": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 4071014784,
+      "allocated_bytes_per_bank": 159496192,
+      "free_bytes_per_bank": 3911518592,
+      "largest_free_block_bytes_per_bank": 3910437248
+     },
+     "L1": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 1395840,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 1395840,
+      "largest_free_block_bytes_per_bank": 1395840
+     },
+     "L1_SMALL": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 65536,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 65536,
+      "largest_free_block_bytes_per_bank": 65536
+     },
+     "TRACE": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 201326592,
+      "allocated_bytes_per_bank": 1187840,
+      "free_bytes_per_bank": 200138752,
+      "largest_free_block_bytes_per_bank": 200138752
+     }
+    },
+    "after_replays": {
+     "num_banks": 8,
+     "total_bytes_per_bank": 4071014784,
+     "allocated_bytes_per_bank": 159496192,
+     "free_bytes_per_bank": 3911518592,
+     "largest_free_block_bytes_per_bank": 3910437248
+    },
+    "after_release": {
+     "DRAM": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 4071014784,
+      "allocated_bytes_per_bank": 156256256,
+      "free_bytes_per_bank": 3914758528,
+      "largest_free_block_bytes_per_bank": 3914758528
+     },
+     "L1": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 1395840,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 1395840,
+      "largest_free_block_bytes_per_bank": 1395840
+     },
+     "L1_SMALL": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 65536,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 65536,
+      "largest_free_block_bytes_per_bank": 65536
+     },
+     "TRACE": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 201326592,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 201326592,
+      "largest_free_block_bytes_per_bank": 201326592
+     }
+    },
+    "trace_bytes_per_bank": 1187840,
+    "trace_live_extra_dram_per_bank": 3239936,
+    "leak_bytes_per_bank": 0
+   },
+   "capture": {
+    "warm_s": 0.0629,
+    "begin_end_s": 0.0651,
+    "sync_s": 0.0,
+    "total_s": 0.1301,
+    "call_s": 0.1301
+   },
+   "tid": 0,
+   "upload_ms_all": {
+    "synthetic": [
+     0.3455,
+     0.3251,
+     0.3346,
+     0.3839,
+     0.4239
+    ]
+   },
+   "replay_ms_all": {
+    "synthetic": [
+     58.9387,
+     58.9657,
+     58.9342,
+     58.9716,
+     58.9553
+    ]
+   },
+   "replay_dispatch_ms_all": {
+    "synthetic": [
+     0.0073,
+     0.0104,
+     0.0106,
+     0.0117,
+     0.0201
+    ]
+   },
+   "replay_ms": {
+    "synthetic": 58.9342
+   },
+   "replay_identical": {
+    "synthetic": true
+   },
+   "replay_repeat_identical": {
+    "synthetic": true
+   },
+   "replay_identical_all": {
+    "synthetic": [
+     true,
+     true,
+     true,
+     true,
+     true
+    ]
+   },
+   "trace_input_intact": true,
+   "checks": [
+    {
+     "name": "trace.captured",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "replay_identical.synthetic",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "replay_repeat_identical.synthetic",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "trace_input_intact",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    }
+   ],
+   "fail_reasons": []
+  }
+ ],
+ "order": "special_first",
+ "stage1": {
+  "label": "user (port/stage1/RESULT.md)",
+  "path": "port/stage1/user_impl.py",
+  "sha256": "848c7e9a78d79fbd079a1b82fada80e10895d2ec210614c5868f20e58f0edc69",
+  "mtime": 1796635248.1709335
+ },
+ "targets_pcc64": {
+  "pose_enc": 0.9999960748470853,
+  "depth": 0.9988832510687939,
+  "depth_conf": 0.9996969706292793,
+  "camera_and_register_tokens": 0.9999952034843005
+ },
+ "ckpt": {
+  "path": "~/tt-vggt-omega/weights/vggt_omega_1b_416_reproduce.pt",
+  "size": 4576703488,
+  "mtime": 1796498077.7329767
+ },
+ "device": {
+  "arch": "Arch.BLACKHOLE",
+  "grid": [
+   11,
+   10
+  ],
+  "l1_small_size": 65536,
+  "trace_region_size": 1610612736
+ },
+ "parts": [
+  "aggregator"
+ ],
+ "knobs": {
+  "trace": "multi",
+  "attn": "matmul",
+  "matmul": "linear",
+  "softmax": "legacy",
+  "camera": "device",
+  "input": "rowmajor",
+  "gather": "matmul",
+  "interp": "exact",
+  "ln32": "kernel",
+  "prelude": "bf16",
+  "reshape": "rm",
+  "oc2_fp32": false,
+  "mm_blocks": [
+   8,
+   4,
+   4,
+   2,
+   2
+  ],
+  "sdpa_chunks": [
+   128,
+   256
+  ],
+  "large_softmax_n": 4000
+ },
+ "released": 4
+}

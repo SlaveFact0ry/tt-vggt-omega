@@ -18,3 +18,15 @@
 2026-12-06 21:18:38 [p2_r3_agg] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=51.2 aiclk= 800 power= 20.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
 2026-12-06 21:18:38 [p2_r3_agg] program pid 76179 (group 76179), limit 1800s: port/device/golden_driver.py --stage aggregator --kind synthetic,real --S 1,2,3,4
 2026-12-06 21:19:28 [p2_r3_agg] program exit rc=0 after 50s (log ~/tt-vggt-omega/port/results/P-2_device/p2_r3_agg.log)
+2026-12-07 20:09:33 [p2_t0_help] lock taken: owner=agent-P2 pid=51360 start=2026-12-07T20:09:33+09:00 cmd=port/device/trace_driver.py --help
+2026-12-07 20:09:33 [p2_t0_help] snapshot files stored with the identifier fields redacted (ttsmi.json: 7 field(s) redacted ttsmi.err: 0 field(s) redacted check.txt: 0 field(s) redacted)
+2026-12-07 20:09:33 [p2_t0_help] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=48.0 aiclk= 800 power= 19.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-07 20:09:33 [p2_t0_help] program pid 51409 (group 51409), limit 120s: port/device/trace_driver.py --help
+2026-12-07 20:09:35 [p2_t0_help] program exit rc=0 after 2s (log ~/tt-vggt-omega/port/results/P-2_device/p2_t0_help.log)
+2026-12-07 20:09:35 [p2_t0_help] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 1 of 5 file(s) rewritten
+2026-12-07 20:09:40 [p2_t1_agg_syn_s1] lock taken: owner=agent-P2 pid=51479 start=2026-12-07T20:09:40+09:00 cmd=port/device/trace_driver.py --graph agg --kind synthetic --S 1 --impl-sha256 848c7e9a78d79fbd
+2026-12-07 20:09:40 [p2_t1_agg_syn_s1] snapshot files stored with the identifier fields redacted (ttsmi.json: 7 field(s) redacted ttsmi.err: 0 field(s) redacted check.txt: 0 field(s) redacted)
+2026-12-07 20:09:40 [p2_t1_agg_syn_s1] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=48.1 aiclk= 800 power= 19.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-07 20:09:40 [p2_t1_agg_syn_s1] program pid 51544 (group 51544), limit 900s: port/device/trace_driver.py --graph agg --kind synthetic --S 1 --impl-sha256 848c7e9a78d79fbd
+2026-12-07 20:09:58 [p2_t1_agg_syn_s1] program exit rc=0 after 18s (log ~/tt-vggt-omega/port/results/P-2_device/p2_t1_agg_syn_s1.log)
+2026-12-07 20:09:59 [p2_t1_agg_syn_s1] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 3 of 6 file(s) rewritten

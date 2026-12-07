@@ -1012,14 +1012,19 @@ class TtVggtOmega:
             x = ttnn.clone(x_in)  # the trace must not free its persistent input
         return x
 
+    def _refuse_eager_while_live(self) -> None:
+        """No eager graph run -- and none of its allocations -- while any trace is live; only a capture may run
+        the graph then (CONTEX §10)."""
+        if self._traces and not self._capturing:
+            raise RuntimeError(f"eager graph run while trace(s) {sorted(self._traces)} are live: "
+                               "release them first (CONTEX §10)")
+
     def _trunk(self, x_in, S: int, *, start: str) -> List[Any]:
         """Persistent device input -> the 4 ``(S, 689, 2C)`` fp32 aggregator concats (CACHE_LAYERS order).
         ``start="backbone"``: backbone tokens ``(S, 677, C)`` -> tilize -> backbone -> assemble -> aggregator;
         ``start="aggregator"``: aggregator tokens ``(S, 689, C)`` -> tilize -> aggregator.  Refuses to run
         eagerly while any trace is live (only a capture may run it then)."""
-        if self._traces and not self._capturing:
-            raise RuntimeError(f"eager graph run while trace(s) {sorted(self._traces)} are live: "
-                               "release them first (CONTEX §10)")
+        self._refuse_eager_while_live()
         if start not in ("backbone", "aggregator"):
             raise ValueError(f"_trunk start {start!r}; expected 'backbone' or 'aggregator'")
         self._stage_t0 = time.perf_counter()
@@ -1121,6 +1126,7 @@ class TtVggtOmega:
         """Run the device graph eagerly once at S: compiles every program, builds ttnn's reshape
         lookup tables and the per-S prepared conv weights -- all allocations that must exist
         BEFORE any trace is captured (tt-metal TraceCorrectness: later allocations are unsafe)."""
+        self._refuse_eager_while_live()        # before _prepare / to_device allocate anything
         ttnn = self.ttnn
         t0 = time.perf_counter()
         self._prepare(S)

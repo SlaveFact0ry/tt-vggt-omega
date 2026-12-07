@@ -290,14 +290,23 @@ def test_no_eager_graph_while_trace_live(fresh_port, graph):
     x = _input(port, graph, 1)
     xb = _input(port, "full", 1)
     agg_in = {"agg_tokens": torch.zeros(1, K.AGG_TOKENS, K.EMBED_DIM)}
-    port._capture(1, graph=graph)
-    n0 = len(fake.Stats.launches)
-    for name, call in (("graph entry", lambda: fn(x, 1)), ("_graph", lambda: port._graph(xb, 1)),
-                       ("_eager_warm", lambda: port._eager_warm(1)),
-                       ("run_stage", lambda: port.run_stage("aggregator", agg_in, 1))):
+
+    def refused(name, call):
+        """``call`` raises "live" before it launches, allocates (device buffers, per-S constants) or frees."""
+        state = (len(fake.Stats.launches), len(fake.Stats.buffers), fake.Stats.live(),
+                 {S: c["special"] for S, c in port._per_s.items()}, sorted(port._traces))
         with pytest.raises(RuntimeError, match="live"):
             call()
-        assert fake.Stats.launches[n0:] == [], f"{name} launched device ops while a trace was live"
+        after = (len(fake.Stats.launches), len(fake.Stats.buffers), fake.Stats.live(),
+                 {S: c["special"] for S, c in port._per_s.items()}, sorted(port._traces))
+        assert after == state, f"{name} launched, allocated or freed device state while a trace was live"
+
+    port._capture(1, graph=graph)
+    assert 2 not in port._per_s
+    refused("graph entry", lambda: fn(x, 1))
+    refused("_graph", lambda: port._graph(xb, 1))
+    refused("_eager_warm", lambda: port._eager_warm(2))          # S=2 never prepared: no constants upload either
+    refused("run_stage", lambda: port.run_stage("aggregator", agg_in, 1))
     port._release_trace(1)
     port._free(*port._flat_outs(fn(x, 1)))
     port._free(*port._flat_outs(port._graph(xb, 1)))
@@ -305,11 +314,8 @@ def test_no_eager_graph_while_trace_live(fresh_port, graph):
     port.run_stage("aggregator", agg_in, 1)
     if graph == "full":
         port.warm((1,))
-        assert sorted(port._traces) == [1]
-        n0 = len(fake.Stats.launches)
-        with pytest.raises(RuntimeError, match="live"):
-            port.warm((2,))                       # a second warm() refuses instead of running eagerly
-        assert fake.Stats.launches[n0:] == [] and sorted(port._traces) == [1]
+        assert sorted(port._traces) == [1] and 2 not in port._per_s
+        refused("a second warm()", lambda: port.warm((2,)))        # refuses instead of warming S=2 eagerly
     port.release()
     assert fake.Stats.trace_ops == {}
 

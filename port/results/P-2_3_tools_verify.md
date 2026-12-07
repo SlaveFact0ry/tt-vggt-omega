@@ -189,3 +189,71 @@
 - 읽지 않은 것: `_backbone`, `_aggregator`, `_block`, `_attention` 안쪽(이 검토는 트레이스 창과 드라이버에 한정). 설계가 "읽음"이라 적은 캡처 안 호스트 입출력 부재도 이번에 다시 읽지 않았습니다. 호스트 `numeric` 테스트는 공식 확인이며 정밀도 예측이 아닙니다.
 - 지표 짝짓기와 시간 창은 호스트에서 코드를 읽고 실제 골든 로더 비교만 했습니다(발견 4, 5의 테스트 구멍 때문에 자동 보증은 없음).
 - 변형 시험은 새 테스트 2개 파일만 대상으로 했습니다. 기존 테스트가 잡을 수 있는 변형이 있는지는 보지 않았습니다.
+
+## 수정분 재검토 (8a504f9 → 작업 트리)
+
+검증일: 2026-12-07. 대상: `git diff 8a504f9 -- models/ port/device/`(클래스 +8/-3, 드라이버 +8/-5, 테스트 두 파일). 보드와 실제 `ttnn`은 쓰지 않았고 변형은 스크래치 복사본에서만 돌렸습니다. `port/LOG.md`와 `port/results/P-2_device/events.log`를 뺀 추적 파일 중 바뀐 것은 위 네 개뿐입니다(`git diff --name-only`).
+
+### 결과 요약
+
+- 막힘 없음, 고칠 것 없음, 참고 2건. 이전 고칠 것 5건은 모두 해결되었습니다.
+- 테스트: 전체 354 passed(272.4초). stage-1 구현 실행 33 passed, skip 0(111.6초). 전체 그래프 고정 해시/`trace_ops` 테스트 9개 통과(전체 실행에 포함).
+- 이 작업 트리로 넓은 실행(S=1..4 두 입력, 이어서 `bbagg`)을 위해 보드를 열어도 됩니다.
+
+### 1. 이전 발견 5건
+
+| # | 상태 | 근거 |
+| --- | --- | --- |
+| 1 `_eager_warm` | 해결 | `ttnn_vggt_omega.py` `_eager_warm` 첫 문장이 `_refuse_eager_while_live()`이고 `_prepare`/`to_device`보다 앞입니다. 조건과 메시지는 이전 `_trunk`의 것과 같습니다. 테스트는 런치, 버퍼, `Stats.live()`, S별 상수, 살아 있는 트레이스가 거부 호출로 바뀌지 않음을 단언합니다. 변형 N2(거부를 `_prepare` 뒤로)가 `test_no_eager_graph_while_trace_live` 3개에 걸립니다 |
+| 2 판정 검사 3개 | 해결 | 새 테스트 `test_eager_repeat_mismatch_fails`, `test_eager_input_changed_fails`, `test_trace_input_changed_fails`가 각각 M14, M15, M18을 잡고, M22는 `test_happy_path`/`test_reference_pairing`이 잡습니다 |
+| 3 정리 순서 | 해결 | `_assert_cleanup`이 SEQ에서 `release`(SIG_IGN 상태)가 `close`(트레이스 없음)보다 앞임을 단언합니다. M12가 16개에 걸립니다 |
+| 4 측정 창 | 해결 | `_assert_windows`가 창 순서를 단언합니다. M34, M35, M36, M43 모두 잡힘 |
+| 5 지표 짝짓기/순서 | 해결 | `test_reference_pairing[agg|bbagg]`(patch_first, 행 의존 골든)와 `test_load_golden_matches_golden_driver[order]`. M41, M42, M44 모두 잡힘 |
+
+### 2. 드라이버 델타
+
+- 라이브 창 안의 새 문장은 `gd.write_json(out_path, report)` 두 곳(재생 루프 앞 한 번, 매 라운드 끝)과 결과 딕셔너리를 항목에 미리 붙이는 대입뿐입니다. `write_json`은 `open`/`json.dump`/`fsync`/`os.replace`이고 장치 API를 부르지 않습니다.
+- 쓰기가 예외(예: 디스크 가득)를 내면 `_live_window`가 예외로 나가고 `run_S`의 안쪽 `finally`가 `_release_trace`를 실행합니다. 그 뒤 `except Exception`이 오류로 기록하고, 바깥 `finally`의 `write_json`이 다시 실패하면 예외가 `main`의 `except Exception`(rc 3)으로 올라가며 정리(SIG_IGN, `release`, `close_device`)가 실행됩니다. 트레이스는 해제되고 장치는 닫힙니다.
+- 타이밍 문장은 8a504f9와 같습니다(diff에 타이밍 줄 변경 없음). 쓰기는 라운드의 모든 kind 루프가 끝난 뒤이고 다음 라운드 첫 업로드 `t0`보다 앞이라 업로드 창, 재생 창 모두 밖입니다. 변형 N1(재생 창 안), N1b(업로드 창 안)이 `test_happy_path`에 걸립니다.
+- 정상 경로의 최종 JSON 내용은 같습니다(딕셔너리를 일찍 붙이고 제자리에서 채울 뿐이고 키 순서만 달라짐). `replay_identical_all`도 같은 객체입니다.
+
+### 3. 클래스 델타
+
+- 거부 조건과 메시지가 동일하고 `_trunk`와 `_eager_warm`만 부릅니다. 다른 흐름은 바뀌지 않았습니다. 전체 그래프 고정 테스트가 통과합니다.
+
+### 4. 변형(작업 트리 기준 직접 재생성, 새 테스트 75개)
+
+| 변형 | 결과 | 잡은 테스트 |
+| --- | --- | --- |
+| M12 `close_device`가 `release` 앞 | 잡힘(16) | `test_happy_path`, `test_interrupt_paths` 등 |
+| M14 `repeat_identical` 검사 삭제 | 잡힘(1) | `test_eager_repeat_mismatch_fails` |
+| M15 `input_intact` 삭제 | 잡힘(1) | `test_eager_input_changed_fails` |
+| M18 `trace_input_intact` 삭제 | 잡힘(1) | `test_trace_input_changed_fails` |
+| M22 엉뚱한 kind와 비교 | 잡힘(4) | `test_happy_path`, `test_reference_pairing` |
+| M34 재생 창에 읽기 | 잡힘(2) | `test_happy_path[agg/bbagg]` |
+| M35 `blocking=True` | 잡힘(2) | 같음 |
+| M36 재생 뒤 sync 삭제 | 잡힘(2) | 같음 |
+| M41 참조 고정 | 잡힘(2) | `test_reference_pairing` |
+| M42 엉뚱한 캐시에서 자르기 | 잡힘(2) | 같음 |
+| M43 즉시 실행 창에 읽기 | 잡힘(3) | `test_happy_path`, `test_eager_repeat_mismatch_fails` |
+| M44 `to_port_order` 생략 | 잡힘(2) | `test_reference_pairing`, `test_load_golden_matches_golden_driver` |
+| N1 `write_json`을 재생 창 안으로 | 잡힘(2) | `test_happy_path` |
+| N1b `write_json`을 업로드 창 안으로 | 잡힘(2) | 같음 |
+| N2 `_eager_warm`이 `_prepare` 뒤에 거부 | 잡힘(3) | `test_no_eager_graph_while_trace_live` |
+| N3 첫 재생 앞 쓰기 삭제 | 잡힘(2) | `test_happy_path` |
+| N4 라운드 사이 쓰기 삭제 | 잡힘(2) | 같음 |
+
+17개 모두 잡혔습니다(이전 12개 통과가 0으로).
+
+### 5. 새 테스트의 결합과 공허 통과
+
+- 보조 함수는 정상 경로에서 실제로 돕니다. `test_happy_path`가 `_assert_cleanup()`과 `_assert_windows(n_eager=24, n_replays=12)`를 부르고, 두 함수가 먼저 개수(`len(eager)`, `len(replays)`)를 단언하므로 SEQ가 비어 있거나 스파이가 설치되지 않으면 실패합니다(공허 통과 불가). 위 변형이 같은 보조 함수로 실제로 실패하는 것이 그 증거입니다.
+- 결합: 창 단언은 드라이버 함수 이름 `_eager_run`, `_live_window`와 `sys._getframe` 호출자 이름에 의존합니다. 이름을 바꾸면 테스트가 조용히 통과하지 않고 개수 단언으로 실패합니다. 안전한 방향의 결합이고 `참고`입니다(함수 이름 변경 시 상수 `WINDOWS`를 같이 고칠 것).
+
+### 판정
+
+- 막힘 0, 고칠 것 0, 참고 2(이름 결합, 그리고 라운드 끝 쓰기가 디스크 오류에서 rc 3으로 끝나는 것은 의도된 안전 방향). 보드를 열어도 됩니다.
+
+### 검증하지 못한 것
+
+- 보드에서만 아는 것은 앞 절과 같습니다. 첫 실행(agg, synthetic, S=1)이 보드에서 통과한 사실은 이 검토가 아니라 보고에 근거합니다.
