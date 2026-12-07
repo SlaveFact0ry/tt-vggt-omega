@@ -1,0 +1,42 @@
+[stage1] pid 9063 prctl(PR_SET_PTRACER_ANY) -> 0
+2026-12-07 18:23:06.030 | DEBUG    | ttnn:<module>:78 - Initial ttnn.CONFIG:
+Config{cache_path=~/.cache/ttnn,model_cache_path=~/.cache/ttnn/models,tmp_dir=/tmp/ttnn,enable_model_cache=false,enable_fast_runtime_mode=true,validate_program_args=false,throw_exception_on_fallback=false,enable_logging=false,enable_graph_report=false,enable_graph_python_stack_traces=false,enable_detailed_buffer_report=false,enable_detailed_tensor_report=false,enable_comparison_mode=false,comparison_mode_should_raise_exception=false,comparison_mode_pcc=0.9999,root_report_path=generated/ttnn/reports,report_name=std::nullopt,std::nullopt}
+2026-12-07 18:23:06.181 | info     |          Device | Opening user mode device driver (tt_cluster.cpp:227)
+2026-12-07 18:23:06.181 | info     |             UMD | Cluster constructor started. (cluster.cpp:389)
+2026-12-07 18:23:06.181 | info     |             UMD | Creating TopologyDiscovery for architecture: blackhole (topology_discovery.cpp:96)
+2026-12-07 18:23:06.181 | info     |             UMD | Starting topology discovery. (topology_discovery.cpp:115)
+2026-12-07 18:23:06.184 | info     |             UMD | Established firmware bundle version: 19.11.0 (topology_discovery.cpp:575)
+2026-12-07 18:23:06.184 | info     |             UMD | Completed topology discovery. (topology_discovery.cpp:119)
+2026-12-07 18:23:06.200 | info     |             UMD | Opening local chip ids/PCIe ids: {0}/[0] and remote chip ids {} (cluster.cpp:173)
+2026-12-07 18:23:06.200 | info     |             UMD | IOMMU: disabled (cluster.cpp:147)
+2026-12-07 18:23:06.200 | info     |             UMD | KMD version: 2.9.0 (cluster.cpp:150)
+2026-12-07 18:23:06.200 | info     |             UMD | Cluster constructor completed. (cluster.cpp:648)
+2026-12-07 18:23:06.201 | info     |             UMD | Starting devices in cluster (cluster.cpp:1188)
+2026-12-07 18:23:06.268 | info     |             UMD | Starting devices in cluster completed. (cluster.cpp:1196)
+2026-12-07 18:23:06.415 | info     |     Distributed | Using auto discovery to generate mesh graph. (metal_env.cpp:424)
+2026-12-07 18:23:06.415 | info     |     Distributed | Constructing control plane using auto-discovery (no mesh graph descriptor). (metal_env.cpp:486)
+2026-12-07 18:23:06.415 | warning  |          Always | Unknown motherboard 'X570 AORUS PRO' for chip_id=0 (bus_id=0x8) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:119)
+2026-12-07 18:23:06.415 | info     |          Fabric | Logical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {0:1} (topology_mapper_utils.cpp:3341)
+2026-12-07 18:23:06.415 | info     |          Fabric | Physical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {0:1} (topology_mapper_utils.cpp:3349)
+[stage1] device open: arch Arch.BLACKHOLE
+[stage1] S=1 eager: min 0.255 ms [0.2732, 0.2548, 0.2625] | pcc 1.0000252225804223 pcc64 1.000000000000005 max_abs 0.0 bit_exact True patch_rows_exact None repeat_identical True input_intact True
+[stage1] S=1 trace: replay min 0.154 ms [0.1612, 0.1552, 0.1559, 0.1557, 0.1538] identical to eager True
+[stage1] S=2 eager: min 0.269 ms [0.269, 0.2697, 0.2686] | pcc 1.0000596515507298 pcc64 0.999999999999992 max_abs 0.0 bit_exact True patch_rows_exact None repeat_identical True input_intact True
+[stage1] S=2 trace: replay min 0.201 ms [0.2054, 0.2032, 0.2013, 0.2008, 0.2026] identical to eager True
+[stage1] S=3 eager: min 0.313 ms [0.3359, 0.3153, 0.3131] | pcc 1.0000984323046163 pcc64 0.9999999999999996 max_abs 0.0 bit_exact True patch_rows_exact None repeat_identical True input_intact True
+[stage1] S=3 trace: replay min 0.243 ms [0.2452, 0.2457, 0.2472, 0.2431, 0.2459] identical to eager True
+[stage1] S=4 eager: min 0.371 ms [0.4182, 0.378, 0.3713] | pcc 1.0001492930919529 pcc64 0.9999999999999885 max_abs 0.0 bit_exact True patch_rows_exact None repeat_identical True input_intact True
+[stage1] S=4 trace: replay min 0.309 ms [0.3112, 0.3093, 0.3116, 0.3114, 0.3094] identical to eager True
+[stage1] device closed
+[stage1] wrote ~/tt-vggt-omega/port/stage1/logs/pf_assemble_user.json
+[stage1] summary S=1: ok True pcc 1.0000252225804223 pcc64 1.000000000000005 bit_exact True eager_ms 0.2547640001466789 trace captured replay_ms 0.15382199990199297
+[stage1] summary S=2: ok True pcc 1.0000596515507298 pcc64 0.999999999999992 bit_exact True eager_ms 0.26862400000027264 trace captured replay_ms 0.20081299999219482
+[stage1] summary S=3: ok True pcc 1.0000984323046163 pcc64 0.9999999999999996 bit_exact True eager_ms 0.3130840000267199 trace captured replay_ms 0.24310400021931855
+[stage1] summary S=4: ok True pcc 1.0001492930919529 pcc64 0.9999999999999885 bit_exact True eager_ms 0.3713349997269688 trace captured replay_ms 0.30930400043871487
+2026-12-07 18:23:07.260 | info     |    BuildKernels | JIT cache stats: 20/20 hits (100.0%) [20 cached, 42 build-once dedup, 0 merged artifacts, 0 merged genfiles] (build_cache_telemetry.cpp:207)
+2026-12-07 18:23:07.260 | info     |    BuildKernels | JIT telemetry: 3 registered TelemetryTokens (build_cache_telemetry.cpp:230)
+2026-12-07 18:23:07.263 | info     |          Device | Closing user mode device drivers (tt_cluster.cpp:547)
+2026-12-07 18:23:07.263 | info     |             UMD | Closing devices in cluster (cluster.cpp:1201)
+2026-12-07 18:23:07.439 | info     |             UMD | Closing devices in cluster completed. (cluster.cpp:1210)
+2026-12-07 18:23:07.439 | info     |             UMD | Cluster destructor started. (cluster.cpp:916)
+2026-12-07 18:23:07.439 | info     |             UMD | Cluster destructor completed. (cluster.cpp:919)

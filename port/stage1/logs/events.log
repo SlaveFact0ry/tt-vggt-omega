@@ -12,3 +12,27 @@
 2026-12-06 23:52:30 [p1_wrapper_check2] program pid 156333 (pid 156333), limit 120s: port/stage1/harness.py --help
 2026-12-06 23:52:30 [p1_wrapper_check2] program exit rc=0 after 0s (log ~/tt-vggt-omega/port/stage1/logs/p1_wrapper_check2.log)
 2026-12-06 23:52:30 [p1_wrapper_check2] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 1 of 5 file(s) rewritten
+2026-12-07 18:21:57 [asm_sf] lock taken: owner=user pid=8525 start=2026-12-07T18:21:57+09:00 cmd=port/stage1/harness.py --stage assemble --kind real --impl user --trace --tag sf
+2026-12-07 18:21:57 [asm_sf] snapshot files stored with the identifier fields redacted (ttsmi.json: 7 field(s) redacted ttsmi.err: 0 field(s) redacted check.txt: 0 field(s) redacted)
+2026-12-07 18:21:57 [asm_sf] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=47.6 aiclk= 800 power= 20.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-07 18:21:57 [asm_sf] program pid 8576 (group 8576), limit 600s: port/stage1/harness.py --stage assemble --kind real --impl user --trace --tag sf
+2026-12-07 18:22:11 [asm_sf] program exit rc=0 after 14s (log ~/tt-vggt-omega/port/stage1/logs/asm_sf.log)
+2026-12-07 18:22:11 [asm_sf] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 3 of 6 file(s) rewritten
+2026-12-07 18:22:34 [reg_sf] lock taken: owner=user pid=8785 start=2026-12-07T18:22:34+09:00 cmd=port/stage1/harness.py --stage register --kind real --impl user --trace --tag sf
+2026-12-07 18:22:34 [reg_sf] snapshot files stored with the identifier fields redacted (ttsmi.json: 7 field(s) redacted ttsmi.err: 0 field(s) redacted check.txt: 0 field(s) redacted)
+2026-12-07 18:22:34 [reg_sf] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=47.3 aiclk= 800 power= 19.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-07 18:22:34 [reg_sf] program pid 8835 (group 8835), limit 900s: port/stage1/harness.py --stage register --kind real --impl user --trace --tag sf
+2026-12-07 18:22:49 [reg_sf] program exit rc=0 after 14s (log ~/tt-vggt-omega/port/stage1/logs/reg_sf.log)
+2026-12-07 18:22:49 [reg_sf] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 3 of 6 file(s) rewritten
+2026-12-07 18:22:54 [asm_pf] lock taken: owner=user pid=9013 start=2026-12-07T18:22:54+09:00 cmd=port/stage1/harness.py --stage assemble --kind real --impl user --trace --order patch_first --tag pf
+2026-12-07 18:22:55 [asm_pf] snapshot files stored with the identifier fields redacted (ttsmi.json: 7 field(s) redacted ttsmi.err: 0 field(s) redacted check.txt: 0 field(s) redacted)
+2026-12-07 18:22:55 [asm_pf] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=48.0 aiclk= 800 power= 20.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-07 18:22:55 [asm_pf] program pid 9063 (group 9063), limit 600s: port/stage1/harness.py --stage assemble --kind real --impl user --trace --order patch_first --tag pf
+2026-12-07 18:23:09 [asm_pf] program exit rc=0 after 14s (log ~/tt-vggt-omega/port/stage1/logs/asm_pf.log)
+2026-12-07 18:23:09 [asm_pf] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 3 of 6 file(s) rewritten
+2026-12-07 18:23:17 [reg_pf] lock taken: owner=user pid=9227 start=2026-12-07T18:23:17+09:00 cmd=port/stage1/harness.py --stage register --kind real --impl user --trace --order patch_first --tag pf
+2026-12-07 18:23:17 [reg_pf] snapshot files stored with the identifier fields redacted (ttsmi.json: 7 field(s) redacted ttsmi.err: 0 field(s) redacted check.txt: 0 field(s) redacted)
+2026-12-07 18:23:17 [reg_pf] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=48.2 aiclk= 800 power= 20.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-07 18:23:17 [reg_pf] program pid 9278 (group 9278), limit 900s: port/stage1/harness.py --stage register --kind real --impl user --trace --order patch_first --tag pf
+2026-12-07 18:23:31 [reg_pf] program exit rc=0 after 14s (log ~/tt-vggt-omega/port/stage1/logs/reg_pf.log)
+2026-12-07 18:23:31 [reg_pf] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 3 of 6 file(s) rewritten

@@ -1,0 +1,221 @@
+{
+ "impl": "~/tt-vggt-omega/port/stage1/user_impl.py",
+ "stage": "register",
+ "kind": "real",
+ "order": "patch_first",
+ "block": 2,
+ "S": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "trace_requested": true,
+ "replays": 5,
+ "argv": [
+  "~/tt-vggt-omega/port/stage1/harness.py",
+  "--stage",
+  "register",
+  "--kind",
+  "real",
+  "--impl",
+  "user",
+  "--trace",
+  "--order",
+  "patch_first",
+  "--tag",
+  "pf"
+ ],
+ "start": "2026-12-07T18:23:26+0900",
+ "golden": {
+  "1": "golden ~/tt-vggt-omega/golden/real/S1/fp32.pt",
+  "2": "golden ~/tt-vggt-omega/golden/real/S2/fp32.pt",
+  "3": "golden ~/tt-vggt-omega/golden/real/S3/fp32.pt",
+  "4": "golden ~/tt-vggt-omega/golden/real/S4/fp32.pt"
+ },
+ "register_pcc_min": 0.99999,
+ "register_pcc_metric": "pcc64 (float64)",
+ "stalls": 0,
+ "per_S": {
+  "1": {
+   "S": 1,
+   "out_spec": {
+    "shape": [
+     1,
+     689,
+     1024
+    ],
+    "dtype": "DataType.FLOAT32",
+    "layout": "Layout.TILE"
+   },
+   "eager_ms_all": [
+    2.5381,
+    2.4487,
+    2.4355
+   ],
+   "eager_ms": 2.435539000089193,
+   "eager_repeat_identical": true,
+   "shape_ok": true,
+   "input_intact": true,
+   "pcc": 1.00000886895046,
+   "pcc64": 0.9999999140943808,
+   "max_abs": 0.031772613525390625,
+   "bit_exact": false,
+   "patch_rows_exact": true,
+   "ok": true,
+   "trace_captured": true,
+   "replay_ms": 0.4824379998353834,
+   "replay_ms_all": [
+    0.4833,
+    0.4838,
+    0.4833,
+    0.4824,
+    0.4836
+   ],
+   "replay_identical": true,
+   "trace": "captured"
+  },
+  "2": {
+   "S": 2,
+   "out_spec": {
+    "shape": [
+     2,
+     689,
+     1024
+    ],
+    "dtype": "DataType.FLOAT32",
+    "layout": "Layout.TILE"
+   },
+   "eager_ms_all": [
+    4.5873,
+    4.4981,
+    4.5114
+   ],
+   "eager_ms": 4.498132000207988,
+   "eager_repeat_identical": true,
+   "shape_ok": true,
+   "input_intact": true,
+   "pcc": 1.0000437413116494,
+   "pcc64": 0.9999998990606298,
+   "max_abs": 0.04000663757324219,
+   "bit_exact": false,
+   "patch_rows_exact": true,
+   "ok": true,
+   "trace_captured": true,
+   "replay_ms": 0.6086700000196288,
+   "replay_ms_all": [
+    0.6087,
+    0.6189,
+    0.6374,
+    0.6122,
+    0.6113
+   ],
+   "replay_identical": true,
+   "trace": "captured"
+  },
+  "3": {
+   "S": 3,
+   "out_spec": {
+    "shape": [
+     3,
+     689,
+     1024
+    ],
+    "dtype": "DataType.FLOAT32",
+    "layout": "Layout.TILE"
+   },
+   "eager_ms_all": [
+    2.0524,
+    2.0331,
+    2.0431
+   ],
+   "eager_ms": 2.0330830002421862,
+   "eager_repeat_identical": true,
+   "shape_ok": true,
+   "input_intact": true,
+   "pcc": 1.0000885553583294,
+   "pcc64": 0.9999999013844819,
+   "max_abs": 0.03679656982421875,
+   "bit_exact": false,
+   "patch_rows_exact": true,
+   "ok": true,
+   "trace_captured": true,
+   "replay_ms": 0.6462999999712338,
+   "replay_ms_all": [
+    0.6495,
+    0.6466,
+    0.6463,
+    0.6485,
+    0.6529
+   ],
+   "replay_identical": true,
+   "trace": "captured"
+  },
+  "4": {
+   "S": 4,
+   "out_spec": {
+    "shape": [
+     4,
+     689,
+     1024
+    ],
+    "dtype": "DataType.FLOAT32",
+    "layout": "Layout.TILE"
+   },
+   "eager_ms_all": [
+    2.9858,
+    1.7748,
+    1.7863
+   ],
+   "eager_ms": 1.774789000137389,
+   "eager_repeat_identical": true,
+   "shape_ok": true,
+   "input_intact": true,
+   "pcc": 1.0001594395193214,
+   "pcc64": 0.9999998942004037,
+   "max_abs": 0.03941917419433594,
+   "bit_exact": false,
+   "patch_rows_exact": true,
+   "ok": true,
+   "trace_captured": true,
+   "replay_ms": 0.7602219998261717,
+   "replay_ms_all": [
+    0.7607,
+    0.7622,
+    0.7632,
+    0.7652,
+    0.7602
+   ],
+   "replay_identical": true,
+   "trace": "captured"
+  }
+ },
+ "knobs": {
+  "trace": "multi",
+  "attn": "matmul",
+  "matmul": "linear",
+  "softmax": "legacy",
+  "camera": "device",
+  "input": "rowmajor",
+  "gather": "matmul",
+  "interp": "exact",
+  "ln32": "kernel",
+  "prelude": "bf16",
+  "reshape": "rm",
+  "oc2_fp32": false,
+  "mm_blocks": [
+   8,
+   4,
+   4,
+   2,
+   2
+  ],
+  "sdpa_chunks": [
+   128,
+   256
+  ],
+  "large_softmax_n": 4000
+ },
+ "end": "2026-12-07T18:23:29+0900",
+ "all_ok": true
+}

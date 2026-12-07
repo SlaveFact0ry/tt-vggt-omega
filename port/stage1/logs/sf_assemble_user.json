@@ -1,0 +1,219 @@
+{
+ "impl": "~/tt-vggt-omega/port/stage1/user_impl.py",
+ "stage": "assemble",
+ "kind": "real",
+ "order": "special_first",
+ "block": null,
+ "S": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "trace_requested": true,
+ "replays": 5,
+ "argv": [
+  "~/tt-vggt-omega/port/stage1/harness.py",
+  "--stage",
+  "assemble",
+  "--kind",
+  "real",
+  "--impl",
+  "user",
+  "--trace",
+  "--tag",
+  "sf"
+ ],
+ "start": "2026-12-07T18:22:06+0900",
+ "golden": {
+  "1": "golden ~/tt-vggt-omega/golden/real/S1/fp32.pt",
+  "2": "golden ~/tt-vggt-omega/golden/real/S2/fp32.pt",
+  "3": "golden ~/tt-vggt-omega/golden/real/S3/fp32.pt",
+  "4": "golden ~/tt-vggt-omega/golden/real/S4/fp32.pt"
+ },
+ "register_pcc_min": 0.99999,
+ "register_pcc_metric": "pcc64 (float64)",
+ "stalls": 0,
+ "per_S": {
+  "1": {
+   "S": 1,
+   "out_spec": {
+    "shape": [
+     1,
+     689,
+     1024
+    ],
+    "dtype": "DataType.FLOAT32",
+    "layout": "Layout.TILE"
+   },
+   "eager_ms_all": [
+    0.3462,
+    0.3299,
+    0.3236
+   ],
+   "eager_ms": 0.32359500028178445,
+   "eager_repeat_identical": true,
+   "shape_ok": true,
+   "input_intact": true,
+   "pcc": 1.000019115942528,
+   "pcc64": 1.0000000000000049,
+   "max_abs": 0.0,
+   "bit_exact": true,
+   "patch_rows_exact": null,
+   "ok": true,
+   "trace_captured": true,
+   "replay_ms": 0.22197299995241337,
+   "replay_ms_all": [
+    0.228,
+    0.2245,
+    0.222,
+    0.2251,
+    0.2271
+   ],
+   "replay_identical": true,
+   "trace": "captured"
+  },
+  "2": {
+   "S": 2,
+   "out_spec": {
+    "shape": [
+     2,
+     689,
+     1024
+    ],
+    "dtype": "DataType.FLOAT32",
+    "layout": "Layout.TILE"
+   },
+   "eager_ms_all": [
+    0.3963,
+    0.3584,
+    0.3704
+   ],
+   "eager_ms": 0.35836500001096283,
+   "eager_repeat_identical": true,
+   "shape_ok": true,
+   "input_intact": true,
+   "pcc": 1.0000521947177017,
+   "pcc64": 0.999999999999992,
+   "max_abs": 0.0,
+   "bit_exact": true,
+   "patch_rows_exact": null,
+   "ok": true,
+   "trace_captured": true,
+   "replay_ms": 0.2895440002248506,
+   "replay_ms_all": [
+    0.293,
+    0.2928,
+    0.2921,
+    0.2923,
+    0.2895
+   ],
+   "replay_identical": true,
+   "trace": "captured"
+  },
+  "3": {
+   "S": 3,
+   "out_spec": {
+    "shape": [
+     3,
+     689,
+     1024
+    ],
+    "dtype": "DataType.FLOAT32",
+    "layout": "Layout.TILE"
+   },
+   "eager_ms_all": [
+    0.4545,
+    0.4403,
+    0.4322
+   ],
+   "eager_ms": 0.4322459999457351,
+   "eager_repeat_identical": true,
+   "shape_ok": true,
+   "input_intact": true,
+   "pcc": 1.0000919943712554,
+   "pcc64": 0.9999999999999991,
+   "max_abs": 0.0,
+   "bit_exact": true,
+   "patch_rows_exact": null,
+   "ok": true,
+   "trace_captured": true,
+   "replay_ms": 0.3755249999812804,
+   "replay_ms_all": [
+    0.3801,
+    0.3808,
+    0.38,
+    0.3778,
+    0.3755
+   ],
+   "replay_identical": true,
+   "trace": "captured"
+  },
+  "4": {
+   "S": 4,
+   "out_spec": {
+    "shape": [
+     4,
+     689,
+     1024
+    ],
+    "dtype": "DataType.FLOAT32",
+    "layout": "Layout.TILE"
+   },
+   "eager_ms_all": [
+    0.5371,
+    0.5196,
+    0.5143
+   ],
+   "eager_ms": 0.5143270000189659,
+   "eager_repeat_identical": true,
+   "shape_ok": true,
+   "input_intact": true,
+   "pcc": 1.0001386903738718,
+   "pcc64": 0.9999999999999882,
+   "max_abs": 0.0,
+   "bit_exact": true,
+   "patch_rows_exact": null,
+   "ok": true,
+   "trace_captured": true,
+   "replay_ms": 0.4630069997801911,
+   "replay_ms_all": [
+    0.4653,
+    0.4698,
+    0.463,
+    0.4722,
+    0.4697
+   ],
+   "replay_identical": true,
+   "trace": "captured"
+  }
+ },
+ "knobs": {
+  "trace": "multi",
+  "attn": "matmul",
+  "matmul": "linear",
+  "softmax": "legacy",
+  "camera": "device",
+  "input": "rowmajor",
+  "gather": "matmul",
+  "interp": "exact",
+  "ln32": "kernel",
+  "prelude": "bf16",
+  "reshape": "rm",
+  "oc2_fp32": false,
+  "mm_blocks": [
+   8,
+   4,
+   4,
+   2,
+   2
+  ],
+  "sdpa_chunks": [
+   128,
+   256
+  ],
+  "large_softmax_n": 4000
+ },
+ "end": "2026-12-07T18:22:09+0900",
+ "all_ok": true
+}

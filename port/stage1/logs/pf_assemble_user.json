@@ -1,0 +1,221 @@
+{
+ "impl": "~/tt-vggt-omega/port/stage1/user_impl.py",
+ "stage": "assemble",
+ "kind": "real",
+ "order": "patch_first",
+ "block": null,
+ "S": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "trace_requested": true,
+ "replays": 5,
+ "argv": [
+  "~/tt-vggt-omega/port/stage1/harness.py",
+  "--stage",
+  "assemble",
+  "--kind",
+  "real",
+  "--impl",
+  "user",
+  "--trace",
+  "--order",
+  "patch_first",
+  "--tag",
+  "pf"
+ ],
+ "start": "2026-12-07T18:23:04+0900",
+ "golden": {
+  "1": "golden ~/tt-vggt-omega/golden/real/S1/fp32.pt",
+  "2": "golden ~/tt-vggt-omega/golden/real/S2/fp32.pt",
+  "3": "golden ~/tt-vggt-omega/golden/real/S3/fp32.pt",
+  "4": "golden ~/tt-vggt-omega/golden/real/S4/fp32.pt"
+ },
+ "register_pcc_min": 0.99999,
+ "register_pcc_metric": "pcc64 (float64)",
+ "stalls": 0,
+ "per_S": {
+  "1": {
+   "S": 1,
+   "out_spec": {
+    "shape": [
+     1,
+     689,
+     1024
+    ],
+    "dtype": "DataType.FLOAT32",
+    "layout": "Layout.TILE"
+   },
+   "eager_ms_all": [
+    0.2732,
+    0.2548,
+    0.2625
+   ],
+   "eager_ms": 0.2547640001466789,
+   "eager_repeat_identical": true,
+   "shape_ok": true,
+   "input_intact": true,
+   "pcc": 1.0000252225804223,
+   "pcc64": 1.000000000000005,
+   "max_abs": 0.0,
+   "bit_exact": true,
+   "patch_rows_exact": null,
+   "ok": true,
+   "trace_captured": true,
+   "replay_ms": 0.15382199990199297,
+   "replay_ms_all": [
+    0.1612,
+    0.1552,
+    0.1559,
+    0.1557,
+    0.1538
+   ],
+   "replay_identical": true,
+   "trace": "captured"
+  },
+  "2": {
+   "S": 2,
+   "out_spec": {
+    "shape": [
+     2,
+     689,
+     1024
+    ],
+    "dtype": "DataType.FLOAT32",
+    "layout": "Layout.TILE"
+   },
+   "eager_ms_all": [
+    0.269,
+    0.2697,
+    0.2686
+   ],
+   "eager_ms": 0.26862400000027264,
+   "eager_repeat_identical": true,
+   "shape_ok": true,
+   "input_intact": true,
+   "pcc": 1.0000596515507298,
+   "pcc64": 0.999999999999992,
+   "max_abs": 0.0,
+   "bit_exact": true,
+   "patch_rows_exact": null,
+   "ok": true,
+   "trace_captured": true,
+   "replay_ms": 0.20081299999219482,
+   "replay_ms_all": [
+    0.2054,
+    0.2032,
+    0.2013,
+    0.2008,
+    0.2026
+   ],
+   "replay_identical": true,
+   "trace": "captured"
+  },
+  "3": {
+   "S": 3,
+   "out_spec": {
+    "shape": [
+     3,
+     689,
+     1024
+    ],
+    "dtype": "DataType.FLOAT32",
+    "layout": "Layout.TILE"
+   },
+   "eager_ms_all": [
+    0.3359,
+    0.3153,
+    0.3131
+   ],
+   "eager_ms": 0.3130840000267199,
+   "eager_repeat_identical": true,
+   "shape_ok": true,
+   "input_intact": true,
+   "pcc": 1.0000984323046163,
+   "pcc64": 0.9999999999999996,
+   "max_abs": 0.0,
+   "bit_exact": true,
+   "patch_rows_exact": null,
+   "ok": true,
+   "trace_captured": true,
+   "replay_ms": 0.24310400021931855,
+   "replay_ms_all": [
+    0.2452,
+    0.2457,
+    0.2472,
+    0.2431,
+    0.2459
+   ],
+   "replay_identical": true,
+   "trace": "captured"
+  },
+  "4": {
+   "S": 4,
+   "out_spec": {
+    "shape": [
+     4,
+     689,
+     1024
+    ],
+    "dtype": "DataType.FLOAT32",
+    "layout": "Layout.TILE"
+   },
+   "eager_ms_all": [
+    0.4182,
+    0.378,
+    0.3713
+   ],
+   "eager_ms": 0.3713349997269688,
+   "eager_repeat_identical": true,
+   "shape_ok": true,
+   "input_intact": true,
+   "pcc": 1.0001492930919529,
+   "pcc64": 0.9999999999999885,
+   "max_abs": 0.0,
+   "bit_exact": true,
+   "patch_rows_exact": null,
+   "ok": true,
+   "trace_captured": true,
+   "replay_ms": 0.30930400043871487,
+   "replay_ms_all": [
+    0.3112,
+    0.3093,
+    0.3116,
+    0.3114,
+    0.3094
+   ],
+   "replay_identical": true,
+   "trace": "captured"
+  }
+ },
+ "knobs": {
+  "trace": "multi",
+  "attn": "matmul",
+  "matmul": "linear",
+  "softmax": "legacy",
+  "camera": "device",
+  "input": "rowmajor",
+  "gather": "matmul",
+  "interp": "exact",
+  "ln32": "kernel",
+  "prelude": "bf16",
+  "reshape": "rm",
+  "oc2_fp32": false,
+  "mm_blocks": [
+   8,
+   4,
+   4,
+   2,
+   2
+  ],
+  "sdpa_chunks": [
+   128,
+   256
+  ],
+  "large_softmax_n": 4000
+ },
+ "end": "2026-12-07T18:23:06+0900",
+ "all_ok": true
+}
