@@ -1,0 +1,79 @@
+[p23] pid 75677 prctl(PR_SET_PTRACER_ANY) -> 0
+[p2t +0.7] phase golden_load begin
+[p2t +0.8] phase golden_load end 0.04
+[p2t +0.8] phase model_load begin
+[p2t +9.4] phase model_load end 8.64
+[p2t +9.4] phase import begin
+2026-12-07 21:25:12.953 | DEBUG    | ttnn:<module>:78 - Initial ttnn.CONFIG:
+Config{cache_path=~/.cache/ttnn,model_cache_path=~/.cache/ttnn/models,tmp_dir=/tmp/ttnn,enable_model_cache=false,enable_fast_runtime_mode=true,validate_program_args=false,throw_exception_on_fallback=false,enable_logging=false,enable_graph_report=false,enable_graph_python_stack_traces=false,enable_detailed_buffer_report=false,enable_detailed_tensor_report=false,enable_comparison_mode=false,comparison_mode_should_raise_exception=false,comparison_mode_pcc=0.9999,root_report_path=generated/ttnn/reports,report_name=std::nullopt,std::nullopt}
+[p2t +10.8] phase import end 1.33
+[p2t +10.8] phase open_device begin
+2026-12-07 21:25:13.108 | info     |          Device | Opening user mode device driver (tt_cluster.cpp:227)
+2026-12-07 21:25:13.108 | info     |             UMD | Cluster constructor started. (cluster.cpp:389)
+2026-12-07 21:25:13.108 | info     |             UMD | Creating TopologyDiscovery for architecture: blackhole (topology_discovery.cpp:96)
+2026-12-07 21:25:13.108 | info     |             UMD | Starting topology discovery. (topology_discovery.cpp:115)
+2026-12-07 21:25:13.111 | info     |             UMD | Established firmware bundle version: 19.11.0 (topology_discovery.cpp:575)
+2026-12-07 21:25:13.111 | info     |             UMD | Completed topology discovery. (topology_discovery.cpp:119)
+2026-12-07 21:25:13.126 | info     |             UMD | Opening local chip ids/PCIe ids: {0}/[0] and remote chip ids {} (cluster.cpp:173)
+2026-12-07 21:25:13.126 | info     |             UMD | IOMMU: disabled (cluster.cpp:147)
+2026-12-07 21:25:13.126 | info     |             UMD | KMD version: 2.9.0 (cluster.cpp:150)
+2026-12-07 21:25:13.126 | info     |             UMD | Cluster constructor completed. (cluster.cpp:648)
+2026-12-07 21:25:13.127 | info     |             UMD | Starting devices in cluster (cluster.cpp:1188)
+2026-12-07 21:25:13.178 | info     |             UMD | Starting devices in cluster completed. (cluster.cpp:1196)
+2026-12-07 21:25:13.305 | info     |     Distributed | Using auto discovery to generate mesh graph. (metal_env.cpp:424)
+2026-12-07 21:25:13.305 | info     |     Distributed | Constructing control plane using auto-discovery (no mesh graph descriptor). (metal_env.cpp:486)
+2026-12-07 21:25:13.305 | warning  |          Always | Unknown motherboard 'X570 AORUS PRO' for chip_id=0 (bus_id=0x8) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:119)
+2026-12-07 21:25:13.306 | info     |          Fabric | Logical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {0:1} (topology_mapper_utils.cpp:3341)
+2026-12-07 21:25:13.306 | info     |          Fabric | Physical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {0:1} (topology_mapper_utils.cpp:3349)
+[p2t +11.0] phase open_device end 0.28
+[p2t +11.0] phase upload_weights begin
+[vggt-omega] device weights + tables uploaded in 2.7s; parts ('backbone', 'aggregator'); order special_first; knobs {'trace': 'multi', 'attn': 'matmul', 'matmul': 'linear', 'softmax': 'legacy', 'camera': 'device', 'input': 'rowmajor', 'gather': 'matmul', 'interp': 'exact', 'ln32': 'kernel', 'prelude': 'bf16', 'reshape': 'rm', 'oc2_fp32': False, 'mm_blocks': [8, 4, 4, 2, 2], 'sdpa_chunks': [128, 256], 'large_softmax_n': 4000}
+[p2t +13.8] phase upload_weights end 2.74
+[p2t +13.8] S=1 begin
+[p2t +13.8] case synthetic S=1 begin
+[p2t +13.8] run 0 warm begin
+[p2t +14.1] run 0 warm end 314.0
+[p2t +14.1] run 1 timed begin
+[p2t +14.2] run 1 timed end 90.387
+[p2t +14.2] run 2 timed begin
+[p2t +14.3] run 2 timed end 90.382
+[p2t +14.3] run 3 timed begin
+[p2t +14.4] run 3 timed end 90.370
+[p2t +14.4] run 4 instr begin
+[p2t +14.6] run 4 instr end 113.922
+[p2t +14.6] run 5 instr begin
+[p2t +14.7] run 5 instr end 113.950
+[p2t +14.7] run 6 instr begin
+[p2t +14.8] run 6 instr end 114.161
+[p2t +14.9] case synthetic S=1 end status=pass
+[p2t +14.9] capture S=1 bbagg begin
+[vggt-omega] capture S=1 bbagg: warm run on the persistent input (no live trace)
+[vggt-omega] capture S=1 bbagg: begin_trace_capture
+[vggt-omega] capture S=1 bbagg: end_trace_capture done, synchronizing
+[vggt-omega] trace captured S=1 bbagg: 0.2s (1 live trace(s))
+[p2t +15.1] capture S=1 bbagg end: tid 0 {'warm_s': 0.0918, 'begin_end_s': 0.1064, 'sync_s': 0.0001, 'total_s': 0.1996, 'call_s': 0.1997}
+[p2t +15.1] replay 0 synthetic begin
+[p2t +15.2] replay 0 synthetic end 90.090
+[p2t +15.2] replay 1 synthetic begin
+[p2t +15.3] replay 1 synthetic end 90.072
+[p2t +15.3] replay 2 synthetic begin
+[p2t +15.4] replay 2 synthetic end 90.090
+[p2t +15.4] replay 3 synthetic begin
+[p2t +15.5] replay 3 synthetic end 90.158
+[p2t +15.5] replay 4 synthetic begin
+[p2t +15.6] replay 4 synthetic end 90.087
+[p2t +15.6] S=1 end status=pass
+[p2t +16.1] phase close_device begin
+[p2t +16.1] phase close_device end 0.00
+[p2t +16.1] device closed
+[p2t +16.1] wrote ~/tt-vggt-omega/port/results/P-2_device/p2_t3_bbagg_syn_s1.json
+[p2t +16.1] summary case synthetic S=1: pass eager_ms 90.3697 repeat_identical True input_intact True pcc64 {'cache_04': 0.999791789862316, 'cache_11': 0.9995133269621228, 'cache_17': 0.9975551284475475, 'cache_23': 0.9997194608538512, 'camera_and_register_tokens': 0.9999837800322844}
+[p2t +16.1] summary trace S=1: pass replay_ms {'synthetic': 90.0718} replay_identical {'synthetic': True} trace_input_intact True
+[p2t +16.1] exit 0
+2026-12-07 21:25:18.746 | info     |    BuildKernels | JIT cache stats: 185/185 hits (100.0%) [185 cached, 90 build-once dedup, 0 merged artifacts, 0 merged genfiles] (build_cache_telemetry.cpp:207)
+2026-12-07 21:25:18.746 | info     |    BuildKernels | JIT telemetry: 3 registered TelemetryTokens (build_cache_telemetry.cpp:230)
+2026-12-07 21:25:18.752 | info     |          Device | Closing user mode device drivers (tt_cluster.cpp:547)
+2026-12-07 21:25:18.752 | info     |             UMD | Closing devices in cluster (cluster.cpp:1201)
+2026-12-07 21:25:18.951 | info     |             UMD | Closing devices in cluster completed. (cluster.cpp:1210)
+2026-12-07 21:25:18.951 | info     |             UMD | Cluster destructor started. (cluster.cpp:916)
+2026-12-07 21:25:18.951 | info     |             UMD | Cluster destructor completed. (cluster.cpp:919)

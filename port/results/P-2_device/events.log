@@ -30,3 +30,27 @@
 2026-12-07 20:09:40 [p2_t1_agg_syn_s1] program pid 51544 (group 51544), limit 900s: port/device/trace_driver.py --graph agg --kind synthetic --S 1 --impl-sha256 848c7e9a78d79fbd
 2026-12-07 20:09:58 [p2_t1_agg_syn_s1] program exit rc=0 after 18s (log ~/tt-vggt-omega/port/results/P-2_device/p2_t1_agg_syn_s1.log)
 2026-12-07 20:09:59 [p2_t1_agg_syn_s1] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 3 of 6 file(s) rewritten
+2026-12-07 21:23:54 [p2_t2_agg] lock taken: owner=agent-P2 pid=75215 start=2026-12-07T21:23:54+09:00 cmd=port/device/trace_driver.py --graph agg --kind synthetic,real --S 1,2,3,4 --impl-sha256 848c7e9a78d79fbd
+2026-12-07 21:23:55 [p2_t2_agg] snapshot files stored with the identifier fields redacted (ttsmi.json: 7 field(s) redacted ttsmi.err: 0 field(s) redacted check.txt: 0 field(s) redacted)
+2026-12-07 21:23:55 [p2_t2_agg] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=47.7 aiclk= 800 power= 20.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-07 21:23:55 [p2_t2_agg] program pid 75262 (group 75262), limit 1800s: port/device/trace_driver.py --graph agg --kind synthetic,real --S 1,2,3,4 --impl-sha256 848c7e9a78d79fbd
+2026-12-07 21:24:37 [p2_t2_agg] program exit rc=0 after 42s (log ~/tt-vggt-omega/port/results/P-2_device/p2_t2_agg.log)
+2026-12-07 21:24:37 [p2_t2_agg] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 3 of 6 file(s) rewritten
+2026-12-07 21:25:01 [p2_t3_bbagg_syn_s1] lock taken: owner=agent-P2 pid=75612 start=2026-12-07T21:25:01+09:00 cmd=port/device/trace_driver.py --graph bbagg --kind synthetic --S 1 --impl-sha256 848c7e9a78d79fbd
+2026-12-07 21:25:02 [p2_t3_bbagg_syn_s1] snapshot files stored with the identifier fields redacted (ttsmi.json: 7 field(s) redacted ttsmi.err: 0 field(s) redacted check.txt: 0 field(s) redacted)
+2026-12-07 21:25:02 [p2_t3_bbagg_syn_s1] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=52.5 aiclk= 800 power= 20.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-07 21:25:02 [p2_t3_bbagg_syn_s1] program pid 75677 (group 75677), limit 900s: port/device/trace_driver.py --graph bbagg --kind synthetic --S 1 --impl-sha256 848c7e9a78d79fbd
+2026-12-07 21:25:20 [p2_t3_bbagg_syn_s1] program exit rc=0 after 18s (log ~/tt-vggt-omega/port/results/P-2_device/p2_t3_bbagg_syn_s1.log)
+2026-12-07 21:25:20 [p2_t3_bbagg_syn_s1] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 3 of 6 file(s) rewritten
+2026-12-07 21:25:39 [p2_t4_bbagg] lock taken: owner=agent-P2 pid=75926 start=2026-12-07T21:25:39+09:00 cmd=port/device/trace_driver.py --graph bbagg --kind synthetic,real --S 1,2,3,4 --impl-sha256 848c7e9a78d79fbd
+2026-12-07 21:25:39 [p2_t4_bbagg] snapshot files stored with the identifier fields redacted (ttsmi.json: 7 field(s) redacted ttsmi.err: 0 field(s) redacted check.txt: 0 field(s) redacted)
+2026-12-07 21:25:39 [p2_t4_bbagg] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=51.6 aiclk= 800 power= 20.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-07 21:25:39 [p2_t4_bbagg] program pid 75991 (group 75991), limit 1800s: port/device/trace_driver.py --graph bbagg --kind synthetic,real --S 1,2,3,4 --impl-sha256 848c7e9a78d79fbd
+2026-12-07 21:26:29 [p2_t4_bbagg] program exit rc=0 after 50s (log ~/tt-vggt-omega/port/results/P-2_device/p2_t4_bbagg.log)
+2026-12-07 21:26:30 [p2_t4_bbagg] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 3 of 6 file(s) rewritten
+2026-12-07 21:26:30 [p2_t5_snapshot] lock taken: owner=agent-P2 pid=76254 start=2026-12-07T21:26:30+09:00 cmd=port/device/trace_driver.py --help
+2026-12-07 21:26:30 [p2_t5_snapshot] snapshot files stored with the identifier fields redacted (ttsmi.json: 7 field(s) redacted ttsmi.err: 0 field(s) redacted check.txt: 0 field(s) redacted)
+2026-12-07 21:26:30 [p2_t5_snapshot] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=59.1 aiclk= 800 power= 23.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-07 21:26:30 [p2_t5_snapshot] program pid 76301 (group 76301), limit 120s: port/device/trace_driver.py --help
+2026-12-07 21:26:32 [p2_t5_snapshot] program exit rc=0 after 2s (log ~/tt-vggt-omega/port/results/P-2_device/p2_t5_snapshot.log)
+2026-12-07 21:26:32 [p2_t5_snapshot] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 1 of 7 file(s) rewritten

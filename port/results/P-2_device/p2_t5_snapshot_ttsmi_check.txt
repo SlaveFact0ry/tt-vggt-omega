@@ -1,0 +1,1 @@
+tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=59.1 aiclk= 800 power= 23.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0

@@ -1,0 +1,295 @@
+[p23] pid 75262 prctl(PR_SET_PTRACER_ANY) -> 0
+[p2t +0.7] phase golden_load begin
+[p2t +1.6] phase golden_load end 0.87
+[p2t +1.6] phase model_load begin
+[p2t +9.7] phase model_load end 8.11
+[p2t +9.7] phase import begin
+2026-12-07 21:24:06.675 | DEBUG    | ttnn:<module>:78 - Initial ttnn.CONFIG:
+Config{cache_path=~/.cache/ttnn,model_cache_path=~/.cache/ttnn/models,tmp_dir=/tmp/ttnn,enable_model_cache=false,enable_fast_runtime_mode=true,validate_program_args=false,throw_exception_on_fallback=false,enable_logging=false,enable_graph_report=false,enable_graph_python_stack_traces=false,enable_detailed_buffer_report=false,enable_detailed_tensor_report=false,enable_comparison_mode=false,comparison_mode_should_raise_exception=false,comparison_mode_pcc=0.9999,root_report_path=generated/ttnn/reports,report_name=std::nullopt,std::nullopt}
+[p2t +11.5] phase import end 1.81
+[p2t +11.5] phase open_device begin
+2026-12-07 21:24:06.802 | info     |          Device | Opening user mode device driver (tt_cluster.cpp:227)
+2026-12-07 21:24:06.803 | info     |             UMD | Cluster constructor started. (cluster.cpp:389)
+2026-12-07 21:24:06.803 | info     |             UMD | Creating TopologyDiscovery for architecture: blackhole (topology_discovery.cpp:96)
+2026-12-07 21:24:06.803 | info     |             UMD | Starting topology discovery. (topology_discovery.cpp:115)
+2026-12-07 21:24:06.807 | info     |             UMD | Established firmware bundle version: 19.11.0 (topology_discovery.cpp:575)
+2026-12-07 21:24:06.807 | info     |             UMD | Completed topology discovery. (topology_discovery.cpp:119)
+2026-12-07 21:24:06.832 | info     |             UMD | Opening local chip ids/PCIe ids: {0}/[0] and remote chip ids {} (cluster.cpp:173)
+2026-12-07 21:24:06.832 | info     |             UMD | IOMMU: disabled (cluster.cpp:147)
+2026-12-07 21:24:06.832 | info     |             UMD | KMD version: 2.9.0 (cluster.cpp:150)
+2026-12-07 21:24:06.832 | info     |             UMD | Cluster constructor completed. (cluster.cpp:648)
+2026-12-07 21:24:06.834 | info     |             UMD | Starting devices in cluster (cluster.cpp:1188)
+2026-12-07 21:24:06.872 | info     |             UMD | Starting devices in cluster completed. (cluster.cpp:1196)
+2026-12-07 21:24:07.004 | info     |     Distributed | Using auto discovery to generate mesh graph. (metal_env.cpp:424)
+2026-12-07 21:24:07.004 | info     |     Distributed | Constructing control plane using auto-discovery (no mesh graph descriptor). (metal_env.cpp:486)
+2026-12-07 21:24:07.005 | warning  |          Always | Unknown motherboard 'X570 AORUS PRO' for chip_id=0 (bus_id=0x8) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:119)
+2026-12-07 21:24:07.007 | info     |          Fabric | Logical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {0:1} (topology_mapper_utils.cpp:3341)
+2026-12-07 21:24:07.007 | info     |          Fabric | Physical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {0:1} (topology_mapper_utils.cpp:3349)
+[p2t +11.9] phase open_device end 0.32
+[p2t +11.9] phase upload_weights begin
+[vggt-omega] device weights + tables uploaded in 1.5s; parts ('aggregator',); order special_first; knobs {'trace': 'multi', 'attn': 'matmul', 'matmul': 'linear', 'softmax': 'legacy', 'camera': 'device', 'input': 'rowmajor', 'gather': 'matmul', 'interp': 'exact', 'ln32': 'kernel', 'prelude': 'bf16', 'reshape': 'rm', 'oc2_fp32': False, 'mm_blocks': [8, 4, 4, 2, 2], 'sdpa_chunks': [128, 256], 'large_softmax_n': 4000}
+[p2t +13.4] phase upload_weights end 1.51
+[p2t +13.4] S=1 begin
+[p2t +13.4] case synthetic S=1 begin
+[p2t +13.4] run 0 warm begin
+[p2t +13.7] run 0 warm end 320.6
+[p2t +13.8] run 1 timed begin
+[p2t +13.9] run 1 timed end 60.555
+[p2t +13.9] run 2 timed begin
+[p2t +13.9] run 2 timed end 60.304
+[p2t +13.9] run 3 timed begin
+[p2t +14.0] run 3 timed end 60.247
+[p2t +14.0] run 4 instr begin
+[p2t +14.1] run 4 instr end 76.266
+[p2t +14.1] run 5 instr begin
+[p2t +14.2] run 5 instr end 76.313
+[p2t +14.2] run 6 instr begin
+[p2t +14.3] run 6 instr end 76.963
+[p2t +14.3] case synthetic S=1 end status=pass
+[p2t +14.3] case real S=1 begin
+[p2t +14.3] run 0 warm begin
+[p2t +14.4] run 0 warm end 74.1
+[p2t +14.5] run 1 timed begin
+[p2t +14.5] run 1 timed end 61.012
+[p2t +14.6] run 2 timed begin
+[p2t +14.6] run 2 timed end 60.906
+[p2t +14.6] run 3 timed begin
+[p2t +14.7] run 3 timed end 60.576
+[p2t +14.7] run 4 instr begin
+[p2t +14.8] run 4 instr end 76.400
+[p2t +14.8] run 5 instr begin
+[p2t +14.9] run 5 instr end 76.216
+[p2t +14.9] run 6 instr begin
+[p2t +15.0] run 6 instr end 75.968
+[p2t +15.0] case real S=1 end status=pass
+[p2t +15.0] capture S=1 agg begin
+[vggt-omega] capture S=1 agg: warm run on the persistent input (no live trace)
+[vggt-omega] capture S=1 agg: begin_trace_capture
+[vggt-omega] capture S=1 agg: end_trace_capture done, synchronizing
+[vggt-omega] trace captured S=1 agg: 0.1s (1 live trace(s))
+[p2t +15.1] capture S=1 agg end: tid 0 {'warm_s': 0.0613, 'begin_end_s': 0.0633, 'sync_s': 0.0, 'total_s': 0.1273, 'call_s': 0.1274}
+[p2t +15.1] replay 0 synthetic begin
+[p2t +15.2] replay 0 synthetic end 58.995
+[p2t +15.2] replay 0 real begin
+[p2t +15.3] replay 0 real end 58.927
+[p2t +15.3] replay 1 synthetic begin
+[p2t +15.3] replay 1 synthetic end 58.945
+[p2t +15.4] replay 1 real begin
+[p2t +15.4] replay 1 real end 58.938
+[p2t +15.4] replay 2 synthetic begin
+[p2t +15.5] replay 2 synthetic end 58.918
+[p2t +15.5] replay 2 real begin
+[p2t +15.6] replay 2 real end 58.934
+[p2t +15.6] replay 3 synthetic begin
+[p2t +15.6] replay 3 synthetic end 58.950
+[p2t +15.6] replay 3 real begin
+[p2t +15.7] replay 3 real end 58.945
+[p2t +15.7] replay 4 synthetic begin
+[p2t +15.8] replay 4 synthetic end 58.957
+[p2t +15.8] replay 4 real begin
+[p2t +15.9] replay 4 real end 58.927
+[p2t +15.9] S=1 end status=pass
+[p2t +15.9] S=2 begin
+[p2t +15.9] case synthetic S=2 begin
+[p2t +15.9] run 0 warm begin
+[p2t +16.3] run 0 warm end 448.9
+[p2t +16.5] run 1 timed begin
+[p2t +16.7] run 1 timed end 124.438
+[p2t +16.7] run 2 timed begin
+[p2t +16.8] run 2 timed end 124.478
+[p2t +16.8] run 3 timed begin
+[p2t +17.0] run 3 timed end 124.531
+[p2t +17.0] run 4 instr begin
+[p2t +17.1] run 4 instr end 139.941
+[p2t +17.1] run 5 instr begin
+[p2t +17.3] run 5 instr end 141.625
+[p2t +17.3] run 6 instr begin
+[p2t +17.5] run 6 instr end 141.142
+[p2t +17.6] case synthetic S=2 end status=pass
+[p2t +17.6] case real S=2 begin
+[p2t +17.6] run 0 warm begin
+[p2t +17.7] run 0 warm end 143.8
+[p2t +17.9] run 1 timed begin
+[p2t +18.1] run 1 timed end 124.459
+[p2t +18.1] run 2 timed begin
+[p2t +18.2] run 2 timed end 124.626
+[p2t +18.3] run 3 timed begin
+[p2t +18.4] run 3 timed end 124.479
+[p2t +18.4] run 4 instr begin
+[p2t +18.5] run 4 instr end 140.264
+[p2t +18.6] run 5 instr begin
+[p2t +18.7] run 5 instr end 141.651
+[p2t +18.7] run 6 instr begin
+[p2t +18.9] run 6 instr end 141.352
+[p2t +19.0] case real S=2 end status=pass
+[p2t +19.0] capture S=2 agg begin
+[vggt-omega] capture S=2 agg: warm run on the persistent input (no live trace)
+[vggt-omega] capture S=2 agg: begin_trace_capture
+[vggt-omega] capture S=2 agg: end_trace_capture done, synchronizing
+[vggt-omega] trace captured S=2 agg: 0.2s (1 live trace(s))
+[p2t +19.2] capture S=2 agg end: tid 1 {'warm_s': 0.1244, 'begin_end_s': 0.0702, 'sync_s': 0.0, 'total_s': 0.196, 'call_s': 0.1961}
+[p2t +19.2] replay 0 synthetic begin
+[p2t +19.3] replay 0 synthetic end 124.068
+[p2t +19.4] replay 0 real begin
+[p2t +19.5] replay 0 real end 124.020
+[p2t +19.6] replay 1 synthetic begin
+[p2t +19.7] replay 1 synthetic end 124.085
+[p2t +19.7] replay 1 real begin
+[p2t +19.9] replay 1 real end 124.003
+[p2t +19.9] replay 2 synthetic begin
+[p2t +20.0] replay 2 synthetic end 124.167
+[p2t +20.0] replay 2 real begin
+[p2t +20.2] replay 2 real end 124.102
+[p2t +20.2] replay 3 synthetic begin
+[p2t +20.3] replay 3 synthetic end 124.591
+[p2t +20.3] replay 3 real begin
+[p2t +20.5] replay 3 real end 124.553
+[p2t +20.5] replay 4 synthetic begin
+[p2t +20.6] replay 4 synthetic end 124.176
+[p2t +20.7] replay 4 real begin
+[p2t +20.8] replay 4 real end 124.478
+[p2t +20.8] S=2 end status=pass
+[p2t +20.8] S=3 begin
+[p2t +20.8] case synthetic S=3 begin
+[p2t +20.8] run 0 warm begin
+[p2t +21.4] run 0 warm end 541.0
+[p2t +21.7] run 1 timed begin
+[p2t +21.9] run 1 timed end 204.760
+[p2t +22.0] run 2 timed begin
+[p2t +22.2] run 2 timed end 204.998
+[p2t +22.2] run 3 timed begin
+[p2t +22.4] run 3 timed end 204.657
+[p2t +22.5] run 4 instr begin
+[p2t +22.7] run 4 instr end 220.433
+[p2t +22.7] run 5 instr begin
+[p2t +23.0] run 5 instr end 241.351
+[p2t +23.0] run 6 instr begin
+[p2t +23.3] run 6 instr end 246.791
+[p2t +23.5] case synthetic S=3 end status=pass
+[p2t +23.5] case real S=3 begin
+[p2t +23.5] run 0 warm begin
+[p2t +23.8] run 0 warm end 265.6
+[p2t +24.1] run 1 timed begin
+[p2t +24.3] run 1 timed end 204.802
+[p2t +24.3] run 2 timed begin
+[p2t +24.5] run 2 timed end 204.823
+[p2t +24.6] run 3 timed begin
+[p2t +24.8] run 3 timed end 204.630
+[p2t +24.9] run 4 instr begin
+[p2t +25.1] run 4 instr end 221.351
+[p2t +25.1] run 5 instr begin
+[p2t +25.4] run 5 instr end 239.683
+[p2t +25.4] run 6 instr begin
+[p2t +25.6] run 6 instr end 244.516
+[p2t +25.9] case real S=3 end status=pass
+[p2t +25.9] capture S=3 agg begin
+[vggt-omega] capture S=3 agg: warm run on the persistent input (no live trace)
+[vggt-omega] capture S=3 agg: begin_trace_capture
+[vggt-omega] capture S=3 agg: end_trace_capture done, synchronizing
+[vggt-omega] trace captured S=3 agg: 0.3s (1 live trace(s))
+[p2t +26.2] capture S=3 agg end: tid 2 {'warm_s': 0.205, 'begin_end_s': 0.0734, 'sync_s': 0.0, 'total_s': 0.2803, 'call_s': 0.2803}
+[p2t +26.2] replay 0 synthetic begin
+[p2t +26.4] replay 0 synthetic end 204.920
+[p2t +26.5] replay 0 real begin
+[p2t +26.7] replay 0 real end 204.823
+[p2t +26.7] replay 1 synthetic begin
+[p2t +26.9] replay 1 synthetic end 204.927
+[p2t +27.0] replay 1 real begin
+[p2t +27.2] replay 1 real end 204.638
+[p2t +27.3] replay 2 synthetic begin
+[p2t +27.5] replay 2 synthetic end 204.857
+[p2t +27.6] replay 2 real begin
+[p2t +27.8] replay 2 real end 204.594
+[p2t +27.9] replay 3 synthetic begin
+[p2t +28.1] replay 3 synthetic end 204.667
+[p2t +28.1] replay 3 real begin
+[p2t +28.3] replay 3 real end 204.686
+[p2t +28.4] replay 4 synthetic begin
+[p2t +28.6] replay 4 synthetic end 204.607
+[p2t +28.7] replay 4 real begin
+[p2t +28.9] replay 4 real end 204.697
+[p2t +29.0] S=3 end status=pass
+[p2t +29.0] S=4 begin
+[p2t +29.0] case synthetic S=4 begin
+[p2t +29.0] run 0 warm begin
+[p2t +29.7] run 0 warm end 719.4
+[p2t +30.2] run 1 timed begin
+[p2t +30.5] run 1 timed end 302.900
+[p2t +30.6] run 2 timed begin
+[p2t +30.9] run 2 timed end 303.400
+[p2t +30.9] run 3 timed begin
+[p2t +31.2] run 3 timed end 302.976
+[p2t +31.3] run 4 instr begin
+[p2t +31.6] run 4 instr end 317.263
+[p2t +31.7] run 5 instr begin
+[p2t +32.0] run 5 instr end 317.097
+[p2t +32.0] run 6 instr begin
+[p2t +32.3] run 6 instr end 317.152
+[p2t +32.7] case synthetic S=4 end status=pass
+[p2t +32.7] case real S=4 begin
+[p2t +32.7] run 0 warm begin
+[p2t +33.1] run 0 warm end 383.7
+[p2t +33.5] run 1 timed begin
+[p2t +33.8] run 1 timed end 303.481
+[p2t +33.9] run 2 timed begin
+[p2t +34.2] run 2 timed end 302.841
+[p2t +34.3] run 3 timed begin
+[p2t +34.6] run 3 timed end 303.257
+[p2t +34.6] run 4 instr begin
+[p2t +34.9] run 4 instr end 317.056
+[p2t +35.0] run 5 instr begin
+[p2t +35.3] run 5 instr end 317.824
+[p2t +35.4] run 6 instr begin
+[p2t +35.7] run 6 instr end 318.097
+[p2t +36.0] case real S=4 end status=pass
+[p2t +36.0] capture S=4 agg begin
+[vggt-omega] capture S=4 agg: warm run on the persistent input (no live trace)
+[vggt-omega] capture S=4 agg: begin_trace_capture
+[vggt-omega] capture S=4 agg: end_trace_capture done, synchronizing
+[vggt-omega] trace captured S=4 agg: 0.4s (1 live trace(s))
+[p2t +36.4] capture S=4 agg end: tid 3 {'warm_s': 0.3032, 'begin_end_s': 0.0736, 'sync_s': 0.0, 'total_s': 0.3792, 'call_s': 0.3792}
+[p2t +36.4] replay 0 synthetic begin
+[p2t +36.7] replay 0 synthetic end 302.831
+[p2t +36.8] replay 0 real begin
+[p2t +37.1] replay 0 real end 302.891
+[p2t +37.2] replay 1 synthetic begin
+[p2t +37.5] replay 1 synthetic end 302.802
+[p2t +37.6] replay 1 real begin
+[p2t +37.9] replay 1 real end 302.700
+[p2t +38.0] replay 2 synthetic begin
+[p2t +38.3] replay 2 synthetic end 302.573
+[p2t +38.4] replay 2 real begin
+[p2t +38.7] replay 2 real end 302.792
+[p2t +38.8] replay 3 synthetic begin
+[p2t +39.1] replay 3 synthetic end 303.082
+[p2t +39.2] replay 3 real begin
+[p2t +39.5] replay 3 real end 302.840
+[p2t +39.6] replay 4 synthetic begin
+[p2t +39.9] replay 4 synthetic end 302.562
+[p2t +40.0] replay 4 real begin
+[p2t +40.3] replay 4 real end 303.063
+[p2t +40.4] S=4 end status=pass
+[p2t +40.7] phase close_device begin
+[p2t +40.7] phase close_device end 0.00
+[p2t +40.7] device closed
+[p2t +40.7] wrote ~/tt-vggt-omega/port/results/P-2_device/p2_t2_agg.json
+[p2t +40.7] summary case synthetic S=1: pass eager_ms 60.2472 repeat_identical True input_intact True pcc64 {'cache_04': 0.99999541099007, 'cache_11': 0.9999817979972411, 'cache_17': 0.9999368560286676, 'cache_23': 0.9999917369744655, 'camera_and_register_tokens': 0.9999943408652429}
+[p2t +40.7] summary case real S=1: pass eager_ms 60.5765 repeat_identical True input_intact True pcc64 {'cache_04': 0.9999966218417702, 'cache_11': 0.9999887527094333, 'cache_17': 0.999899072218006, 'cache_23': 0.9999845883800212, 'camera_and_register_tokens': 0.9999966473102107}
+[p2t +40.7] summary case synthetic S=2: pass eager_ms 124.4384 repeat_identical True input_intact True pcc64 {'cache_04': 0.9999956757387604, 'cache_11': 0.999983000851104, 'cache_17': 0.9999059826765614, 'cache_23': 0.9999870983702995, 'camera_and_register_tokens': 0.9999933391558007}
+[p2t +40.7] summary case real S=2: pass eager_ms 124.4594 repeat_identical True input_intact True pcc64 {'cache_04': 0.9999963725819958, 'cache_11': 0.9999882772691313, 'cache_17': 0.9998031951636169, 'cache_23': 0.9999658402782725, 'camera_and_register_tokens': 0.9999938587425835}
+[p2t +40.7] summary case synthetic S=3: pass eager_ms 204.6569 repeat_identical True input_intact True pcc64 {'cache_04': 0.9999955936902447, 'cache_11': 0.9999828753031653, 'cache_17': 0.9998795584068527, 'cache_23': 0.9999844139868905, 'camera_and_register_tokens': 0.9999933095550859}
+[p2t +40.7] summary case real S=3: pass eager_ms 204.6302 repeat_identical True input_intact True pcc64 {'cache_04': 0.999996578226379, 'cache_11': 0.9999885077828095, 'cache_17': 0.9997503667924721, 'cache_23': 0.9999505260820932, 'camera_and_register_tokens': 0.9999956973561492}
+[p2t +40.7] summary case synthetic S=4: pass eager_ms 302.9005 repeat_identical True input_intact True pcc64 {'cache_04': 0.9999957095725921, 'cache_11': 0.9999821353982065, 'cache_17': 0.9998768028447672, 'cache_23': 0.9999839615487486, 'camera_and_register_tokens': 0.9999941148546888}
+[p2t +40.7] summary case real S=4: pass eager_ms 302.841 repeat_identical True input_intact True pcc64 {'cache_04': 0.9999965469430141, 'cache_11': 0.9999883550711182, 'cache_17': 0.9997382707321255, 'cache_23': 0.9999498242456403, 'camera_and_register_tokens': 0.9999949765473485}
+[p2t +40.7] summary trace S=1: pass replay_ms {'synthetic': 58.9183, 'real': 58.9268} replay_identical {'synthetic': True, 'real': True} trace_input_intact True
+[p2t +40.7] summary trace S=2: pass replay_ms {'synthetic': 124.0677, 'real': 124.0031} replay_identical {'synthetic': True, 'real': True} trace_input_intact True
+[p2t +40.7] summary trace S=3: pass replay_ms {'synthetic': 204.6073, 'real': 204.5944} replay_identical {'synthetic': True, 'real': True} trace_input_intact True
+[p2t +40.7] summary trace S=4: pass replay_ms {'synthetic': 302.562, 'real': 302.6996} replay_identical {'synthetic': True, 'real': True} trace_input_intact True
+[p2t +40.7] exit 0
+2026-12-07 21:24:36.261 | info     |    BuildKernels | JIT cache stats: 669/669 hits (100.0%) [669 cached, 301 build-once dedup, 0 merged artifacts, 0 merged genfiles] (build_cache_telemetry.cpp:207)
+2026-12-07 21:24:36.261 | info     |    BuildKernels | JIT telemetry: 3 registered TelemetryTokens (build_cache_telemetry.cpp:230)
+2026-12-07 21:24:36.268 | info     |          Device | Closing user mode device drivers (tt_cluster.cpp:547)
+2026-12-07 21:24:36.268 | info     |             UMD | Closing devices in cluster (cluster.cpp:1201)
+2026-12-07 21:24:36.448 | info     |             UMD | Closing devices in cluster completed. (cluster.cpp:1210)
+2026-12-07 21:24:36.448 | info     |             UMD | Cluster destructor started. (cluster.cpp:916)
+2026-12-07 21:24:36.448 | info     |             UMD | Cluster destructor completed. (cluster.cpp:919)

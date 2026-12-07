@@ -1,0 +1,3928 @@
+{
+ "schema": "p2-trace/1",
+ "graph": "agg",
+ "argv": [
+  "~/tt-vggt-omega/port/device/trace_driver.py",
+  "--graph",
+  "agg",
+  "--kind",
+  "synthetic,real",
+  "--S",
+  "1,2,3,4",
+  "--impl-sha256",
+  "848c7e9a78d79fbd"
+ ],
+ "start": "2026-12-07T21:23:55+0900",
+ "end": "2026-12-07T21:24:35+0900",
+ "exit_code": 0,
+ "interrupted": false,
+ "all_ok": true,
+ "git": {
+  "head": "60b71b6ccc67cf52adf2adaf353634b86bfb3ed4",
+  "dirty_tracked": [
+   " M port/results/P-2_device/events.log"
+  ]
+ },
+ "env": {
+  "BOARD_LOCK_PID": "75215",
+  "BOARD_LOGS": "~/tt-vggt-omega/port/results/P-2_device",
+  "BOARD_RUN_NAME": "p2_t2_agg",
+  "TT_DEVICE_ID": "0",
+  "TT_METAL_HOME": "~/tt-metal",
+  "TT_METAL_RUNTIME_ROOT": "~/tt-metal",
+  "TT_WEIGHTS_REVISION": "860abec7937da0a4c03c41d3c269c366e82abdf9"
+ },
+ "host": {
+  "cpu_count": 24,
+  "loadavg_start": [
+   0.94775390625,
+   5.45751953125,
+   9.8505859375
+  ],
+  "gpu_compute_apps": []
+ },
+ "phases_s": {
+  "golden_load": 0.868,
+  "model_load": 8.111,
+  "import": 1.811,
+  "open_device": 0.323,
+  "upload_weights": 1.513,
+  "close_device": 0.002
+ },
+ "replays": 5,
+ "mem": {
+  "after_open": {
+   "DRAM": {
+    "num_banks": 8,
+    "total_bytes_per_bank": 4071014784,
+    "allocated_bytes_per_bank": 0,
+    "free_bytes_per_bank": 4071014784,
+    "largest_free_block_bytes_per_bank": 4071014784
+   },
+   "L1": {
+    "num_banks": 110,
+    "total_bytes_per_bank": 1395840,
+    "allocated_bytes_per_bank": 0,
+    "free_bytes_per_bank": 1395840,
+    "largest_free_block_bytes_per_bank": 1395840
+   },
+   "L1_SMALL": {
+    "num_banks": 110,
+    "total_bytes_per_bank": 65536,
+    "allocated_bytes_per_bank": 0,
+    "free_bytes_per_bank": 65536,
+    "largest_free_block_bytes_per_bank": 65536
+   },
+   "TRACE": {
+    "num_banks": 8,
+    "total_bytes_per_bank": 201326592,
+    "allocated_bytes_per_bank": 0,
+    "free_bytes_per_bank": 201326592,
+    "largest_free_block_bytes_per_bank": 201326592
+   }
+  },
+  "after_weights": {
+   "DRAM": {
+    "num_banks": 8,
+    "total_bytes_per_bank": 4071014784,
+    "allocated_bytes_per_bank": 156131328,
+    "free_bytes_per_bank": 3914883456,
+    "largest_free_block_bytes_per_bank": 3914883456
+   }
+  },
+  "weights_mib_per_bank": 148.8984375
+ },
+ "cases": [
+  {
+   "kind": "synthetic",
+   "S": 1,
+   "golden": "~/tt-vggt-omega/golden/synthetic/S1/fp32.pt",
+   "status": "pass",
+   "first_call_s": 0.321,
+   "same_as_run_stage": true,
+   "loadavg": [
+    0.96,
+    5.31,
+    9.76
+   ],
+   "gpu_compute_apps": [],
+   "timing_valid": true,
+   "eager_ms_all": [
+    60.5548,
+    60.3039,
+    60.2472
+   ],
+   "dispatch_ms_all": [
+    58.6862,
+    58.5671,
+    58.5306
+   ],
+   "eager_ms": 60.2472,
+   "breakdown_ms": {
+    "frame": 38.2228,
+    "global": 27.7324,
+    "register": 7.6189,
+    "glue": 2.6918,
+    "instr_total_all": [
+     76.2659,
+     76.3133,
+     76.9634
+    ]
+   },
+   "sync_overhead_ms": 16.0187,
+   "repeat_identical": true,
+   "repeat_identical_all": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "input_intact": true,
+   "metrics": {
+    "cache_04": {
+     "shape": [
+      1,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      1,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.0001791419882884,
+     "pcc64": 0.99999541099007,
+     "max_abs_diff": 0.19708633422851562,
+     "max_abs_ref": 63.04685974121094,
+     "rel": 0.0031260293539995144,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "cache_11": {
+     "shape": [
+      1,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      1,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.0001046088494119,
+     "pcc64": 0.9999817979972411,
+     "max_abs_diff": 0.20341110229492188,
+     "max_abs_ref": 54.629661560058594,
+     "rel": 0.0037234552894181193,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "cache_17": {
+     "shape": [
+      1,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      1,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 0.9999957901486239,
+     "pcc64": 0.9999368560286676,
+     "max_abs_diff": 0.3222084045410156,
+     "max_abs_ref": 57.366580963134766,
+     "rel": 0.005616656930418688,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "cache_23": {
+     "shape": [
+      1,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      1,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.000204164491129,
+     "pcc64": 0.9999917369744655,
+     "max_abs_diff": 0.39215850830078125,
+     "max_abs_ref": 208.61671447753906,
+     "rel": 0.001879803875173211,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "camera_and_register_tokens": {
+     "shape": [
+      1,
+      1,
+      17,
+      2048
+     ],
+     "ref_shape": [
+      1,
+      1,
+      17,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 0.9999952288049111,
+     "pcc64": 0.9999943408652429,
+     "max_abs_diff": 0.3383617401123047,
+     "max_abs_ref": 208.61671447753906,
+     "rel": 0.001621930155307545,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "target_pcc64": 0.9999952034843005,
+     "target_ok": false,
+     "target_scope": "agg: golden aggregator input",
+     "checked": true
+    }
+   },
+   "checks": [
+    {
+     "name": "cache_04.shape",
+     "value": [
+      1,
+      689,
+      2048
+     ],
+     "threshold": [
+      1,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_04.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_04.pcc",
+     "value": {
+      "pcc": 1.0001791419882884,
+      "pcc64": 0.99999541099007
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_11.shape",
+     "value": [
+      1,
+      689,
+      2048
+     ],
+     "threshold": [
+      1,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_11.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_11.pcc",
+     "value": {
+      "pcc": 1.0001046088494119,
+      "pcc64": 0.9999817979972411
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_17.shape",
+     "value": [
+      1,
+      689,
+      2048
+     ],
+     "threshold": [
+      1,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_17.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_17.pcc",
+     "value": {
+      "pcc": 0.9999957901486239,
+      "pcc64": 0.9999368560286676
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_23.shape",
+     "value": [
+      1,
+      689,
+      2048
+     ],
+     "threshold": [
+      1,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_23.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_23.pcc",
+     "value": {
+      "pcc": 1.000204164491129,
+      "pcc64": 0.9999917369744655
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "camera_and_register_tokens.shape",
+     "value": [
+      1,
+      1,
+      17,
+      2048
+     ],
+     "threshold": [
+      1,
+      1,
+      17,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "camera_and_register_tokens.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "camera_and_register_tokens.pcc",
+     "value": {
+      "pcc": 0.9999952288049111,
+      "pcc64": 0.9999943408652429
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "repeat_identical",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "input_intact",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    }
+   ],
+   "fail_reasons": []
+  },
+  {
+   "kind": "real",
+   "S": 1,
+   "golden": "~/tt-vggt-omega/golden/real/S1/fp32.pt",
+   "status": "pass",
+   "first_call_s": 0.074,
+   "same_as_run_stage": true,
+   "loadavg": [
+    0.96,
+    5.24,
+    9.71
+   ],
+   "gpu_compute_apps": [],
+   "timing_valid": true,
+   "eager_ms_all": [
+    61.0123,
+    60.9057,
+    60.5765
+   ],
+   "dispatch_ms_all": [
+    59.7745,
+    59.7317,
+    59.4761
+   ],
+   "eager_ms": 60.5765,
+   "breakdown_ms": {
+    "frame": 38.4064,
+    "global": 27.6569,
+    "register": 7.7036,
+    "glue": 2.2011,
+    "instr_total_all": [
+     76.3999,
+     76.216,
+     75.968
+    ]
+   },
+   "sync_overhead_ms": 15.3915,
+   "repeat_identical": true,
+   "repeat_identical_all": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "input_intact": true,
+   "metrics": {
+    "cache_04": {
+     "shape": [
+      1,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      1,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.0001625322008,
+     "pcc64": 0.9999966218417702,
+     "max_abs_diff": 0.24129867553710938,
+     "max_abs_ref": 64.09797668457031,
+     "rel": 0.003764528742062382,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "cache_11": {
+     "shape": [
+      1,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      1,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.0001199408281027,
+     "pcc64": 0.9999887527094333,
+     "max_abs_diff": 0.23024749755859375,
+     "max_abs_ref": 56.53387451171875,
+     "rel": 0.004072735144145593,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "cache_17": {
+     "shape": [
+      1,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      1,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 0.9999791257920174,
+     "pcc64": 0.999899072218006,
+     "max_abs_diff": 0.8949116468429565,
+     "max_abs_ref": 57.7366828918457,
+     "rel": 0.015499879834096723,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "cache_23": {
+     "shape": [
+      1,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      1,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.0002600507503643,
+     "pcc64": 0.9999845883800212,
+     "max_abs_diff": 1.1066515445709229,
+     "max_abs_ref": 233.13754272460938,
+     "rel": 0.004746775365468016,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "camera_and_register_tokens": {
+     "shape": [
+      1,
+      1,
+      17,
+      2048
+     ],
+     "ref_shape": [
+      1,
+      1,
+      17,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 0.999997892166586,
+     "pcc64": 0.9999966473102107,
+     "max_abs_diff": 0.3493232727050781,
+     "max_abs_ref": 233.13754272460938,
+     "rel": 0.0014983570154452198,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "target_pcc64": 0.9999952034843005,
+     "target_ok": true,
+     "target_scope": "agg: golden aggregator input",
+     "checked": true
+    }
+   },
+   "checks": [
+    {
+     "name": "cache_04.shape",
+     "value": [
+      1,
+      689,
+      2048
+     ],
+     "threshold": [
+      1,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_04.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_04.pcc",
+     "value": {
+      "pcc": 1.0001625322008,
+      "pcc64": 0.9999966218417702
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_11.shape",
+     "value": [
+      1,
+      689,
+      2048
+     ],
+     "threshold": [
+      1,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_11.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_11.pcc",
+     "value": {
+      "pcc": 1.0001199408281027,
+      "pcc64": 0.9999887527094333
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_17.shape",
+     "value": [
+      1,
+      689,
+      2048
+     ],
+     "threshold": [
+      1,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_17.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_17.pcc",
+     "value": {
+      "pcc": 0.9999791257920174,
+      "pcc64": 0.999899072218006
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_23.shape",
+     "value": [
+      1,
+      689,
+      2048
+     ],
+     "threshold": [
+      1,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_23.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_23.pcc",
+     "value": {
+      "pcc": 1.0002600507503643,
+      "pcc64": 0.9999845883800212
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "camera_and_register_tokens.shape",
+     "value": [
+      1,
+      1,
+      17,
+      2048
+     ],
+     "threshold": [
+      1,
+      1,
+      17,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "camera_and_register_tokens.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "camera_and_register_tokens.pcc",
+     "value": {
+      "pcc": 0.999997892166586,
+      "pcc64": 0.9999966473102107
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "repeat_identical",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "input_intact",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    }
+   ],
+   "fail_reasons": []
+  },
+  {
+   "kind": "synthetic",
+   "S": 2,
+   "golden": "~/tt-vggt-omega/golden/synthetic/S2/fp32.pt",
+   "status": "pass",
+   "first_call_s": 0.449,
+   "same_as_run_stage": true,
+   "loadavg": [
+    0.96,
+    5.24,
+    9.71
+   ],
+   "gpu_compute_apps": [],
+   "timing_valid": true,
+   "eager_ms_all": [
+    124.4384,
+    124.4777,
+    124.531
+   ],
+   "dispatch_ms_all": [
+    63.977,
+    63.7345,
+    64.1536
+   ],
+   "eager_ms": 124.4384,
+   "breakdown_ms": {
+    "frame": 64.1621,
+    "global": 60.2952,
+    "register": 9.1964,
+    "glue": 6.2874,
+    "instr_total_all": [
+     139.9411,
+     141.6253,
+     141.1422
+    ]
+   },
+   "sync_overhead_ms": 15.5027,
+   "repeat_identical": true,
+   "repeat_identical_all": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "input_intact": true,
+   "metrics": {
+    "cache_04": {
+     "shape": [
+      2,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      2,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.0003713551139632,
+     "pcc64": 0.9999956757387604,
+     "max_abs_diff": 0.194427490234375,
+     "max_abs_ref": 62.99036407470703,
+     "rel": 0.003086622741278056,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "cache_11": {
+     "shape": [
+      2,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      2,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.0002500214676444,
+     "pcc64": 0.999983000851104,
+     "max_abs_diff": 0.19439697265625,
+     "max_abs_ref": 54.6113395690918,
+     "rel": 0.0035596448318266894,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "cache_17": {
+     "shape": [
+      2,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      2,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.0000451500345053,
+     "pcc64": 0.9999059826765614,
+     "max_abs_diff": 1.0190849304199219,
+     "max_abs_ref": 56.53827667236328,
+     "rel": 0.01802469035845348,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "cache_23": {
+     "shape": [
+      2,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      2,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.00053920696306,
+     "pcc64": 0.9999870983702995,
+     "max_abs_diff": 1.3604850769042969,
+     "max_abs_ref": 209.1297607421875,
+     "rel": 0.006505458965170842,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "camera_and_register_tokens": {
+     "shape": [
+      1,
+      2,
+      17,
+      2048
+     ],
+     "ref_shape": [
+      1,
+      2,
+      17,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 0.9999971943566022,
+     "pcc64": 0.9999933391558007,
+     "max_abs_diff": 0.4691905975341797,
+     "max_abs_ref": 209.1297607421875,
+     "rel": 0.0022435381548233675,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "target_pcc64": 0.9999952034843005,
+     "target_ok": false,
+     "target_scope": "agg: golden aggregator input",
+     "checked": true
+    }
+   },
+   "checks": [
+    {
+     "name": "cache_04.shape",
+     "value": [
+      2,
+      689,
+      2048
+     ],
+     "threshold": [
+      2,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_04.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_04.pcc",
+     "value": {
+      "pcc": 1.0003713551139632,
+      "pcc64": 0.9999956757387604
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_11.shape",
+     "value": [
+      2,
+      689,
+      2048
+     ],
+     "threshold": [
+      2,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_11.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_11.pcc",
+     "value": {
+      "pcc": 1.0002500214676444,
+      "pcc64": 0.999983000851104
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_17.shape",
+     "value": [
+      2,
+      689,
+      2048
+     ],
+     "threshold": [
+      2,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_17.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_17.pcc",
+     "value": {
+      "pcc": 1.0000451500345053,
+      "pcc64": 0.9999059826765614
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_23.shape",
+     "value": [
+      2,
+      689,
+      2048
+     ],
+     "threshold": [
+      2,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_23.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_23.pcc",
+     "value": {
+      "pcc": 1.00053920696306,
+      "pcc64": 0.9999870983702995
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "camera_and_register_tokens.shape",
+     "value": [
+      1,
+      2,
+      17,
+      2048
+     ],
+     "threshold": [
+      1,
+      2,
+      17,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "camera_and_register_tokens.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "camera_and_register_tokens.pcc",
+     "value": {
+      "pcc": 0.9999971943566022,
+      "pcc64": 0.9999933391558007
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "repeat_identical",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "input_intact",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    }
+   ],
+   "fail_reasons": []
+  },
+  {
+   "kind": "real",
+   "S": 2,
+   "golden": "~/tt-vggt-omega/golden/real/S2/fp32.pt",
+   "status": "pass",
+   "first_call_s": 0.144,
+   "same_as_run_stage": true,
+   "loadavg": [
+    0.96,
+    5.24,
+    9.71
+   ],
+   "gpu_compute_apps": [],
+   "timing_valid": true,
+   "eager_ms_all": [
+    124.4594,
+    124.6255,
+    124.4789
+   ],
+   "dispatch_ms_all": [
+    64.1317,
+    64.0636,
+    64.3165
+   ],
+   "eager_ms": 124.4594,
+   "breakdown_ms": {
+    "frame": 64.4566,
+    "global": 60.5539,
+    "register": 8.8953,
+    "glue": 6.3586,
+    "instr_total_all": [
+     140.2644,
+     141.6506,
+     141.3517
+    ]
+   },
+   "sync_overhead_ms": 15.805,
+   "repeat_identical": true,
+   "repeat_identical_all": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "input_intact": true,
+   "metrics": {
+    "cache_04": {
+     "shape": [
+      2,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      2,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.0003407627036525,
+     "pcc64": 0.9999963725819958,
+     "max_abs_diff": 0.2498016357421875,
+     "max_abs_ref": 64.03207397460938,
+     "rel": 0.003901195451536386,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "cache_11": {
+     "shape": [
+      2,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      2,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.0002733119426475,
+     "pcc64": 0.9999882772691313,
+     "max_abs_diff": 0.242889404296875,
+     "max_abs_ref": 56.54590606689453,
+     "rel": 0.004295437480646852,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "cache_17": {
+     "shape": [
+      2,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      2,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.0000460850816433,
+     "pcc64": 0.9998031951636169,
+     "max_abs_diff": 2.519102692604065,
+     "max_abs_ref": 57.60021209716797,
+     "rel": 0.04373426070644489,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "cache_23": {
+     "shape": [
+      2,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      2,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.000669575998563,
+     "pcc64": 0.9999658402782725,
+     "max_abs_diff": 2.839964985847473,
+     "max_abs_ref": 236.79391479492188,
+     "rel": 0.01199340358178992,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "camera_and_register_tokens": {
+     "shape": [
+      1,
+      2,
+      17,
+      2048
+     ],
+     "ref_shape": [
+      1,
+      2,
+      17,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 0.9999971645409945,
+     "pcc64": 0.9999938587425835,
+     "max_abs_diff": 0.29552268981933594,
+     "max_abs_ref": 236.79391479492188,
+     "rel": 0.001248016403104264,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "target_pcc64": 0.9999952034843005,
+     "target_ok": false,
+     "target_scope": "agg: golden aggregator input",
+     "checked": true
+    }
+   },
+   "checks": [
+    {
+     "name": "cache_04.shape",
+     "value": [
+      2,
+      689,
+      2048
+     ],
+     "threshold": [
+      2,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_04.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_04.pcc",
+     "value": {
+      "pcc": 1.0003407627036525,
+      "pcc64": 0.9999963725819958
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_11.shape",
+     "value": [
+      2,
+      689,
+      2048
+     ],
+     "threshold": [
+      2,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_11.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_11.pcc",
+     "value": {
+      "pcc": 1.0002733119426475,
+      "pcc64": 0.9999882772691313
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_17.shape",
+     "value": [
+      2,
+      689,
+      2048
+     ],
+     "threshold": [
+      2,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_17.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_17.pcc",
+     "value": {
+      "pcc": 1.0000460850816433,
+      "pcc64": 0.9998031951636169
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_23.shape",
+     "value": [
+      2,
+      689,
+      2048
+     ],
+     "threshold": [
+      2,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_23.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_23.pcc",
+     "value": {
+      "pcc": 1.000669575998563,
+      "pcc64": 0.9999658402782725
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "camera_and_register_tokens.shape",
+     "value": [
+      1,
+      2,
+      17,
+      2048
+     ],
+     "threshold": [
+      1,
+      2,
+      17,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "camera_and_register_tokens.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "camera_and_register_tokens.pcc",
+     "value": {
+      "pcc": 0.9999971645409945,
+      "pcc64": 0.9999938587425835
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "repeat_identical",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "input_intact",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    }
+   ],
+   "fail_reasons": []
+  },
+  {
+   "kind": "synthetic",
+   "S": 3,
+   "golden": "~/tt-vggt-omega/golden/synthetic/S3/fp32.pt",
+   "status": "pass",
+   "first_call_s": 0.541,
+   "same_as_run_stage": true,
+   "loadavg": [
+    0.96,
+    5.17,
+    9.66
+   ],
+   "gpu_compute_apps": [],
+   "timing_valid": true,
+   "eager_ms_all": [
+    204.7602,
+    204.998,
+    204.6569
+   ],
+   "dispatch_ms_all": [
+    62.9062,
+    63.1166,
+    62.9379
+   ],
+   "eager_ms": 204.6569,
+   "breakdown_ms": {
+    "frame": 92.0812,
+    "global": 109.3869,
+    "register": 10.4236,
+    "glue": 8.5415,
+    "instr_total_all": [
+     220.4332,
+     241.3514,
+     246.791
+    ]
+   },
+   "sync_overhead_ms": 15.7763,
+   "repeat_identical": true,
+   "repeat_identical_all": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "input_intact": true,
+   "metrics": {
+    "cache_04": {
+     "shape": [
+      3,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      3,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.0007227134097223,
+     "pcc64": 0.9999955936902447,
+     "max_abs_diff": 0.23030471801757812,
+     "max_abs_ref": 62.96791458129883,
+     "rel": 0.003657493178057028,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "cache_11": {
+     "shape": [
+      3,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      3,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.0004008635232522,
+     "pcc64": 0.9999828753031653,
+     "max_abs_diff": 0.2158203125,
+     "max_abs_ref": 54.59465789794922,
+     "rel": 0.003953139754138967,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "cache_17": {
+     "shape": [
+      3,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      3,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.000141786307236,
+     "pcc64": 0.9998795584068527,
+     "max_abs_diff": 1.00823974609375,
+     "max_abs_ref": 56.03400802612305,
+     "rel": 0.017993354064976198,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "cache_23": {
+     "shape": [
+      3,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      3,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.0008382626589267,
+     "pcc64": 0.9999844139868905,
+     "max_abs_diff": 1.0497894287109375,
+     "max_abs_ref": 209.3577880859375,
+     "rel": 0.005014331868466333,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "camera_and_register_tokens": {
+     "shape": [
+      1,
+      3,
+      17,
+      2048
+     ],
+     "ref_shape": [
+      1,
+      3,
+      17,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 0.999999032182649,
+     "pcc64": 0.9999933095550859,
+     "max_abs_diff": 0.3983650207519531,
+     "max_abs_ref": 209.3577880859375,
+     "rel": 0.0019027953265747708,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "target_pcc64": 0.9999952034843005,
+     "target_ok": false,
+     "target_scope": "agg: golden aggregator input",
+     "checked": true
+    }
+   },
+   "checks": [
+    {
+     "name": "cache_04.shape",
+     "value": [
+      3,
+      689,
+      2048
+     ],
+     "threshold": [
+      3,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_04.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_04.pcc",
+     "value": {
+      "pcc": 1.0007227134097223,
+      "pcc64": 0.9999955936902447
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_11.shape",
+     "value": [
+      3,
+      689,
+      2048
+     ],
+     "threshold": [
+      3,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_11.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_11.pcc",
+     "value": {
+      "pcc": 1.0004008635232522,
+      "pcc64": 0.9999828753031653
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_17.shape",
+     "value": [
+      3,
+      689,
+      2048
+     ],
+     "threshold": [
+      3,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_17.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_17.pcc",
+     "value": {
+      "pcc": 1.000141786307236,
+      "pcc64": 0.9998795584068527
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_23.shape",
+     "value": [
+      3,
+      689,
+      2048
+     ],
+     "threshold": [
+      3,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_23.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_23.pcc",
+     "value": {
+      "pcc": 1.0008382626589267,
+      "pcc64": 0.9999844139868905
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "camera_and_register_tokens.shape",
+     "value": [
+      1,
+      3,
+      17,
+      2048
+     ],
+     "threshold": [
+      1,
+      3,
+      17,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "camera_and_register_tokens.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "camera_and_register_tokens.pcc",
+     "value": {
+      "pcc": 0.999999032182649,
+      "pcc64": 0.9999933095550859
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "repeat_identical",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "input_intact",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    }
+   ],
+   "fail_reasons": []
+  },
+  {
+   "kind": "real",
+   "S": 3,
+   "golden": "~/tt-vggt-omega/golden/real/S3/fp32.pt",
+   "status": "pass",
+   "first_call_s": 0.266,
+   "same_as_run_stage": true,
+   "loadavg": [
+    0.96,
+    5.17,
+    9.66
+   ],
+   "gpu_compute_apps": [],
+   "timing_valid": true,
+   "eager_ms_all": [
+    204.8017,
+    204.8234,
+    204.6302
+   ],
+   "dispatch_ms_all": [
+    62.9553,
+    62.6996,
+    62.762
+   ],
+   "eager_ms": 204.6302,
+   "breakdown_ms": {
+    "frame": 92.6052,
+    "global": 109.5602,
+    "register": 10.8575,
+    "glue": 8.3281,
+    "instr_total_all": [
+     221.351,
+     239.6826,
+     244.5164
+    ]
+   },
+   "sync_overhead_ms": 16.7208,
+   "repeat_identical": true,
+   "repeat_identical_all": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "input_intact": true,
+   "metrics": {
+    "cache_04": {
+     "shape": [
+      3,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      3,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.0006162027573868,
+     "pcc64": 0.999996578226379,
+     "max_abs_diff": 0.24798965454101562,
+     "max_abs_ref": 64.00772094726562,
+     "rel": 0.0038743709488629997,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "cache_11": {
+     "shape": [
+      3,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      3,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.000388254714441,
+     "pcc64": 0.9999885077828095,
+     "max_abs_diff": 0.2427520751953125,
+     "max_abs_ref": 56.5407600402832,
+     "rel": 0.00429339957620592,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "cache_17": {
+     "shape": [
+      3,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      3,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.000134531102382,
+     "pcc64": 0.9997503667924721,
+     "max_abs_diff": 2.2917160987854004,
+     "max_abs_ref": 57.61332321166992,
+     "rel": 0.03977753705276976,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "cache_23": {
+     "shape": [
+      3,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      3,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.001053031239825,
+     "pcc64": 0.9999505260820932,
+     "max_abs_diff": 3.5433197021484375,
+     "max_abs_ref": 236.19752502441406,
+     "rel": 0.01500151071346827,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "camera_and_register_tokens": {
+     "shape": [
+      1,
+      3,
+      17,
+      2048
+     ],
+     "ref_shape": [
+      1,
+      3,
+      17,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.0000017462118231,
+     "pcc64": 0.9999956973561492,
+     "max_abs_diff": 0.272125244140625,
+     "max_abs_ref": 236.19752502441406,
+     "rel": 0.0011521087873909658,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "target_pcc64": 0.9999952034843005,
+     "target_ok": true,
+     "target_scope": "agg: golden aggregator input",
+     "checked": true
+    }
+   },
+   "checks": [
+    {
+     "name": "cache_04.shape",
+     "value": [
+      3,
+      689,
+      2048
+     ],
+     "threshold": [
+      3,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_04.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_04.pcc",
+     "value": {
+      "pcc": 1.0006162027573868,
+      "pcc64": 0.999996578226379
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_11.shape",
+     "value": [
+      3,
+      689,
+      2048
+     ],
+     "threshold": [
+      3,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_11.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_11.pcc",
+     "value": {
+      "pcc": 1.000388254714441,
+      "pcc64": 0.9999885077828095
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_17.shape",
+     "value": [
+      3,
+      689,
+      2048
+     ],
+     "threshold": [
+      3,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_17.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_17.pcc",
+     "value": {
+      "pcc": 1.000134531102382,
+      "pcc64": 0.9997503667924721
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_23.shape",
+     "value": [
+      3,
+      689,
+      2048
+     ],
+     "threshold": [
+      3,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_23.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_23.pcc",
+     "value": {
+      "pcc": 1.001053031239825,
+      "pcc64": 0.9999505260820932
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "camera_and_register_tokens.shape",
+     "value": [
+      1,
+      3,
+      17,
+      2048
+     ],
+     "threshold": [
+      1,
+      3,
+      17,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "camera_and_register_tokens.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "camera_and_register_tokens.pcc",
+     "value": {
+      "pcc": 1.0000017462118231,
+      "pcc64": 0.9999956973561492
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "repeat_identical",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "input_intact",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    }
+   ],
+   "fail_reasons": []
+  },
+  {
+   "kind": "synthetic",
+   "S": 4,
+   "golden": "~/tt-vggt-omega/golden/synthetic/S4/fp32.pt",
+   "status": "pass",
+   "first_call_s": 0.719,
+   "same_as_run_stage": true,
+   "loadavg": [
+    1.29,
+    5.1,
+    9.59
+   ],
+   "gpu_compute_apps": [],
+   "timing_valid": true,
+   "eager_ms_all": [
+    302.9005,
+    303.3998,
+    302.9763
+   ],
+   "dispatch_ms_all": [
+    63.4609,
+    63.1338,
+    63.2825
+   ],
+   "eager_ms": 302.9005,
+   "breakdown_ms": {
+    "frame": 120.8592,
+    "global": 175.1701,
+    "register": 11.1983,
+    "glue": 9.8695,
+    "instr_total_all": [
+     317.2627,
+     317.0971,
+     317.1522
+    ]
+   },
+   "sync_overhead_ms": 14.1966,
+   "repeat_identical": true,
+   "repeat_identical_all": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "input_intact": true,
+   "metrics": {
+    "cache_04": {
+     "shape": [
+      4,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      4,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.0009516250699508,
+     "pcc64": 0.9999957095725921,
+     "max_abs_diff": 0.21433639526367188,
+     "max_abs_ref": 62.95729446411133,
+     "rel": 0.003404472779335425,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "cache_11": {
+     "shape": [
+      4,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      4,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.0006226624084074,
+     "pcc64": 0.9999821353982065,
+     "max_abs_diff": 0.21101760864257812,
+     "max_abs_ref": 54.58515167236328,
+     "rel": 0.00386584267291534,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "cache_17": {
+     "shape": [
+      4,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      4,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.0002777622519077,
+     "pcc64": 0.9998768028447672,
+     "max_abs_diff": 1.3806698322296143,
+     "max_abs_ref": 55.89525604248047,
+     "rel": 0.02470101990731205,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "cache_23": {
+     "shape": [
+      4,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      4,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.0014132894432932,
+     "pcc64": 0.9999839615487486,
+     "max_abs_diff": 1.3810210227966309,
+     "max_abs_ref": 209.6211395263672,
+     "rel": 0.006588176297090109,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "camera_and_register_tokens": {
+     "shape": [
+      1,
+      4,
+      17,
+      2048
+     ],
+     "ref_shape": [
+      1,
+      4,
+      17,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 0.9999996372822356,
+     "pcc64": 0.9999941148546888,
+     "max_abs_diff": 0.34369659423828125,
+     "max_abs_ref": 209.6211395263672,
+     "rel": 0.0016396084622708072,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "target_pcc64": 0.9999952034843005,
+     "target_ok": false,
+     "target_scope": "agg: golden aggregator input",
+     "checked": true
+    }
+   },
+   "checks": [
+    {
+     "name": "cache_04.shape",
+     "value": [
+      4,
+      689,
+      2048
+     ],
+     "threshold": [
+      4,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_04.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_04.pcc",
+     "value": {
+      "pcc": 1.0009516250699508,
+      "pcc64": 0.9999957095725921
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_11.shape",
+     "value": [
+      4,
+      689,
+      2048
+     ],
+     "threshold": [
+      4,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_11.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_11.pcc",
+     "value": {
+      "pcc": 1.0006226624084074,
+      "pcc64": 0.9999821353982065
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_17.shape",
+     "value": [
+      4,
+      689,
+      2048
+     ],
+     "threshold": [
+      4,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_17.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_17.pcc",
+     "value": {
+      "pcc": 1.0002777622519077,
+      "pcc64": 0.9998768028447672
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_23.shape",
+     "value": [
+      4,
+      689,
+      2048
+     ],
+     "threshold": [
+      4,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_23.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_23.pcc",
+     "value": {
+      "pcc": 1.0014132894432932,
+      "pcc64": 0.9999839615487486
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "camera_and_register_tokens.shape",
+     "value": [
+      1,
+      4,
+      17,
+      2048
+     ],
+     "threshold": [
+      1,
+      4,
+      17,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "camera_and_register_tokens.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "camera_and_register_tokens.pcc",
+     "value": {
+      "pcc": 0.9999996372822356,
+      "pcc64": 0.9999941148546888
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "repeat_identical",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "input_intact",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    }
+   ],
+   "fail_reasons": []
+  },
+  {
+   "kind": "real",
+   "S": 4,
+   "golden": "~/tt-vggt-omega/golden/real/S4/fp32.pt",
+   "status": "pass",
+   "first_call_s": 0.384,
+   "same_as_run_stage": true,
+   "loadavg": [
+    1.29,
+    5.1,
+    9.59
+   ],
+   "gpu_compute_apps": [],
+   "timing_valid": true,
+   "eager_ms_all": [
+    303.4813,
+    302.841,
+    303.2567
+   ],
+   "dispatch_ms_all": [
+    63.1492,
+    63.3374,
+    63.2477
+   ],
+   "eager_ms": 302.841,
+   "breakdown_ms": {
+    "frame": 120.949,
+    "global": 175.1907,
+    "register": 11.0123,
+    "glue": 9.9038,
+    "instr_total_all": [
+     317.0558,
+     317.8241,
+     318.0965
+    ]
+   },
+   "sync_overhead_ms": 14.2148,
+   "repeat_identical": true,
+   "repeat_identical_all": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "input_intact": true,
+   "metrics": {
+    "cache_04": {
+     "shape": [
+      4,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      4,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.0008703210775536,
+     "pcc64": 0.9999965469430141,
+     "max_abs_diff": 0.24359893798828125,
+     "max_abs_ref": 64.00276184082031,
+     "rel": 0.003806069159861103,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "cache_11": {
+     "shape": [
+      4,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      4,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.0006618701419965,
+     "pcc64": 0.9999883550711182,
+     "max_abs_diff": 0.23644638061523438,
+     "max_abs_ref": 56.53424072265625,
+     "rel": 0.00418235705641091,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "cache_17": {
+     "shape": [
+      4,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      4,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.0003568298572914,
+     "pcc64": 0.9997382707321255,
+     "max_abs_diff": 3.345473885536194,
+     "max_abs_ref": 57.650333404541016,
+     "rel": 0.05803043430920864,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "cache_23": {
+     "shape": [
+      4,
+      689,
+      2048
+     ],
+     "ref_shape": [
+      4,
+      689,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.001461542972811,
+     "pcc64": 0.9999498242456403,
+     "max_abs_diff": 3.36765718460083,
+     "max_abs_ref": 234.76226806640625,
+     "rel": 0.014344967836348534,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "checked": true
+    },
+    "camera_and_register_tokens": {
+     "shape": [
+      1,
+      4,
+      17,
+      2048
+     ],
+     "ref_shape": [
+      1,
+      4,
+      17,
+      2048
+     ],
+     "shape_ok": true,
+     "finite": true,
+     "pcc": 1.0000022853771184,
+     "pcc64": 0.9999949765473485,
+     "max_abs_diff": 0.31960296630859375,
+     "max_abs_ref": 234.76226806640625,
+     "rel": 0.0013613898389250054,
+     "mandatory_ok_pcc32": true,
+     "mandatory_ok_pcc64": true,
+     "mandatory_ok": true,
+     "mandatory_note": null,
+     "mandatory_reason": null,
+     "target_pcc64": 0.9999952034843005,
+     "target_ok": false,
+     "target_scope": "agg: golden aggregator input",
+     "checked": true
+    }
+   },
+   "checks": [
+    {
+     "name": "cache_04.shape",
+     "value": [
+      4,
+      689,
+      2048
+     ],
+     "threshold": [
+      4,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_04.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_04.pcc",
+     "value": {
+      "pcc": 1.0008703210775536,
+      "pcc64": 0.9999965469430141
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_11.shape",
+     "value": [
+      4,
+      689,
+      2048
+     ],
+     "threshold": [
+      4,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_11.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_11.pcc",
+     "value": {
+      "pcc": 1.0006618701419965,
+      "pcc64": 0.9999883550711182
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_17.shape",
+     "value": [
+      4,
+      689,
+      2048
+     ],
+     "threshold": [
+      4,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_17.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_17.pcc",
+     "value": {
+      "pcc": 1.0003568298572914,
+      "pcc64": 0.9997382707321255
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_23.shape",
+     "value": [
+      4,
+      689,
+      2048
+     ],
+     "threshold": [
+      4,
+      689,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_23.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "cache_23.pcc",
+     "value": {
+      "pcc": 1.001461542972811,
+      "pcc64": 0.9999498242456403
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "camera_and_register_tokens.shape",
+     "value": [
+      1,
+      4,
+      17,
+      2048
+     ],
+     "threshold": [
+      1,
+      4,
+      17,
+      2048
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "camera_and_register_tokens.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "camera_and_register_tokens.pcc",
+     "value": {
+      "pcc": 1.0000022853771184,
+      "pcc64": 0.9999949765473485
+     },
+     "threshold": 0.99,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "repeat_identical",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "input_intact",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    }
+   ],
+   "fail_reasons": []
+  }
+ ],
+ "traces": [
+  {
+   "S": 1,
+   "graph": "agg",
+   "status": "pass",
+   "kinds": [
+    "synthetic",
+    "real"
+   ],
+   "mem": {
+    "before": {
+     "num_banks": 8,
+     "total_bytes_per_bank": 4071014784,
+     "allocated_bytes_per_bank": 156131328,
+     "free_bytes_per_bank": 3914883456,
+     "largest_free_block_bytes_per_bank": 3914883456
+    },
+    "after_eager": {
+     "num_banks": 8,
+     "total_bytes_per_bank": 4071014784,
+     "allocated_bytes_per_bank": 156256256,
+     "free_bytes_per_bank": 3914758528,
+     "largest_free_block_bytes_per_bank": 3914758528
+    },
+    "trace_live": {
+     "DRAM": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 4071014784,
+      "allocated_bytes_per_bank": 159496192,
+      "free_bytes_per_bank": 3911518592,
+      "largest_free_block_bytes_per_bank": 3910437248
+     },
+     "L1": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 1395840,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 1395840,
+      "largest_free_block_bytes_per_bank": 1395840
+     },
+     "L1_SMALL": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 65536,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 65536,
+      "largest_free_block_bytes_per_bank": 65536
+     },
+     "TRACE": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 201326592,
+      "allocated_bytes_per_bank": 1187840,
+      "free_bytes_per_bank": 200138752,
+      "largest_free_block_bytes_per_bank": 200138752
+     }
+    },
+    "after_replays": {
+     "num_banks": 8,
+     "total_bytes_per_bank": 4071014784,
+     "allocated_bytes_per_bank": 159496192,
+     "free_bytes_per_bank": 3911518592,
+     "largest_free_block_bytes_per_bank": 3910437248
+    },
+    "after_release": {
+     "DRAM": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 4071014784,
+      "allocated_bytes_per_bank": 156256256,
+      "free_bytes_per_bank": 3914758528,
+      "largest_free_block_bytes_per_bank": 3914758528
+     },
+     "L1": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 1395840,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 1395840,
+      "largest_free_block_bytes_per_bank": 1395840
+     },
+     "L1_SMALL": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 65536,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 65536,
+      "largest_free_block_bytes_per_bank": 65536
+     },
+     "TRACE": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 201326592,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 201326592,
+      "largest_free_block_bytes_per_bank": 201326592
+     }
+    },
+    "trace_bytes_per_bank": 1187840,
+    "trace_live_extra_dram_per_bank": 3239936,
+    "leak_bytes_per_bank": 0
+   },
+   "capture": {
+    "warm_s": 0.0613,
+    "begin_end_s": 0.0633,
+    "sync_s": 0.0,
+    "total_s": 0.1273,
+    "call_s": 0.1274
+   },
+   "tid": 0,
+   "upload_ms_all": {
+    "synthetic": [
+     0.36,
+     0.327,
+     0.3476,
+     0.3609,
+     0.3498
+    ],
+    "real": [
+     0.3242,
+     0.3942,
+     0.3477,
+     0.394,
+     0.368
+    ]
+   },
+   "replay_ms_all": {
+    "synthetic": [
+     58.9952,
+     58.9451,
+     58.9183,
+     58.9502,
+     58.9571
+    ],
+    "real": [
+     58.9273,
+     58.9377,
+     58.9336,
+     58.945,
+     58.9268
+    ]
+   },
+   "replay_dispatch_ms_all": {
+    "synthetic": [
+     0.0087,
+     0.0117,
+     0.0115,
+     0.0111,
+     0.0115
+    ],
+    "real": [
+     0.0087,
+     0.0112,
+     0.0109,
+     0.0179,
+     0.0149
+    ]
+   },
+   "replay_identical_all": {
+    "synthetic": [
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "real": [
+     true,
+     true,
+     true,
+     true,
+     true
+    ]
+   },
+   "replay_ms": {
+    "synthetic": 58.9183,
+    "real": 58.9268
+   },
+   "replay_identical": {
+    "synthetic": true,
+    "real": true
+   },
+   "replay_repeat_identical": {
+    "synthetic": true,
+    "real": true
+   },
+   "trace_input_intact": true,
+   "checks": [
+    {
+     "name": "trace.captured",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "replay_identical.synthetic",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "replay_repeat_identical.synthetic",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "replay_identical.real",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "replay_repeat_identical.real",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "trace_input_intact",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    }
+   ],
+   "fail_reasons": []
+  },
+  {
+   "S": 2,
+   "graph": "agg",
+   "status": "pass",
+   "kinds": [
+    "synthetic",
+    "real"
+   ],
+   "mem": {
+    "before": {
+     "num_banks": 8,
+     "total_bytes_per_bank": 4071014784,
+     "allocated_bytes_per_bank": 156256256,
+     "free_bytes_per_bank": 3914758528,
+     "largest_free_block_bytes_per_bank": 3914758528
+    },
+    "after_eager": {
+     "num_banks": 8,
+     "total_bytes_per_bank": 4071014784,
+     "allocated_bytes_per_bank": 156880384,
+     "free_bytes_per_bank": 3914134400,
+     "largest_free_block_bytes_per_bank": 3911281024
+    },
+    "trace_live": {
+     "DRAM": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 4071014784,
+      "allocated_bytes_per_bank": 163356160,
+      "free_bytes_per_bank": 3907658624,
+      "largest_free_block_bytes_per_bank": 3904792960
+     },
+     "L1": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 1395840,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 1395840,
+      "largest_free_block_bytes_per_bank": 1395840
+     },
+     "L1_SMALL": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 65536,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 65536,
+      "largest_free_block_bytes_per_bank": 65536
+     },
+     "TRACE": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 201326592,
+      "allocated_bytes_per_bank": 1318912,
+      "free_bytes_per_bank": 200007680,
+      "largest_free_block_bytes_per_bank": 200007680
+     }
+    },
+    "after_replays": {
+     "num_banks": 8,
+     "total_bytes_per_bank": 4071014784,
+     "allocated_bytes_per_bank": 163356160,
+     "free_bytes_per_bank": 3907658624,
+     "largest_free_block_bytes_per_bank": 3904792960
+    },
+    "after_release": {
+     "DRAM": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 4071014784,
+      "allocated_bytes_per_bank": 156880384,
+      "free_bytes_per_bank": 3914134400,
+      "largest_free_block_bytes_per_bank": 3911281024
+     },
+     "L1": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 1395840,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 1395840,
+      "largest_free_block_bytes_per_bank": 1395840
+     },
+     "L1_SMALL": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 65536,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 65536,
+      "largest_free_block_bytes_per_bank": 65536
+     },
+     "TRACE": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 201326592,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 201326592,
+      "largest_free_block_bytes_per_bank": 201326592
+     }
+    },
+    "trace_bytes_per_bank": 1318912,
+    "trace_live_extra_dram_per_bank": 6475776,
+    "leak_bytes_per_bank": 0
+   },
+   "capture": {
+    "warm_s": 0.1244,
+    "begin_end_s": 0.0702,
+    "sync_s": 0.0,
+    "total_s": 0.196,
+    "call_s": 0.1961
+   },
+   "tid": 1,
+   "upload_ms_all": {
+    "synthetic": [
+     0.5928,
+     0.6204,
+     0.6026,
+     0.5842,
+     0.6201
+    ],
+    "real": [
+     0.6117,
+     0.6196,
+     0.5934,
+     0.5669,
+     0.6105
+    ]
+   },
+   "replay_ms_all": {
+    "synthetic": [
+     124.0677,
+     124.0854,
+     124.1671,
+     124.5913,
+     124.1761
+    ],
+    "real": [
+     124.0197,
+     124.0031,
+     124.1015,
+     124.5533,
+     124.478
+    ]
+   },
+   "replay_dispatch_ms_all": {
+    "synthetic": [
+     0.0137,
+     0.0126,
+     0.0108,
+     0.0153,
+     0.0122
+    ],
+    "real": [
+     0.0149,
+     0.0131,
+     0.0118,
+     0.0183,
+     0.0157
+    ]
+   },
+   "replay_identical_all": {
+    "synthetic": [
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "real": [
+     true,
+     true,
+     true,
+     true,
+     true
+    ]
+   },
+   "replay_ms": {
+    "synthetic": 124.0677,
+    "real": 124.0031
+   },
+   "replay_identical": {
+    "synthetic": true,
+    "real": true
+   },
+   "replay_repeat_identical": {
+    "synthetic": true,
+    "real": true
+   },
+   "trace_input_intact": true,
+   "checks": [
+    {
+     "name": "trace.captured",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "replay_identical.synthetic",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "replay_repeat_identical.synthetic",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "replay_identical.real",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "replay_repeat_identical.real",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "trace_input_intact",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    }
+   ],
+   "fail_reasons": []
+  },
+  {
+   "S": 3,
+   "graph": "agg",
+   "status": "pass",
+   "kinds": [
+    "synthetic",
+    "real"
+   ],
+   "mem": {
+    "before": {
+     "num_banks": 8,
+     "total_bytes_per_bank": 4071014784,
+     "allocated_bytes_per_bank": 156880384,
+     "free_bytes_per_bank": 3914134400,
+     "largest_free_block_bytes_per_bank": 3911281024
+    },
+    "after_eager": {
+     "num_banks": 8,
+     "total_bytes_per_bank": 4071014784,
+     "allocated_bytes_per_bank": 158193664,
+     "free_bytes_per_bank": 3912821120,
+     "largest_free_block_bytes_per_bank": 3911113088
+    },
+    "trace_live": {
+     "DRAM": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 4071014784,
+      "allocated_bytes_per_bank": 167905280,
+      "free_bytes_per_bank": 3903109504,
+      "largest_free_block_bytes_per_bank": 3898153344
+     },
+     "L1": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 1395840,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 1395840,
+      "largest_free_block_bytes_per_bank": 1395840
+     },
+     "L1_SMALL": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 65536,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 65536,
+      "largest_free_block_bytes_per_bank": 65536
+     },
+     "TRACE": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 201326592,
+      "allocated_bytes_per_bank": 1400832,
+      "free_bytes_per_bank": 199925760,
+      "largest_free_block_bytes_per_bank": 199925760
+     }
+    },
+    "after_replays": {
+     "num_banks": 8,
+     "total_bytes_per_bank": 4071014784,
+     "allocated_bytes_per_bank": 167905280,
+     "free_bytes_per_bank": 3903109504,
+     "largest_free_block_bytes_per_bank": 3898153344
+    },
+    "after_release": {
+     "DRAM": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 4071014784,
+      "allocated_bytes_per_bank": 158193664,
+      "free_bytes_per_bank": 3912821120,
+      "largest_free_block_bytes_per_bank": 3911113088
+     },
+     "L1": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 1395840,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 1395840,
+      "largest_free_block_bytes_per_bank": 1395840
+     },
+     "L1_SMALL": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 65536,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 65536,
+      "largest_free_block_bytes_per_bank": 65536
+     },
+     "TRACE": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 201326592,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 201326592,
+      "largest_free_block_bytes_per_bank": 201326592
+     }
+    },
+    "trace_bytes_per_bank": 1400832,
+    "trace_live_extra_dram_per_bank": 9711616,
+    "leak_bytes_per_bank": 0
+   },
+   "capture": {
+    "warm_s": 0.205,
+    "begin_end_s": 0.0734,
+    "sync_s": 0.0,
+    "total_s": 0.2803,
+    "call_s": 0.2803
+   },
+   "tid": 2,
+   "upload_ms_all": {
+    "synthetic": [
+     0.8063,
+     0.8349,
+     0.8449,
+     0.8513,
+     0.8808
+    ],
+    "real": [
+     0.8158,
+     0.8214,
+     0.817,
+     0.7933,
+     0.8161
+    ]
+   },
+   "replay_ms_all": {
+    "synthetic": [
+     204.9198,
+     204.9272,
+     204.8573,
+     204.6673,
+     204.6073
+    ],
+    "real": [
+     204.8235,
+     204.6381,
+     204.5944,
+     204.6857,
+     204.6971
+    ]
+   },
+   "replay_dispatch_ms_all": {
+    "synthetic": [
+     0.0098,
+     0.0102,
+     0.0106,
+     0.0103,
+     0.0134
+    ],
+    "real": [
+     0.0149,
+     0.0101,
+     0.0125,
+     0.0176,
+     0.0106
+    ]
+   },
+   "replay_identical_all": {
+    "synthetic": [
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "real": [
+     true,
+     true,
+     true,
+     true,
+     true
+    ]
+   },
+   "replay_ms": {
+    "synthetic": 204.6073,
+    "real": 204.5944
+   },
+   "replay_identical": {
+    "synthetic": true,
+    "real": true
+   },
+   "replay_repeat_identical": {
+    "synthetic": true,
+    "real": true
+   },
+   "trace_input_intact": true,
+   "checks": [
+    {
+     "name": "trace.captured",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "replay_identical.synthetic",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "replay_repeat_identical.synthetic",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "replay_identical.real",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "replay_repeat_identical.real",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "trace_input_intact",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    }
+   ],
+   "fail_reasons": []
+  },
+  {
+   "S": 4,
+   "graph": "agg",
+   "status": "pass",
+   "kinds": [
+    "synthetic",
+    "real"
+   ],
+   "mem": {
+    "before": {
+     "num_banks": 8,
+     "total_bytes_per_bank": 4071014784,
+     "allocated_bytes_per_bank": 158193664,
+     "free_bytes_per_bank": 3912821120,
+     "largest_free_block_bytes_per_bank": 3911113088
+    },
+    "after_eager": {
+     "num_banks": 8,
+     "total_bytes_per_bank": 4071014784,
+     "allocated_bytes_per_bank": 159899904,
+     "free_bytes_per_bank": 3911114880,
+     "largest_free_block_bytes_per_bank": 3904502144
+    },
+    "trace_live": {
+     "DRAM": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 4071014784,
+      "allocated_bytes_per_bank": 172847360,
+      "free_bytes_per_bank": 3898167424,
+      "largest_free_block_bytes_per_bank": 3891526016
+     },
+     "L1": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 1395840,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 1395840,
+      "largest_free_block_bytes_per_bank": 1395840
+     },
+     "L1_SMALL": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 65536,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 65536,
+      "largest_free_block_bytes_per_bank": 65536
+     },
+     "TRACE": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 201326592,
+      "allocated_bytes_per_bank": 1466368,
+      "free_bytes_per_bank": 199860224,
+      "largest_free_block_bytes_per_bank": 199860224
+     }
+    },
+    "after_replays": {
+     "num_banks": 8,
+     "total_bytes_per_bank": 4071014784,
+     "allocated_bytes_per_bank": 172847360,
+     "free_bytes_per_bank": 3898167424,
+     "largest_free_block_bytes_per_bank": 3891526016
+    },
+    "after_release": {
+     "DRAM": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 4071014784,
+      "allocated_bytes_per_bank": 159899904,
+      "free_bytes_per_bank": 3911114880,
+      "largest_free_block_bytes_per_bank": 3904502144
+     },
+     "L1": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 1395840,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 1395840,
+      "largest_free_block_bytes_per_bank": 1395840
+     },
+     "L1_SMALL": {
+      "num_banks": 110,
+      "total_bytes_per_bank": 65536,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 65536,
+      "largest_free_block_bytes_per_bank": 65536
+     },
+     "TRACE": {
+      "num_banks": 8,
+      "total_bytes_per_bank": 201326592,
+      "allocated_bytes_per_bank": 0,
+      "free_bytes_per_bank": 201326592,
+      "largest_free_block_bytes_per_bank": 201326592
+     }
+    },
+    "trace_bytes_per_bank": 1466368,
+    "trace_live_extra_dram_per_bank": 12947456,
+    "leak_bytes_per_bank": 0
+   },
+   "capture": {
+    "warm_s": 0.3032,
+    "begin_end_s": 0.0736,
+    "sync_s": 0.0,
+    "total_s": 0.3792,
+    "call_s": 0.3792
+   },
+   "tid": 3,
+   "upload_ms_all": {
+    "synthetic": [
+     1.0118,
+     1.0484,
+     1.0204,
+     1.0342,
+     1.0597
+    ],
+    "real": [
+     1.0661,
+     1.034,
+     1.0233,
+     1.0272,
+     1.0078
+    ]
+   },
+   "replay_ms_all": {
+    "synthetic": [
+     302.8311,
+     302.8021,
+     302.5729,
+     303.0816,
+     302.562
+    ],
+    "real": [
+     302.8909,
+     302.6996,
+     302.7918,
+     302.8404,
+     303.0627
+    ]
+   },
+   "replay_dispatch_ms_all": {
+    "synthetic": [
+     0.0088,
+     0.0127,
+     0.0103,
+     0.0101,
+     0.012
+    ],
+    "real": [
+     0.016,
+     0.017,
+     0.0138,
+     0.0115,
+     0.0105
+    ]
+   },
+   "replay_identical_all": {
+    "synthetic": [
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "real": [
+     true,
+     true,
+     true,
+     true,
+     true
+    ]
+   },
+   "replay_ms": {
+    "synthetic": 302.562,
+    "real": 302.6996
+   },
+   "replay_identical": {
+    "synthetic": true,
+    "real": true
+   },
+   "replay_repeat_identical": {
+    "synthetic": true,
+    "real": true
+   },
+   "trace_input_intact": true,
+   "checks": [
+    {
+     "name": "trace.captured",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "replay_identical.synthetic",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "replay_repeat_identical.synthetic",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "replay_identical.real",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "replay_repeat_identical.real",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "trace_input_intact",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    }
+   ],
+   "fail_reasons": []
+  }
+ ],
+ "order": "special_first",
+ "stage1": {
+  "label": "user (port/stage1/RESULT.md)",
+  "path": "port/stage1/user_impl.py",
+  "sha256": "848c7e9a78d79fbd079a1b82fada80e10895d2ec210614c5868f20e58f0edc69",
+  "mtime": 1796635248.1709335
+ },
+ "targets_pcc64": {
+  "pose_enc": 0.9999960748470853,
+  "depth": 0.9988832510687939,
+  "depth_conf": 0.9996969706292793,
+  "camera_and_register_tokens": 0.9999952034843005
+ },
+ "ckpt": {
+  "path": "~/tt-vggt-omega/weights/vggt_omega_1b_416_reproduce.pt",
+  "size": 4576703488,
+  "mtime": 1796498077.7329767
+ },
+ "device": {
+  "arch": "Arch.BLACKHOLE",
+  "grid": [
+   11,
+   10
+  ],
+  "l1_small_size": 65536,
+  "trace_region_size": 1610612736
+ },
+ "parts": [
+  "aggregator"
+ ],
+ "knobs": {
+  "trace": "multi",
+  "attn": "matmul",
+  "matmul": "linear",
+  "softmax": "legacy",
+  "camera": "device",
+  "input": "rowmajor",
+  "gather": "matmul",
+  "interp": "exact",
+  "ln32": "kernel",
+  "prelude": "bf16",
+  "reshape": "rm",
+  "oc2_fp32": false,
+  "mm_blocks": [
+   8,
+   4,
+   4,
+   2,
+   2
+  ],
+  "sdpa_chunks": [
+   128,
+   256
+  ],
+  "large_softmax_n": 4000
+ },
+ "released": 4
+}

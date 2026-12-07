@@ -1,0 +1,22 @@
+usage: trace_driver.py [-h] --graph {agg,bbagg} [--kind KIND] [--S S]
+                       [--impl-path IMPL_PATH] [--impl-sha256 IMPL_SHA256]
+                       [--replays REPLAYS] [--out OUT]
+
+P-2 item 3 trace driver (agg / bbagg sub-graph traces). Start it through
+port/device/board_run.sh.
+
+options:
+  -h, --help            show this help message and exit
+  --graph {agg,bbagg}   agg: golden aggregator input -> aggregator; bbagg:
+                        golden backbone input -> backbone -> assemble ->
+                        aggregator
+  --kind KIND           comma-separated golden kinds (synthetic, real)
+  --S S                 comma-separated frame counts (subset of 1,2,3,4; run
+                        ascending)
+  --impl-path IMPL_PATH
+                        the user's stage-1 module (repo-relative or absolute)
+  --impl-sha256 IMPL_SHA256
+                        required prefix (>= 8 hex digits) of the module's
+                        sha256
+  --replays REPLAYS     execute_trace rounds per S (each round: every kind)
+  --out OUT             JSON path (default $BOARD_LOGS/$BOARD_RUN_NAME.json)
