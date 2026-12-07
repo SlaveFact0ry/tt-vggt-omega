@@ -32,8 +32,10 @@ from __future__ import annotations
 
 import gc
 import os
+import signal
+import threading
 import time
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 import torch
 
@@ -134,6 +136,28 @@ UNPORTED_KNOB_DEFAULTS = (
 )
 
 PARTS = ("backbone", "aggregator", "camera", "dense")
+CACHE_KEYS = tuple(f"cache_{i:02d}" for i in consts.CACHE_LAYERS)   # the 4 aggregator concats (= run_stage("aggregator") keys)
+
+
+def _call_sigint_deferred(call) -> Tuple[Any, Optional[Callable[[], None]]]:
+    """Run ``call()`` with SIGINT held, so that the watchdog's stop cannot land between a C++ trace call
+    and the recording of its effect.  Only in the main thread and only when a Python-level handler is
+    installed (SIG_IGN / SIG_DFL / None: nothing to defer).  Returns ``(result, deliver)``: ``deliver`` is
+    None, or a callable that hands the held SIGINT to the handler that was installed (Python's default
+    handler raises KeyboardInterrupt).  If ``call()`` raises, that exception propagates and a held SIGINT
+    is dropped, because the caller is already unwinding."""
+    if threading.current_thread() is not threading.main_thread():
+        return call(), None
+    prev = signal.getsignal(signal.SIGINT)
+    if not callable(prev):
+        return call(), None
+    held: List[int] = []
+    signal.signal(signal.SIGINT, lambda signum, frame: held.append(signum))
+    try:
+        result = call()
+    finally:
+        signal.signal(signal.SIGINT, prev)
+    return result, ((lambda: prev(signal.SIGINT, None)) if held else None)
 
 
 # ============================================================================ the wrapper
@@ -966,26 +990,60 @@ class TtVggtOmega:
         return outs
 
     # ------------------------------------------------------------------ the whole device graph
-    def _graph(self, x_in, S: int) -> Dict[str, Any]:
-        """Persistent device input (``(S, 677, C)`` fp32 ROW_MAJOR or TILE) -> dict of device outputs.
-        Everything here is captured into the trace for this S."""
+    # Device graphs a trace can capture (``_capture(S, graph=...)``): name -> (method, input rows per frame).
+    # ``bbagg`` / ``agg`` are the head-less prefixes (backbone + aggregator / aggregator only); they return
+    # ``{CACHE_KEYS: (S, 689, 2C) fp32}`` and, like ``run_stage``, leave freeing the outputs to the caller.
+    GRAPHS = {"full": ("_graph", consts.BB_TOKENS), "bbagg": ("_graph_bbagg", consts.BB_TOKENS),
+              "agg": ("_graph_agg", consts.AGG_TOKENS)}
+
+    def _graph_entry(self, graph: str) -> Tuple[Callable, int]:
+        """(bound graph method, input rows per frame) of ``GRAPHS[graph]``."""
+        if graph not in self.GRAPHS:
+            raise ValueError(f"unknown graph {graph!r}; expected one of {tuple(self.GRAPHS)}")
+        name, n_tok = self.GRAPHS[graph]
+        return getattr(self, name), n_tok
+
+    def _input_tiles(self, x_in):
+        """Persistent device input (ROW_MAJOR or TILE) -> a new fp32 TILE tensor; ``x_in`` is never freed."""
         ttnn = self.ttnn
-        missing = [p for p in PARTS if p not in self.parts]
-        if missing:
-            raise RuntimeError(f"the full graph needs every part; this instance was built without {missing}")
-        self._stage_t0 = time.perf_counter()
         if x_in.layout == ttnn.ROW_MAJOR_LAYOUT:
             x = ttnn.tilize_with_zero_padding(x_in, use_multicore=True)
         else:
             x = ttnn.clone(x_in)  # the trace must not free its persistent input
+        return x
+
+    def _trunk(self, x_in, S: int, *, start: str) -> List[Any]:
+        """Persistent device input -> the 4 ``(S, 689, 2C)`` fp32 aggregator concats (CACHE_LAYERS order).
+        ``start="backbone"``: backbone tokens ``(S, 677, C)`` -> tilize -> backbone -> assemble -> aggregator;
+        ``start="aggregator"``: aggregator tokens ``(S, 689, C)`` -> tilize -> aggregator.  Refuses to run
+        eagerly while any trace is live (only a capture may run it then)."""
+        if self._traces and not self._capturing:
+            raise RuntimeError(f"eager graph run while trace(s) {sorted(self._traces)} are live: "
+                               "release them first (CONTEX §10)")
+        if start not in ("backbone", "aggregator"):
+            raise ValueError(f"_trunk start {start!r}; expected 'backbone' or 'aggregator'")
+        self._stage_t0 = time.perf_counter()
+        x = self._input_tiles(x_in)
         self._stage("input tilize")
-        x = self._backbone(x)
-        self._stage("backbone 24 blocks + final LN")
-        tokens = self._assemble(x, S)
-        self._free(x)
-        self._stage("assemble")
+        if start == "backbone":
+            x = self._backbone(x)
+            self._stage("backbone 24 blocks + final LN")
+            tokens = self._assemble(x, S)
+            self._free(x)
+            self._stage("assemble")
+        else:
+            tokens = x
         inters = self._aggregator(tokens, S)
         self._stage("aggregator 48 blocks")
+        return inters
+
+    def _graph(self, x_in, S: int) -> Dict[str, Any]:
+        """Persistent device input (``(S, 677, C)`` fp32 ROW_MAJOR or TILE) -> dict of device outputs.
+        Everything here is captured into the trace for this S."""
+        missing = [p for p in PARTS if p not in self.parts]
+        if missing:
+            raise RuntimeError(f"the full graph needs every part; this instance was built without {missing}")
+        inters = self._trunk(x_in, S, start="backbone")
         cam = self._camera_tokens(inters[-1], S)
         outs: Dict[str, Any] = {"cam_special": cam, "pose_raw": self._camera_head(cam, S)}
         self._stage("camera head")
@@ -993,6 +1051,21 @@ class TtVggtOmega:
         self._stage("dense head (per frame)")
         self._free(*inters)
         return outs
+
+    def _graph_bbagg(self, x_in, S: int) -> Dict[str, Any]:
+        """Backbone tokens ``(S, 677, C)`` -> backbone -> assemble -> aggregator -> ``{CACHE_KEYS: tensors}``
+        (the upstream ``Aggregator``; the caller frees the outputs)."""
+        missing = [p for p in ("backbone", "aggregator") if p not in self.parts]
+        if missing:
+            raise RuntimeError(f"graph 'bbagg' needs parts backbone and aggregator; this instance was built without {missing}")
+        return dict(zip(CACHE_KEYS, self._trunk(x_in, S, start="backbone")))
+
+    def _graph_agg(self, x_in, S: int) -> Dict[str, Any]:
+        """Aggregator tokens ``(S, 689, C)`` -> aggregator -> ``{CACHE_KEYS: tensors}`` (the caller frees the
+        outputs)."""
+        if "aggregator" not in self.parts:
+            raise RuntimeError("graph 'agg' needs part aggregator; this instance was built without it")
+        return dict(zip(CACHE_KEYS, self._trunk(x_in, S, start="aggregator")))
 
     @staticmethod
     def _flat_outs(outs: Dict[str, Any]) -> List[Any]:
@@ -1041,8 +1114,8 @@ class TtVggtOmega:
                 "camera_and_register_tokens": cart, "images": images}
 
     # ------------------------------------------------------------------ eager / trace plumbing
-    def _zero_tokens(self, S: int) -> torch.Tensor:
-        return torch.zeros(S, consts.BB_TOKENS, self.C, dtype=torch.float32)
+    def _zero_tokens(self, S: int, n: int = consts.BB_TOKENS) -> torch.Tensor:
+        return torch.zeros(S, n, self.C, dtype=torch.float32)
 
     def _eager_warm(self, S: int) -> None:
         """Run the device graph eagerly once at S: compiles every program, builds ttnn's reshape
@@ -1060,52 +1133,124 @@ class TtVggtOmega:
         if self.cfg.verbose:
             _log(f"eager warm S={S}: {time.perf_counter() - t0:.1f}s")
 
-    def _capture(self, S: int) -> None:
+    def _capture(self, S: int, *, graph: str = "full") -> None:
+        """Capture one trace of ``GRAPHS[graph]`` at S on a persistent input of zeros.  The trace is
+        registered in ``self._traces[S]`` (tid, input, outputs) only after ``end_trace_capture`` returned;
+        from then on its owner releases it (``_release_trace`` / ``release``).  A failure or interrupt
+        before that is undone here: a begun capture is ended exactly once, then ``_abandon_capture``
+        releases it and frees its input and outputs.  SIGINT is held only inside the C++ begin / end
+        calls and delivered once the trace state is recorded."""
         ttnn = self.ttnn
+        fn, n_tok = self._graph_entry(graph)
+        if S in self._traces:
+            raise RuntimeError(f"S={S} already has a live trace ({self._traces[S]['graph']}): release it first")
         t0 = time.perf_counter()
-        dev_in = ttnn.to_device(self.host_input(self._zero_tokens(S)), self.device)  # persistent trace input
-        if not self._traces:
-            # Warm run on the very buffer the trace reads from (program cache hits, prepared
-            # weights).  Only while no trace is live: `warm` has already run every S eagerly,
-            # and eager execution of the graph with a live trace hung the p150a twice
-            # (2026-09-13, batched DPT conv; kept conservative -- a capture records without executing).
-            if self.cfg.verbose:
-                _log(f"capture S={S}: warm run on the persistent input (no live trace)")
-            outs = self._graph(dev_in, S)
-            ttnn.synchronize_device(self.device)
-            self._free(*self._flat_outs(outs))
-        elif self.cfg.verbose:
-            _log(f"capture S={S}: {len(self._traces)} live trace(s), capturing without a warm run")
-        if self.cfg.verbose:
-            _log(f"capture S={S}: begin_trace_capture")
-        self._capturing = True
+        self._prepare(S)          # every per-S constant exists before the capture (never uploaded inside it)
+        dev_in = ttnn.to_device(self.host_input(self._zero_tokens(S, n_tok)), self.device)  # persistent trace input
+        tr: Dict[str, Any] = {"tid": None, "in": dev_in, "outs": None, "graph": graph, "released": False, "t": {}}
+        deliver = None
         try:
-            # refuse the eager-only 자리 구현 BEFORE the device enters capture mode (the guards in
-            # `_assemble` / `_register_stage` would only fire after the backbone was recorded)
-            self._guard_placeholder("graph")
-            tid = ttnn.begin_trace_capture(self.device, cq_id=0)
-            outs = self._graph(dev_in, S)
-            ttnn.end_trace_capture(self.device, tid, cq_id=0)
-        finally:
-            self._capturing = False
+            if not self._traces:
+                # Warm run on the very buffer the trace reads from (program cache hits, prepared
+                # weights).  Only while no trace is live: `warm` has already run every S eagerly,
+                # and eager execution of the graph with a live trace hung the p150a twice
+                # (2026-09-13, batched DPT conv; kept conservative -- a capture records without executing).
+                if self.cfg.verbose:
+                    _log(f"capture S={S} {graph}: warm run on the persistent input (no live trace)")
+                tw = time.perf_counter()
+                w = fn(dev_in, S)
+                ttnn.synchronize_device(self.device)
+                self._free(*self._flat_outs(w))
+                w = None
+                tr["t"]["warm_s"] = time.perf_counter() - tw
+            elif self.cfg.verbose:
+                _log(f"capture S={S} {graph}: {len(self._traces)} live trace(s), capturing without a warm run")
+            if self.cfg.verbose:
+                _log(f"capture S={S} {graph}: begin_trace_capture")
+            self._capturing = True
+            try:
+                # refuse the eager-only 자리 구현 BEFORE the device enters capture mode (the guards in
+                # `_assemble` / `_register_stage` would only fire after the backbone was recorded)
+                self._guard_placeholder("graph")
+                tb = time.perf_counter()
+
+                def begin():
+                    tr["tid"] = ttnn.begin_trace_capture(self.device, cq_id=0)   # bound while SIGINT is held
+
+                _, deliver = _call_sigint_deferred(begin)
+                if deliver:
+                    deliver()     # KeyboardInterrupt with the tid bound: the finally below ends the capture
+                tr["outs"] = fn(dev_in, S)
+            finally:
+                try:
+                    if tr["tid"] is not None:     # a begun capture is ended exactly once, whatever happened above
+                        _, deliver = _call_sigint_deferred(
+                            lambda: ttnn.end_trace_capture(self.device, tr["tid"], cq_id=0))
+                        tr["t"]["begin_end_s"] = time.perf_counter() - tb
+                finally:
+                    self._capturing = False
+            self._traces[S] = tr          # registered: its owner releases it from here on
+            if deliver:
+                deliver()
+            if self.cfg.verbose:
+                _log(f"capture S={S} {graph}: end_trace_capture done, synchronizing")
+            ts = time.perf_counter()
+            ttnn.synchronize_device(self.device)
+            tr["t"]["sync_s"] = time.perf_counter() - ts
+            if hasattr(ttnn, "mark_corruptible"):
+                # Other traces may overwrite these; we always write the input before use and read
+                # the outputs right after execute_trace (tt-metal TraceCorrectness pattern).
+                for t in [dev_in] + self._flat_outs(tr["outs"]):
+                    ttnn.mark_corruptible(t)
+        except BaseException:
+            if self._traces.get(S) is not tr:
+                self._abandon_capture(tr)
+            raise
+        tr["t"]["total_s"] = time.perf_counter() - t0
         if self.cfg.verbose:
-            _log(f"capture S={S}: end_trace_capture done, synchronizing")
-        ttnn.synchronize_device(self.device)
-        if hasattr(ttnn, "mark_corruptible"):
-            # Other traces may overwrite these; we always write the input before use and read
-            # the outputs right after execute_trace (tt-metal TraceCorrectness pattern).
-            for t in [dev_in] + self._flat_outs(outs):
-                ttnn.mark_corruptible(t)
-        self._traces[S] = {"tid": tid, "in": dev_in, "outs": outs}
-        if self.cfg.verbose:
-            _log(f"trace captured S={S}: {time.perf_counter() - t0:.1f}s ({len(self._traces)} live trace(s))")
+            _log(f"trace captured S={S} {graph}: {tr['t']['total_s']:.1f}s ({len(self._traces)} live trace(s))")
+
+    def _abandon_capture(self, tr: Dict[str, Any]) -> None:
+        """Undo a capture that failed before it was registered: release its trace (if one was begun), free
+        its outputs (if produced) and its input.  Never raises an Exception (a failing step is logged): the
+        caller re-raises the original error, so a SIGINT held during the release is dropped."""
+        if tr["tid"] is not None and not tr["released"]:
+            def release():
+                self.ttnn.release_trace(self.device, tr["tid"])
+                tr["released"] = True       # recorded while SIGINT is held
+
+            try:
+                _call_sigint_deferred(release)
+            except Exception as e:  # noqa: BLE001
+                _log(f"abandoned capture: release_trace failed: {type(e).__name__}: {e}")
+        if tr["outs"] is not None:
+            try:
+                self._free(*self._flat_outs(tr["outs"]))
+            except Exception as e:  # noqa: BLE001
+                _log(f"abandoned capture: freeing the outputs failed: {type(e).__name__}: {e}")
+        try:
+            self._free(tr["in"])
+        except Exception as e:  # noqa: BLE001
+            _log(f"abandoned capture: freeing the input failed: {type(e).__name__}: {e}")
 
     def _release_trace(self, S: int) -> None:
-        tr = self._traces.pop(S, None)
+        """Release the trace of S, then free its input and outputs and forget it.  If ``release_trace``
+        raises, the entry stays (nothing freed; a later call retries).  A SIGINT inside it is held and
+        delivered once the trace is released, freed and forgotten."""
+        tr = self._traces.get(S)
         if tr is None:
             return
-        self.ttnn.release_trace(self.device, tr["tid"])
-        self._free(*self._flat_outs(tr["outs"]), tr["in"])
+        deliver = None
+        if not tr["released"]:
+            def release():
+                self.ttnn.release_trace(self.device, tr["tid"])
+                tr["released"] = True       # recorded while SIGINT is held
+
+            _, deliver = _call_sigint_deferred(release)
+        self._free(*self._flat_outs(tr["outs"]), tr["in"])     # deallocate is idempotent
+        del self._traces[S]
+        if deliver:
+            deliver()
 
     def warm(self, seqs: Sequence[int]) -> None:
         """Warm-up contract: eager run at EVERY S first (compilation + implicit allocations), then
@@ -1147,6 +1292,8 @@ class TtVggtOmega:
                     self._capture(other)
             self._capture(S)
         tr = self._traces[S]
+        if tr["graph"] != "full":
+            raise RuntimeError(f"S={S} holds a {tr['graph']!r} sub-graph trace; __call__ replays full-graph traces only")
         ttnn.copy_host_to_device_tensor(host_in, tr["in"], cq_id=0)
         ttnn.execute_trace(self.device, tr["tid"], cq_id=0, blocking=False)
         got = self._read(tr["outs"])  # blocking readbacks; outputs copied to host before any other trace runs
