@@ -1,0 +1,12 @@
+2026-12-08 00:59:29 [p4_e0_help] lock taken: owner=agent-P4 pid=192107 start=2026-12-08T00:59:29+09:00 cmd=port/device/e2e_driver.py --help
+2026-12-08 00:59:29 [p4_e0_help] snapshot files stored with the identifier fields redacted (ttsmi.json: 7 field(s) redacted ttsmi.err: 0 field(s) redacted check.txt: 0 field(s) redacted)
+2026-12-08 00:59:29 [p4_e0_help] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=46.2 aiclk= 800 power= 20.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-08 00:59:29 [p4_e0_help] program pid 192172 (group 192172), limit 120s: port/device/e2e_driver.py --help
+2026-12-08 00:59:31 [p4_e0_help] program exit rc=0 after 2s (log ~/tt-vggt-omega/port/results/P-4_device/p4_e0_help.log)
+2026-12-08 00:59:31 [p4_e0_help] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 1 of 5 file(s) rewritten
+2026-12-08 00:59:31 [p4_v0_hostcheck] lock taken: owner=agent-P4 pid=192219 start=2026-12-08T00:59:31+09:00 cmd=port/device/ttvggt_runner.py --export /tmp/claude-1000/s/883963389314/scratchpad/tt-vggt-51e97e7 --host-check
+2026-12-08 00:59:31 [p4_v0_hostcheck] snapshot files stored with the identifier fields redacted (ttsmi.json: 7 field(s) redacted ttsmi.err: 0 field(s) redacted check.txt: 0 field(s) redacted)
+2026-12-08 00:59:31 [p4_v0_hostcheck] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=46.7 aiclk= 800 power= 20.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-08 00:59:31 [p4_v0_hostcheck] program pid 192266 (group 192266), limit 300s: port/device/ttvggt_runner.py --export /tmp/claude-1000/s/883963389314/scratchpad/tt-vggt-51e97e7 --host-check
+2026-12-08 00:59:33 [p4_v0_hostcheck] program exit rc=0 after 2s (log ~/tt-vggt-omega/port/results/P-4_device/p4_v0_hostcheck.log)
+2026-12-08 00:59:33 [p4_v0_hostcheck] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 3 of 6 file(s) rewritten

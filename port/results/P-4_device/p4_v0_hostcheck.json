@@ -1,0 +1,86 @@
+{
+ "schema": "p4-ttvggt/1",
+ "argv": [
+  "~/tt-vggt-omega/port/device/ttvggt_runner.py",
+  "--export",
+  "/tmp/claude-1000/s/883963389314/scratchpad/tt-vggt-51e97e7",
+  "--host-check"
+ ],
+ "start": "2026-12-08T00:59:31+0900",
+ "end": "2026-12-08T00:59:32+0900",
+ "exit_code": 0,
+ "interrupted": false,
+ "all_ok": true,
+ "host_check": true,
+ "git": {
+  "head": "b8b73f9dbe934c7aa8a14ed68605b6fa8e508ed8",
+  "dirty_tracked": []
+ },
+ "env": {
+  "BOARD_LOCK_PID": "192219",
+  "BOARD_LOGS": "~/tt-vggt-omega/port/results/P-4_device",
+  "BOARD_RUN_NAME": "p4_v0_hostcheck",
+  "HF_HUB_OFFLINE": "1",
+  "PYTHONDONTWRITEBYTECODE": "1",
+  "TT_DEVICE_ID": "0",
+  "TT_METAL_HOME": "~/tt-metal",
+  "TT_METAL_RUNTIME_ROOT": "~/tt-metal",
+  "TT_WEIGHTS_REVISION": "860abec7937da0a4c03c41d3c269c366e82abdf9",
+  "VGGT_REF": "~/tt-vggt/vggt_ref"
+ },
+ "host": {
+  "cpu_count": 24,
+  "loadavg_start": [
+   1.12744140625,
+   4.45947265625,
+   5.5419921875
+  ],
+  "gpu_compute_apps": []
+ },
+ "phases_s": {
+  "verify": 0.918
+ },
+ "runner": {
+  "path": "port/device/ttvggt_runner.py",
+  "sha256": "17c8dc83b3a1881fc3b821a7e3336bf8bd6fa874f0e0eac7199cd666caf715b8"
+ },
+ "ttvggt_tree": {
+  "path": "~/tt-vggt",
+  "start_epoch": 1796659171.9237325,
+  "status_sha256_start": "6a34e58bb14521a5c44b2c77a85a16deab44dbb2189b7698bab56a1586337fcb",
+  "status_sha256_end": "6a34e58bb14521a5c44b2c77a85a16deab44dbb2189b7698bab56a1586337fcb",
+  "changed_since_start": [],
+  "status_unchanged": true,
+  "untouched": true
+ },
+ "prewarm": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "S": [
+  1,
+  2
+ ],
+ "runs": 3,
+ "decomp": 3,
+ "mem": {},
+ "cases": [],
+ "vggt_ref": {
+  "path": "~/tt-vggt/vggt_ref",
+  "head": "a288dd0f14786c93483e45524328726ab7b1b4ce",
+  "clean": true
+ },
+ "export": {
+  "dir": "/tmp/claude-1000/s/883963389314/scratchpad/tt-vggt-51e97e7",
+  "commit": "51e97e7d57229a41a02e56ae2958507ed822c3a2",
+  "files_checked": 25,
+  "ok": true
+ },
+ "weights": {
+  "path": "~/.cache/huggingface/hub/models--facebook--VGGT-1B/snapshots/860abec7937da0a4c03c41d3c269c366e82abdf9/model.safetensors",
+  "size": 5026367224,
+  "revision": "860abec7937da0a4c03c41d3c269c366e82abdf9"
+ }
+}

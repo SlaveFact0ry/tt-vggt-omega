@@ -1,0 +1,6 @@
+[p4v +0.0] phase verify begin
+[p4v +0.9] phase verify end 0.92
+[p4v +0.9] sources ok: export 25 files = 51e97e7d57229a41a02e56ae2958507ed822c3a2, vggt_ref a288dd0f14786c93483e45524328726ab7b1b4ce, weights 5026367224 B
+[p4v +0.9] ~/tt-vggt untouched: True []
+[p4v +0.9] wrote ~/tt-vggt-omega/port/results/P-4_device/p4_v0_hostcheck.json
+[p4v +0.9] exit 0
