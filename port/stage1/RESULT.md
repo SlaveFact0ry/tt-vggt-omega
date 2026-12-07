@@ -9,7 +9,7 @@
 - `_assemble` 경계: LN 출력을 받아 행만 옮깁니다. 최종 fp32 LayerNorm은 `_backbone`에 있습니다(2026-12-06 사용자 확정, `port/LOG.md` 18:53 항목 2번. 고를 것 없음).
 - `assemble` 형태: 백본 패치 672행을 `ttnn.slice`(`pad_value=0.0`)로 잘라 특수 토큰 표 `port._consts(S)["special"]`(S, 17, 1024)과 `ttnn.concat(dim=1)`로 잇습니다. 순서는 `port.order`를 따릅니다([특수 | 패치]). 잘라 낸 패치 텐서는 concat 뒤 해제하고, 특수 표는 해제하지 않습니다.
 - `register_stage` 형태: 특수 17행 slice → `port._reshape_owned`로 (1, S×17, 1024) → `port._block(..., rope=None, free_input=True)` → (S, 17, 1024)로 되돌림 → 패치 672행 slice와 concat(순서는 `port.order`). T-5 1b가 eager로 확인한 형태입니다(`port/stage1/STAGE1_HANDOFF.md` 4절).
-- `prepare`: 없음(`return None`). 쓰는 상수는 특수 토큰 표 하나이고, `TtVggtOmega._prepare(S)`가 캡처 전에 `_consts(S)`로 만듭니다(`models/demos/vggt_omega/tt/ttnn_vggt_omega.py` 512-518줄).
+- `prepare`: 없음(`return None`). 쓰는 상수는 특수 토큰 표 하나이고, `TtVggtOmega._prepare(S)`가 캡처 전에 `_consts(S)`로 만듭니다(`models/demos/vggt_omega/tt/ttnn_vggt_omega.py` 537-543줄).
 - 구현 파일: `port/stage1/user_impl.py`, sha256 `848c7e9a78d79fbd…`. 마지막 수정 시각 18:20:48은 첫 보드 실행 시작(18:21:57)보다 앞섭니다. 실행 때의 해시는 기록되지 않았으므로(JSON `impl`에는 경로만 있음), 보드에서 돈 것이 이 내용이라는 것은 수정 시각에서 나온 추론입니다.
 - 자리 구현과의 차이: `assemble`과 `register_stage`는 `models/demos/vggt_omega/tt/placeholder_stage1.py`의 두 함수와 docstring까지 같고, 다른 것은 `omega_constants`의 별칭(`consts.` → `K.`) 다섯 줄뿐입니다(`bb_patch_rows`, `agg_special_rows`, `agg_patch_rows`, `SPECIAL_FIRST` 두 곳). `K`는 틀(`port/stage1/user_impl_template.py`)의 import 줄이 정한 별칭입니다. 파일의 나머지(머리 docstring, import, `prepare`)는 틀과 같고(빈 줄 위치만 다름), 틀의 원래 자리 함수 둘(`NotImplementedError`)은 파일 끝에 주석으로 남아 있습니다.
 
@@ -97,3 +97,4 @@
 - 2026-12-07에 작성하지 않은 별도 에이전트가 검증했습니다(`port/results/P-1_verify.md`: 막힘 0, 고칠 것 3, 참고 4. 표 176칸 가운데 176칸, 본문 수치 26개 가운데 26개 일치).
 - 검증 뒤 고친 곳(수치와 표는 그대로): 8행(권한 근거 둘 → 셋), 13행(실행 때 해시 없음, 추론 표시), 18행(첫 실패의 원인), 22행(골든 키와 파일, 새 줄), 31행(`stalls`는 상수라 근거 아님), 81행(호스트 테스트의 기본 경우), 84행(멈춤 없음의 근거를 `events.log`로 한정), 88행(타일 패딩 인용 위치), 이 절. 같은 검증자가 다시 봅니다.
 - 수정분 재검증: 같은 검증자가 2026-12-07에 고친 곳을 다시 봤습니다. 막힘 0, 고칠 것 0, 참고 0이고 표 176칸과 본문 수치 26개는 그대로 맞습니다(`port/results/P-1_verify.md`의 "수정분 재검증" 절). 이 줄은 그 재검증 뒤에 조율 세션이 채웠습니다.
+- 검증 뒤 수정, 재검증됨: `port/results/P-4_verify.md`의 '기계적 수정 둘' 절(2026-12-08). 수정은 P-4 결과 문서를 쓴 에이전트(2026-12-08): 12행의 클래스 줄 번호를 `512-518줄`에서 `537-543줄`로 고쳤습니다. 옛 번호는 `9fd0d74` 때의 `_prepare` 위치이고, 클래스가 그 뒤 바뀌어 지금(`b8b73f9`부터) `_prepare`는 537-543줄에 있습니다(`port/results/P-2_3.md` 10절 셋째 항목). 문장의 내용은 그대로입니다.

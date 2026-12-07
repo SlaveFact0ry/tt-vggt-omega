@@ -37,13 +37,15 @@ one case with ``order=None`` (the constructor resolves ``omega_constants.TOKEN_O
 that one line is exercised).
 
 Cases (kind, S): default = both orders x synthetic S=1, 2, plus real S=4 under special_first,
-plus synthetic S=1 with ``order=None``.  ``OMEGA_NUMERIC_ALL=1``: both orders x both kinds x
-S=1..4, plus the ``order=None`` case.
+plus synthetic S=1 with ``order=None``.  ``OMEGA_NUMERIC_ALL=1``: both orders x every kind golden
+offers x its S values (``gio.kinds()``, ``gio.s_values``: synthetic and real S=1..4, real_tabletop
+S=1, 2), plus the ``order=None`` case: 21 cases.
 
 Limits: one pair per tensor group, the same for every case; rel = max|got - ref| / max|ref|.
 Rule: limit = 10 x the worst value observed over the full matrix, rounded up to one significant
-digit.  Evidence: ``port/results/P-0_numeric_all.out`` (``OMEGA_NUMERIC_ALL=1``, 17 cases, run
-2026-12-06 19:05:07-19:07:23 with the placeholder stage 1, torch 2.11 CPU, 12 threads):
+digit.  Evidence: ``port/results/P-0_numeric_all.out`` (``OMEGA_NUMERIC_ALL=1``, 17 cases -- the full
+matrix before real_tabletop was added --, run 2026-12-06 19:05:07-19:07:23 with the placeholder stage 1,
+torch 2.11 CPU, 12 threads):
 
   group       tensors                       worst rel (case)                    worst 1-pcc64 (case)
   host_embed  bb_tokens_in                  3.150e-06 (sf synth S2) -> 4e-05    3.152e-13 (sf real S1) -> 4e-12
