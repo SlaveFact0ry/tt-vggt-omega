@@ -20,7 +20,9 @@ user's ``port/stage1/user_impl.py``, its sha256 prefix checked as on the board.
 What is checked (design section 6): refusals before ``import ttnn``; the case matrix from golden_io incl. an absent
 pending scene; four coexisting full-graph traces from one ``port.warm`` (S = 1 with a warm run, the others on the no-warm
 branch); the live-window rule over the whole run (``_assert_no_eager_after_first_capture``); the watchdog's SIGINT at
-every point; capture and release failures; every check; the windows; the reference pairing; the driver's source contract.
+every point; capture and release failures; every check; the windows; the reference pairing; the pair round (the
+user's order of 17 replays, its 16 pairs, the kind rotation, the eager reference, each output, a failed step, a missing
+trace, skip, stop); the driver's source contract.
 """
 from __future__ import annotations
 
@@ -67,6 +69,10 @@ TARGET_LINE = {"pose_enc": 0.9999960748, "depth": 0.9988832511, "depth_conf": 0.
                "camera_and_register_tokens": 0.9999952035}
 TARGET_ALL = {k: v - 1e-6 for k, v in TARGET_LINE.items()}
 SEQ, CALLS, FINISH, LOADS = [], [], [], []
+PAIR_SEQ = (1, 1, 2, 2, 1, 3, 3, 1, 4, 4, 2, 3, 2, 4, 3, 4, 1)      # the user's order of the pair round, literally
+PAIR_PAIRS = [(1, 1), (1, 2), (2, 2), (2, 1), (1, 3), (3, 3), (3, 1), (1, 4), (4, 4), (4, 2), (2, 3), (3, 2), (2, 4),
+              (4, 3), (3, 4), (4, 1)]                               # its 16 consecutive pairs, as listed with the order
+PAIR_AT = 10                                    # the pair-round step (S 4 -> 2) the injected pair-round events hit
 
 
 def _case_target(kind, S, name):
@@ -103,8 +109,8 @@ class TtnnStandIn:
     """``sys.modules["ttnn"]`` for one test: ``fake_ttnn`` plus ``CONFIG``, open/close bookkeeping, ``trace`` =
     [(call, tid, len(Stats.launches), len(Stats.buffers))] for begin / end / execute / release, ``to_dev`` = [(buffer,
     made inside ``_capture``, index in Stats.buffers)], ``uploads`` / ``copies`` = what every ``to_device`` /
-    ``copy_host_to_device_tensor`` carried, ``disk`` = the JSON on disk at every begin and execute, the replay model of the
-    module docstring, and ONE ``event``:
+    ``copy_host_to_device_tensor`` carried, ``disk`` = the JSON on disk at every begin and execute, ``pair_disk`` = the
+    pair-round step statuses on disk at every execute, the replay model of the module docstring, and ONE ``event``:
       open, begin_2, end_2, after_end_2, mark_2   SIGINT inside that call (the 2nd capture: one trace live), after its effect
       after_warm      SIGINT inside the first get_memory_view after port.warm returned
       replay / read   SIGINT inside the first execute_trace / the first read after it
@@ -114,6 +120,7 @@ class TtnnStandIn:
       ones            every read after an execute_trace returns ones (replay != eager)
       call_ones / decomp_ones   reads of ``_read`` called by ``__call__`` / by the decomposed replay return ones
       first_call_value   the reads of the first end-to-end call are off by 0.5;  cross_value  those of the cross-S round
+      pair_value      the reads of pair-round step PAIR_AT are off by 1e-3
       eager_read      the EAGER_READ_K-th read of a tagged output while no trace is live is off by 0.5
       eager_input     the first eager input tilize changes its persistent input;  trace_input  every replay changes it"""
 
@@ -129,6 +136,7 @@ class TtnnStandIn:
         self.BufferType = nt.BufferType
         self.opened, self.closed, self.open_kw = [], [], []
         self.trace, self.to_dev, self.uploads, self.copies, self.disk = [], [], [], [], []
+        self.pair_disk = []
         self.data, self.clobbered, self.fresh = {}, set(), set()
         self.n_begin = self.n_end = self.n_release = self.tag_reads = 0
         self.replayed, self.out_path = False, None
@@ -264,6 +272,9 @@ class TtnnStandIn:
             if reader == "__call__" and ((self.event == "first_call_value" and port._n_e2e == 1)
                                          or (self.event == "cross_value" and port._caller == "_cross_s_round")):
                 out = out + 0.5
+            if (reader == "__call__" and self.event == "pair_value" and port._caller == "_cross_pair_round"
+                    and port._n_pair == PAIR_AT + 1):
+                out = out + 1e-3
         return out
 
     def begin_trace_capture(self, dev, cq_id=None):
@@ -291,6 +302,7 @@ class TtnnStandIn:
         cases = disk["cases"]
         self.disk.append(("exec", len(cases), all(c["status"] != "running" for c in cases[:-1]),
                           cases[-1]["status"] if cases else None))
+        self.pair_disk.append([s["status"] for s in (disk.get("cross_pairs") or {}).get("steps") or []])
         fake.execute_trace(dev, tid, cq_id=cq_id, blocking=blocking)
         self.trace.append(("execute", tid, len(fake.Stats.launches), len(fake.Stats.buffers)))
         SEQ.append(("exec", blocking))
@@ -319,9 +331,13 @@ class HookedPort(tvo.TtVggtOmega):
     """The port class main() builds here: the four aggregator concats and the four device outputs carry ``tag`` (what the
     stand-in's ``to_torch`` returns for them); SIGINT ``event`` (one shot) in the first ``_block`` of an eager run of the
     driver (``eager_phase``), of ``_eager_warm(2)`` (``eager_warm``), of the warm run inside ``_capture`` (``capture_warm_run``),
-    of the captured run of S = 2 (``graph_2``), or at the entry of the cross-S call (``cross_s``); ``warm_drop`` releases the
-    last trace inside ``warm``.  Graph entries, eager warms, captures, calls, finishes, ``host_embed``, ``release`` and the
-    frees of ``e2e_driver._eager_run`` go to SEQ; ``__call__`` / ``_finish`` results to CALLS / FINISH."""
+    of the captured run of S = 2 (``graph_2``), at the entry of the cross-S call (``cross_s``), or at the entry of
+    pair-round call PAIR_AT + 1 (``cross_pair``; ``pair_raises`` raises RuntimeError there instead); ``warm_drop``
+    releases the last trace inside ``warm``; ``pair_<output>`` moves that one finished output of pair-round call
+    PAIR_AT + 1 by 1e-3 (after ``_finish``); ``pair_drop`` releases the trace of S = PAIR_SEQ[PAIR_AT] right after
+    pair-round call PAIR_AT returned.  Graph entries, eager warms, captures, calls, finishes, ``host_embed``,
+    ``release`` and the frees of ``e2e_driver._eager_run`` go to SEQ; ``__call__`` / ``_finish`` results to CALLS /
+    FINISH."""
 
     event = None
     current = None
@@ -329,7 +345,7 @@ class HookedPort(tvo.TtVggtOmega):
     def __init__(self, *args, **kw):
         type(self).current = self
         self._where, self._S, self._reader, self._caller = None, None, None, None
-        self._in_capture, self._warm_done, self._n_e2e = False, False, 0
+        self._in_capture, self._warm_done, self._n_e2e, self._n_pair = False, False, 0, 0
         super().__init__(*args, **kw)
 
     def _fire(self, name):
@@ -403,6 +419,10 @@ class HookedPort(tvo.TtVggtOmega):
         caller = sys._getframe(1).f_code.co_name
         SEQ.append(("finish", caller))
         fin = super()._finish(got, images, S)
+        name = type(self).event[len("pair_"):] if type(self).event in [f"pair_{k}" for k in OUTPUTS] else None
+        if name and caller == "__call__" and self._caller == "_cross_pair_round" and self._n_pair == PAIR_AT + 1:
+            type(self).event = None
+            fin = {**fin, name: fin[name] + 1e-3}             # this one output only; the raw reads stay right
         FINISH.append((caller, S, fin))
         return fin
 
@@ -414,6 +434,13 @@ class HookedPort(tvo.TtVggtOmega):
             self._n_e2e += 1
         if caller == "_cross_s_round":
             self._fire("cross_s")
+        if caller == "_cross_pair_round":
+            self._n_pair += 1
+            if self._n_pair == PAIR_AT + 1:
+                self._fire("cross_pair")
+                if type(self).event == "pair_raises":
+                    type(self).event = None
+                    raise RuntimeError("injected pair_raises")
         prev, self._caller = self._caller, caller
         try:
             fin = super().__call__(images)
@@ -421,6 +448,9 @@ class HookedPort(tvo.TtVggtOmega):
             self._caller = prev
         SEQ.append(("call_end",))
         CALLS.append((caller, S, fin))
+        if caller == "_cross_pair_round" and self._n_pair == PAIR_AT and type(self).event == "pair_drop":
+            type(self).event = None
+            self._release_trace(PAIR_SEQ[PAIR_AT])           # gone before the next step's _require_trace
         return fin
 
     def _free(self, *ts):
@@ -639,6 +669,55 @@ def _decomp_window(S):
         [("read",)] * (2 + S) + [D, ("finish", "_decomposed_replay"), D]
 
 
+def _pair_window(S):
+    return [("call", S, "_cross_pair_round"), ("embed",), ("copy",), ("exec", False)] + [("read",)] * (2 + S) + \
+        [("finish", "__call__"), ("call_end",)]
+
+
+def _pair_events():
+    """SEQ from the end of the last cross-S call to the clean-up's synchronize_device: the pair round, if it ran."""
+    last = max(i for i, e in enumerate(SEQ) if e[0] == "call" and e[2] == "_cross_s_round")
+    end = next(i for i, e in enumerate(SEQ) if e[0] == "sync_main")
+    return SEQ[SEQ.index(("call_end",), last) + 1:end]
+
+
+PAIR_KINDS = {     # the kind of every pair-round step, worked out by hand from the rotation rule (s, r, i, t: below)
+    "one": "s s s s s s s s s s s s s s s s s",
+    "two": "s r s r s s r r s r s s r s r r s",
+    "three": "s r s r i s r s s r i i s i s s r",
+    "matrix": "s r s r t s r s s r t s s s r r r",       # MATRIX: S = 1, 2 three kinds, S = 3, 4 two kinds
+}
+
+
+def _kinds(code):
+    return [{"s": "synthetic", "r": "real", "i": "real_indoor", "t": "real_tabletop"}[c] for c in code.split()]
+
+
+def _assert_pair_round(t, r, cases, kinds, identical):
+    """A pair round that ran all 17 steps: right after the cross-S round, the port calls are the user's order, each the
+    plain call window (no synchronize_device, no clock read), and nothing else until the clean-up; per step i, S, the
+    previous S, the kind (``kinds``), ``identical``, status; the 16 pairs covered = all of 4 x 4; each step's copy
+    carries its own case's tokens (= the traced phase's first copy of that case: 1 + runs + decomp = 3 per case); the
+    running step's stub on disk at its execute_trace, every finished step before it."""
+    p, n = r["cross_pairs"], len(PAIR_SEQ)
+    assert _pair_events() == [x for S in PAIR_SEQ for x in _pair_window(S)], _pair_events()
+    assert [(s["i"], s["S"], s["prev_S"], s["kind"]) for s in p["steps"]] == \
+        [(i, S, PAIR_SEQ[i - 1] if i else None, k) for i, (S, k) in enumerate(zip(PAIR_SEQ, kinds))], p["steps"]
+    status = ["pass" if x else "fail" for x in identical]
+    assert [s["identical"] for s in p["steps"]] == identical and [s["status"] for s in p["steps"]] == status
+    assert p["status"] == ("pass" if all(identical) else "fail") and p["all_identical"] is all(identical)
+    assert [tuple(x) for x in p["pairs"]] == PAIR_PAIRS and p["pairs_cover_4x4"] is True
+    assert sorted(PAIR_PAIRS) == [(a, b) for a in (1, 2, 3, 4) for b in (1, 2, 3, 4)]
+    same = [(kinds[i - 1], kinds[i]) for i in range(1, n) if PAIR_SEQ[i - 1] == PAIR_SEQ[i]]
+    assert p["same_s_pairs"] == len(same) == 4
+    assert p["same_s_pairs_distinct_input"] == len([b for a, b in same if a != b])
+    assert len(t.copies) == 3 * len(cases) + len(r["cross_s"]) + n
+    first_copy = {c: t.copies[3 * k] for k, c in enumerate(cases)}
+    assert all(torch.equal(cp, first_copy[(k, S)]) for cp, S, k in zip(t.copies[-n:], PAIR_SEQ, kinds))
+    assert t.pair_disk[-n:] == [status[:i] + ["running"] for i in range(n)], t.pair_disk[-n:]
+    assert all(d == [] for d in t.pair_disk[:-n])
+
+
 def _assert_live_windows(cases, runs=1, decomp=1):
     """Per traced case, in this order: 1 + ``runs`` end-to-end windows (the first one the untimed warm-up), ``decomp``
     decomposed replays, then the trace-input read; nothing but these between them."""
@@ -660,7 +739,7 @@ def _assert_live_windows(cases, runs=1, decomp=1):
 
 TOP_FIELDS = ("schema", "argv", "start", "end", "exit_code", "interrupted", "all_ok", "git", "env", "host", "phases_s",
               "stage1", "order", "knobs", "device", "parts", "ckpt", "released", "targets", "scenes", "runs", "instr",
-              "decomp", "mem", "eager", "warm", "cases", "cross_s")
+              "decomp", "mem", "eager", "warm", "cases", "cross_s", "cross_pairs")
 EAGER_FIELDS = ("kind", "S", "golden", "status", "tokens_deterministic", "host_embed_vs_golden", "first_call_s",
                 "loadavg", "timing_valid", "eager_ms_all", "dispatch_ms_all", "eager_ms", "breakdown_ms",
                 "sync_overhead_ms", "repeat_identical", "repeat_identical_all", "input_intact", "taps", "eager_metrics",
@@ -733,6 +812,7 @@ def test_happy_path_four_traces_absent_scene(driver_env, monkeypatch):
     assert {k: v["identical"] for k, v in r["cross_s"].items()} == {"1": True, "2": True, "3": True, "4": True}
     assert [v["kind"] for v in r["cross_s"].values()] == ["synthetic"] * 4
     assert [e[1:] for e in SEQ if e[0] == "call" and e[2] == "_cross_s_round"] == [(S, "_cross_s_round") for S in (1, 2, 3, 4)]
+    _assert_pair_round(t, r, MATRIX, _kinds(PAIR_KINDS["matrix"]), [True] * len(PAIR_SEQ))
     for f in MEM_FIELDS:
         assert f in r["mem"], f
     # memory views that grow with the captures (stand-in: TRACE = captured launches, DRAM = live buffers): every
@@ -751,10 +831,11 @@ def test_happy_path_four_traces_absent_scene(driver_env, monkeypatch):
     assert r["mem"]["after_release"]["TRACE"]["allocated_bytes_per_bank"] == 0
     assert r["released"] > 4
     # the JSON on disk: every eager case before the first capture, every warm step before the next capture, every
-    # finished case before the next case, the running case's stub before its first replay, then the cross-S round
+    # finished case before the next case, the running case's stub before its first replay, then the cross-S round (4)
+    # and the pair round (17)
     assert [d for d in t.disk if d[0] == "begin"] == [("begin", 4 + k, 10) for k in range(4)], t.disk
     assert [d for d in t.disk if d[0] == "exec"] == [("exec", i + 1, True, "running") for i in range(10)
-                                                     for _ in range(3)] + [("exec", 10, True, "pass")] * 4, t.disk
+                                                     for _ in range(3)] + [("exec", 10, True, "pass")] * 21, t.disk
 
 
 @pytest.mark.parametrize("present", (True, False))
@@ -1032,6 +1113,10 @@ def test_check_failures(driver_env, monkeypatch, name):
     if event == "eager_input":                           # the one-shot data event (the others act on every read)
         assert t.event is None, "the injected event never fired"
     assert rc == want_rc and r["exit_code"] == want_rc and r["all_ok"] is (want_rc == 0), (rc, r.get("error"))
+    # --S 1,2: the pair round is skipped when reached (the rc above is the one before it existed), never reached after
+    # an eager integrity failure or a traced-phase error
+    pairs = r["cross_pairs"]
+    assert pairs["status"] == ("skipped" if captured and name != "warm_drop" else "pending"), pairs
     _assert_cleanup(t)
     e0 = r["eager"][0]
     assert e0["fail_reasons"] == eager_reasons, e0["fail_reasons"]
@@ -1061,6 +1146,191 @@ def test_check_failures(driver_env, monkeypatch, name):
         assert all(c["metrics"][n]["mandatory_ok_pcc32"] is False for c in r["cases"] for n in OUTPUTS)
     cross = {k: v.get("identical") for k, v in r["cross_s"].items()}
     assert cross == ({"1": False, "2": False} if name == "cross_s" else {"1": True, "2": True}), cross
+
+
+# ---------------------------------------------------------------------------- the pair round (17 replays, 16 pairs)
+
+@pytest.mark.parametrize("name", tuple(PAIR_KINDS))
+def test_cross_pair_plan_rotation(name):
+    """``_cross_pair_plan``: the S of every step is the user's order; the kind rotates over the kinds of that S in case
+    order, per visit of S (``PAIR_KINDS``, worked out by hand); with two or three kinds the four back-to-back same-S
+    replays get two different kinds, with one kind the same kind every time."""
+    cases = {"one": [("synthetic", S) for S in (1, 2, 3, 4)],
+             "two": [(k, S) for S in (1, 2, 3, 4) for k in ("synthetic", "real")],
+             "three": [(k, S) for S in (1, 2, 3, 4) for k in ("synthetic", "real", "real_indoor")],
+             "matrix": MATRIX}[name]
+    plan = e2e._cross_pair_plan(cases)
+    assert [S for S, _ in plan] == list(PAIR_SEQ)
+    assert [k for _, k in plan] == _kinds(PAIR_KINDS[name]), plan
+    same = [(plan[i - 1][1], plan[i][1]) for i in range(1, len(plan)) if plan[i - 1][0] == plan[i][0]]
+    assert len(same) == 4 and all((a != b) is (name != "one") for a, b in same), same
+
+
+def test_cross_pair_fault_at_one_step(driver_env, monkeypatch, capsys):
+    """One kind, all four traces: the reads of pair-round step PAIR_AT (S 4 -> 2) come back off by 1e-3.  Exactly that
+    step is ``identical: false``, every later step still runs and passes, the 16 pairs are still covered; rc 1,
+    all_ok false, everything before the round passes; the same input at every visit of an S (one kind); the summary
+    line names the step."""
+    t = TtnnStandIn("pair_value")
+    rc, r = _main(driver_env, monkeypatch, t, ["--kind", "synthetic", "--S", "1,2,3,4", "--instr", "0"])
+    assert rc == 1 and r["exit_code"] == 1 and r["all_ok"] is False, r.get("error")
+    assert [c["status"] for c in r["eager"] + r["cases"]] == ["pass"] * 8 and r["warm"]["status"] == "pass"
+    assert {k: v["identical"] for k, v in r["cross_s"].items()} == {"1": True, "2": True, "3": True, "4": True}
+    _assert_pair_round(t, r, [("synthetic", S) for S in (1, 2, 3, 4)], _kinds(PAIR_KINDS["one"]),
+                       [i != PAIR_AT for i in range(len(PAIR_SEQ))])
+    assert r["cross_pairs"]["same_s_pairs_distinct_input"] == 0
+    _assert_traces_released_once(t, 4)
+    _assert_cleanup(t)
+    _assert_no_eager_after_first_capture(t, 4, 4)
+    out = capsys.readouterr().out
+    assert "summary cross_pairs: fail steps 17/17 pairs_cover_4x4 True same-S pairs with distinct inputs 0/4" in out
+    assert f"status] [[{PAIR_AT}, 4, 2, 'synthetic', 'fail']]" in out
+
+
+@pytest.mark.parametrize("moved", ("fin0", "first_timed"))
+def test_cross_pair_reference_is_the_cases_eager_fin0(driver_env, monkeypatch, moved):
+    """Two kinds.  ``fin0``: the eager reference of (real, 3) is moved by 1e-3 after its eager case (its replays are
+    right): exactly the two pair steps of (real, 3) fail while those of (synthetic, 3) pass (each step's own case, not
+    another kind's), the traced case (real, 3) fails trace_eq_eager_finished, the cross-S round (first timed output,
+    synthetic) passes.  ``first_timed``: every case's first timed output is moved after its traced case: the cross-S
+    round fails and the pair round passes (it never compares with the first timed output).  rc 1 in both."""
+    target = ("real", 3)
+
+    def move(fin):
+        return {**fin, "pose_enc": fin["pose_enc"] + 1e-3}
+
+    if moved == "fin0":
+        eager_case = e2e._eager_case
+
+        def patched(ctx, kind, S, data, res):
+            eager_case(ctx, kind, S, data, res)
+            if (kind, S) == target:
+                data["fin0"] = move(data["fin0"])
+        monkeypatch.setattr(e2e, "_eager_case", patched)
+    else:
+        traced_case = e2e._traced_case
+
+        def patched(ctx, kind, S, data, res):
+            traced_case(ctx, kind, S, data, res)
+            data["first_timed"] = move(data["first_timed"])
+        monkeypatch.setattr(e2e, "_traced_case", patched)
+    t = TtnnStandIn()
+    rc, r = _main(driver_env, monkeypatch, t, ["--kind", "synthetic,real", "--S", "1,2,3,4", "--instr", "0"])
+    assert rc == 1 and r["exit_code"] == 1 and r["all_ok"] is False, r.get("error")
+    kinds = _kinds(PAIR_KINDS["two"])
+    if moved == "fin0":
+        identical = [(k, S) != target for S, k in zip(PAIR_SEQ, kinds)]
+        assert [i for i, x in enumerate(identical) if not x] == [6, 14]
+        assert [(c["kind"], c["S"], c["fail_reasons"]) for c in r["cases"] if c["status"] != "pass"] == \
+            [("real", 3, ["trace_eq_eager_finished failed"])]
+    else:
+        identical = [True] * len(PAIR_SEQ)
+        assert all(c["status"] == "pass" for c in r["cases"])
+    assert {k: v["identical"] for k, v in r["cross_s"].items()} == {str(S): moved == "fin0" for S in (1, 2, 3, 4)}
+    _assert_pair_round(t, r, [(k, S) for S in (1, 2, 3, 4) for k in ("synthetic", "real")], kinds, identical)
+    assert r["cross_pairs"]["same_s_pairs_distinct_input"] == 4
+    _assert_cleanup(t)
+    _assert_no_eager_after_first_capture(t, 4, 4)
+
+
+@pytest.mark.parametrize("kind,S", (("synthetic", "1"), ("synthetic", "1,2,3"), ("real_tabletop", "1,2,3,4")))
+def test_cross_pair_round_skipped_without_four_traces(driver_env, monkeypatch, capsys, kind, S):
+    """Without all four traces live (``--S 1``, ``--S 1,2,3``, or a kind that offers only S = 1, 2 under
+    ``--S 1,2,3,4``) the pair round is ``skipped`` with its reason and makes no call; the run passes as before (rc 0,
+    all_ok) and logs no pair summary line."""
+    t = TtnnStandIn()
+    rc, r = _main(driver_env, monkeypatch, t, ["--kind", kind, "--S", S, "--instr", "0"])
+    assert rc == 0 and r["exit_code"] == 0 and r["all_ok"] is True, r.get("error")
+    S_list = sorted({c["S"] for c in r["cases"]})
+    assert S_list == ([1, 2] if kind == "real_tabletop" else [int(s) for s in S.split(",")])
+    assert r["cross_pairs"] == {"status": "skipped", "reason": f"S list {S_list} != [1, 2, 3, 4]: the pair round needs "
+                                                               "all four traces live"}, r["cross_pairs"]
+    assert not [e for e in SEQ if e[0] == "call" and e[2] == "_cross_pair_round"] and _pair_events() == []
+    assert len(r["cross_s"]) == len(S_list) and "cross_pairs" in r["phases_s"]
+    assert "summary cross_pairs" not in capsys.readouterr().out
+    _assert_traces_released_once(t, len(S_list))
+    _assert_cleanup(t)
+    _assert_no_eager_after_first_capture(t, len(S_list), len(S_list))
+
+
+@pytest.mark.parametrize("event", ("pair_raises", "cross_pair"))
+def test_cross_pair_round_stops_at_an_exception(driver_env, monkeypatch, event):
+    """An exception (``pair_raises``) or the watchdog's SIGINT (``cross_pair``) at the entry of pair-round call
+    PAIR_AT + 1: the round stops there (no later call), that step is recorded (error and traceback / interrupted), the
+    earlier steps passed; rc 3 (the error in the step, not a top-level error) / 130; every trace released once, the
+    clean-up complete."""
+    t = TtnnStandIn()
+    rc, r = _main(driver_env, monkeypatch, t, ["--kind", "synthetic", "--S", "1,2,3,4", "--instr", "0"],
+                  port_event=event)
+    assert HookedPort.event is None, "the injected port event never fired"
+    p = r["cross_pairs"]
+    assert _pair_events() == [x for S in PAIR_SEQ[:PAIR_AT] for x in _pair_window(S)] + \
+        [("call", PAIR_SEQ[PAIR_AT], "_cross_pair_round")], _pair_events()
+    assert [(s["i"], s["S"], s["identical"], s["status"]) for s in p["steps"][:-1]] == \
+        [(i, S, True, "pass") for i, S in enumerate(PAIR_SEQ[:PAIR_AT])], p["steps"]
+    last = p["steps"][-1]
+    assert (len(p["steps"]), last["i"], last["prev_S"], last["S"]) == (PAIR_AT + 1, PAIR_AT, 4, 2) and \
+        "identical" not in last, last
+    if event == "pair_raises":
+        assert rc == r["exit_code"] == 3 and r["interrupted"] is False and "error" not in r
+        assert last["status"] == "error" and last["error"] == "RuntimeError: injected pair_raises"
+        assert "injected pair_raises" in last["traceback"]
+        assert p["status"] == "error" and p["all_identical"] is False and p["pairs_cover_4x4"] is False
+        assert [tuple(x) for x in p["pairs"]] == PAIR_PAIRS[:PAIR_AT - 1]
+    else:
+        assert rc == r["exit_code"] == 130 and r["interrupted"] is True
+        assert last["status"] == "interrupted" and p["status"] == "interrupted" and "pairs" not in p
+    assert r["all_ok"] is False and all(c["status"] == "pass" for c in r["eager"] + r["cases"])
+    _assert_traces_released_once(t, 4)
+    _assert_cleanup(t)
+    _assert_no_eager_after_first_capture(t, 4, 4)
+
+
+@pytest.mark.parametrize("name", OUTPUTS)
+def test_cross_pair_compares_each_output(driver_env, monkeypatch, name):
+    """Each of the four finished outputs alone is moved by 1e-3 at pair-round step PAIR_AT (after ``_finish``; the
+    other three outputs and the raw reads stay right): exactly that step is ``identical: false`` and rc 1, so the
+    round's comparison fails here if it leaves any one output out."""
+    t = TtnnStandIn()
+    rc, r = _main(driver_env, monkeypatch, t, ["--kind", "synthetic", "--S", "1,2,3,4", "--instr", "0"],
+                  port_event=f"pair_{name}")
+    assert HookedPort.event is None, "the injected port event never fired"
+    assert rc == 1 and r["exit_code"] == 1 and r["all_ok"] is False, r.get("error")
+    assert [c["status"] for c in r["eager"] + r["cases"]] == ["pass"] * 8
+    assert all(v["identical"] is True for v in r["cross_s"].values())
+    _assert_pair_round(t, r, [("synthetic", S) for S in (1, 2, 3, 4)], _kinds(PAIR_KINDS["one"]),
+                       [i != PAIR_AT for i in range(len(PAIR_SEQ))])
+    fins = [f for caller, _, f in CALLS if caller == "_cross_pair_round"]
+    same_case = fins[PAIR_SEQ.index(PAIR_SEQ[PAIR_AT])]          # step 2: the same S and kind, not moved
+    assert [k for k in OUTPUTS if not torch.equal(fins[PAIR_AT][k], same_case[k])] == [name]
+    _assert_traces_released_once(t, 4)
+    _assert_cleanup(t)
+    _assert_no_eager_after_first_capture(t, 4, 4)
+
+
+def test_cross_pair_round_missing_trace_makes_no_call(driver_env, monkeypatch):
+    """The trace of S = 2 is released right after pair-round step PAIR_AT - 1 (S = 4) returned: at step PAIR_AT
+    (4 -> 2) ``_require_trace`` refuses before any call, so the class's non-replay path (eager warm or capture with
+    traces live) is never reached: no ``port(...)`` for that step or any later one, the error on that step (not a
+    top-level error), rc 3; nothing captured again, every trace released once."""
+    t = TtnnStandIn()
+    rc, r = _main(driver_env, monkeypatch, t, ["--kind", "synthetic", "--S", "1,2,3,4", "--instr", "0"],
+                  port_event="pair_drop")
+    assert HookedPort.event is None, "the injected port event never fired"
+    assert rc == r["exit_code"] == 3 and r["all_ok"] is False and r["interrupted"] is False and "error" not in r
+    tid2 = next(s["tid"] for s in r["warm"]["steps"] if s["step"] == "capture" and s["S"] == 2)
+    assert _pair_events() == [x for S in PAIR_SEQ[:PAIR_AT] for x in _pair_window(S)] + [("release_trace", tid2)], \
+        _pair_events()
+    assert [e[1] for e in SEQ if e[0] == "call" and e[2] == "_cross_pair_round"] == list(PAIR_SEQ[:PAIR_AT])
+    p = r["cross_pairs"]
+    last = p["steps"][-1]
+    assert [s["status"] for s in p["steps"]] == ["pass"] * PAIR_AT + ["error"] and p["status"] == "error"
+    assert (last["i"], last["prev_S"], last["S"]) == (PAIR_AT, 4, 2) and "identical" not in last, last
+    assert last["error"] == "RuntimeError: S=2: no live full-graph trace (live [1, 3, 4]); no call made", last["error"]
+    assert all(c["status"] == "pass" for c in r["eager"] + r["cases"])
+    _assert_traces_released_once(t, 4)
+    _assert_cleanup(t)
+    _assert_no_eager_after_first_capture(t, 4, 4)
 
 
 # ---------------------------------------------------------------------------- windows and pairing
@@ -1165,8 +1435,9 @@ def _called_names(node):
             if isinstance(n.func, (ast.Name, ast.Attribute))}
 
 
-LIVE = ("_traced_phase", "_traced_case", "_require_trace", "_e2e_call", "_decomposed_replay", "_cross_s_round")
-LIVE_HELPERS = ("_output_metrics", "_output_checks", "_compare", "_same4", "_mark")
+LIVE = ("_traced_phase", "_traced_case", "_require_trace", "_e2e_call", "_decomposed_replay", "_cross_s_round",
+        "_cross_pair_round")
+LIVE_HELPERS = ("_output_metrics", "_output_checks", "_compare", "_same4", "_mark", "_cross_pair_plan")
 
 
 def test_driver_source_contract():
@@ -1210,8 +1481,21 @@ def test_driver_source_contract():
     per_func = {name: _attr_calls(f, "ttnn").count("synchronize_device") for name, f in funcs.items()}
     assert {k: v for k, v in per_func.items() if v} == {"_eager_run": 2, "_decomposed_replay": 3, "main": 1}, per_func
     direct = [n for n in _calls(tree) if isinstance(n.func, ast.Name) and n.func.id == "port"]
-    assert len(direct) == 2 and len([n for n in _calls(funcs["_e2e_call"]) if n in direct]) == 1 \
-        and len([n for n in _calls(funcs["_cross_s_round"]) if n in direct]) == 1, "port(...) outside the live window"
+    assert len(direct) == 3 and [len([n for n in _calls(funcs[f]) if n in direct]) for f in
+                                 ("_e2e_call", "_cross_s_round", "_cross_pair_round")] == [1, 1, 1], \
+        "port(...) outside the live window"
+    # the pair round: _require_trace(port, S) directly before its port(...) in the same block (the guard that keeps a
+    # missing trace from reaching the class's non-replay path; behaviour: test_cross_pair_round_missing_trace_...)
+    blocks = [n.body for n in ast.walk(funcs["_cross_pair_round"]) if isinstance(getattr(n, "body", None), list)]
+    at = [(b, i) for b in blocks for i, s in enumerate(b)
+          if isinstance(s, (ast.Assign, ast.Expr)) and any(c in direct for c in _calls(s))]
+    assert len(at) == 1 and at[0][1] > 0, [ast.unparse(b[i]) for b, i in at]
+    b, i = at[0]
+    assert [ast.unparse(s) for s in b[i - 1:i + 1]] == ["_require_trace(port, S)", "fin = port(d['images'])"], \
+        [ast.unparse(s) for s in b[max(i - 1, 0):i + 1]]
+    # the pair round: the user's order literally, no clock and no synchronize_device (no timing is taken from it)
+    assert e2e.CROSS_PAIR_SEQ == PAIR_SEQ
+    assert not {"perf_counter", "synchronize_device"} & _called_names(funcs["_cross_pair_round"])
     assert set(_attr_calls(tree, "ttnn")) <= {"open_device", "close_device", "to_device", "synchronize_device", "to_torch",
                                               "copy_host_to_device_tensor", "execute_trace"}, set(_attr_calls(tree, "ttnn"))
     # the live window: device calls only copy / execute / synchronize / to_torch (+ port's host_embed, host_input, _read,
@@ -1227,7 +1511,7 @@ def test_driver_source_contract():
                    "log", "equal", "getloadavg", "format_exc", "type", "next", "str", "sorted", "get", "port",
                    "copy_host_to_device_tensor", "execute_trace", "synchronize_device", "to_torch", "host_embed",
                    "host_input", "_read", "_finish", "memory_view", "_same", "write_json", "_check", "_finish_checks",
-                   "gpu_compute_apps", "RuntimeError", *LIVE, *LIVE_HELPERS}
+                   "gpu_compute_apps", "RuntimeError", "len", "enumerate", "zip", "list", *LIVE, *LIVE_HELPERS}
         assert _called_names(f) <= allowed, (fname, _called_names(f) - allowed)
     for helper in LIVE_HELPERS:
         h = funcs[helper]
@@ -1253,10 +1537,10 @@ def test_driver_source_contract():
     refusals = [n.lineno for n in ast.walk(funcs["main"]) if isinstance(n, ast.Return)
                 and isinstance(n.value, ast.Constant) and n.value.value == 2]
     assert len(imp) == 1 and len(refusals) == 2 and max(refusals) < imp[0]
-    # _run_all: the eager phase, then warm, then the traced phase and the cross-S round
+    # _run_all: the eager phase, then warm, then the traced phase, the cross-S round and the pair round
     ra = [n.func.id for n in _calls(funcs["_run_all"]) if isinstance(n.func, ast.Name)]
     assert [x for x in ra if x.endswith(("_phase", "_round"))] == ["_eager_phase", "_warm_phase", "_traced_phase",
-                                                                    "_cross_s_round"], ra
+                                                                    "_cross_s_round", "_cross_pair_round"], ra
 
 
 # ---------------------------------------------------------------------------- refusals in a subprocess

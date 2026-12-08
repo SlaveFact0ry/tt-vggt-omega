@@ -27,6 +27,11 @@ Steps, one process (P-4 design section 3.2):
   7. traced phase (live window): per case one untimed warm-up ``port(images)``, ``--runs`` timed calls, ``--decomp``
      decomposed replays; checks per case, the phase goes on after a failed check and stops at an exception;
   8. cross-S round: one more ``port(images)`` per S (S = 1 after S = 4 ran) bit-equal to that case's first timed output;
+  8b. pair round (the user's instruction, port/LOG.md 2026-12-08 15:28), only with S list 1, 2, 3, 4 (otherwise
+     ``skipped``, not a failure): the 17 ``port(images)`` of ``CROSS_PAIR_SEQ`` back to back, whose consecutive pairs
+     are all 16 ordered pairs "previous replayed S -> this S", each output bit-equal to the eager ``fin0`` of its own
+     case; the kinds of an S rotate per visit (``_cross_pair_plan``); a differing step fails (rc 1) and the round goes
+     on, an exception stops it (rc 3); no timing is taken;
   9. memory after the replays;  10. ``finally``: SIGINT ignored, ``synchronize_device`` (its error recorded, never
      skipping what follows), ``port.release()``, memory, ``close_device``.
 While any trace is live the driver issues only ``port(images)``, ``host_embed``, ``host_input``, ``_read``, ``_finish``,
@@ -79,6 +84,8 @@ EXPECTED_L1_SMALL = 65536                # omega_tables.l1_small_bytes({})
 EXPECTED_TRACE_REGION = 1610612736       # omega_tables.trace_region_bytes({}): 1536 MiB = 192 MiB per DRAM bank
 DECOMP_FIELDS = ("host_embed_ms", "host_input_ms", "upload_ms", "execute_dispatch_ms", "execute_ms", "read_ms",
                  "finish_ms", "sum_ms")
+# the user's order (port/LOG.md 2026-12-08 15:28): 17 replays whose 16 consecutive pairs are every ordered pair of 4 x 4
+CROSS_PAIR_SEQ = (1, 1, 2, 2, 1, 3, 3, 1, 4, 4, 2, 3, 2, 4, 3, 4, 1)
 
 
 # ============================================================================ arguments and refusals
@@ -608,6 +615,80 @@ def _cross_s_round(ctx, sel, data, report, out_path) -> int:
     return rc
 
 
+def _cross_pair_plan(cases) -> list:
+    """``(S, kind)`` of every step of ``CROSS_PAIR_SEQ``: the kinds that have S in this run, in case order, rotated per
+    visit of S (the n-th visit takes kind n modulo their number), so the two back-to-back replays of one S get
+    different inputs whenever S has two or more kinds."""
+    kinds, visits, plan = {}, {}, []
+    for k, S in cases:
+        kinds.setdefault(S, []).append(k)
+    for S in CROSS_PAIR_SEQ:
+        n = visits.get(S, 0)
+        visits[S] = n + 1
+        plan.append((S, kinds[S][n % len(kinds[S])]))
+    return plan
+
+
+def _cross_pair_round(ctx, sel, data, report, out_path) -> int:
+    """Step 8b, the pair round: the 17 ``port(images)`` of ``_cross_pair_plan`` back to back, each output bit-equal to
+    the eager reference ``fin0`` of its own case.  Only with all four traces live (S list 1, 2, 3, 4), otherwise
+    ``skipped`` (rc 0).  A differing output fails its step (rc 1) and the round goes on; an exception stops it (rc 3).
+    The pairs covered are counted from the steps that replayed, not from the constant."""
+    import torch
+
+    port, pr = ctx.port, report["cross_pairs"]
+    if ctx.S_list != list(gd.S_ALL):
+        pr["status"] = "skipped"
+        pr["reason"] = f"S list {ctx.S_list} != {list(gd.S_ALL)}: the pair round needs all four traces live"
+        gd.write_json(out_path, report)
+        ctx.log(f"cross pairs skipped: {pr['reason']}")
+        return 0
+    steps = []
+    pr["status"], pr["steps"] = "running", steps
+    rc, prev = 0, None
+    for i, (S, kind) in enumerate(_cross_pair_plan(sel["cases"])):
+        d = data[(kind, S)]
+        res = {"i": i, "S": S, "prev_S": prev, "kind": kind, "status": "running"}
+        steps.append(res)
+        gd.write_json(out_path, report)              # the running step on disk before its replay
+        try:
+            _require_trace(port, S)
+            fin = port(d["images"])
+            res["identical"] = _same4(fin, d["fin0"])
+            res["status"] = "pass" if res["identical"] else "fail"
+        except KeyboardInterrupt:
+            res["status"] = pr["status"] = "interrupted"
+            raise
+        except Exception as e:  # noqa: BLE001 -- recorded; the round stops (rc 3)
+            res["status"] = "error"
+            res["error"] = f"{type(e).__name__}: {e}"[:4000]
+            res["traceback"] = traceback.format_exc()[-4000:]
+        finally:
+            gd.write_json(out_path, report)
+        ctx.log(f"cross pair {i + 1}/{len(CROSS_PAIR_SEQ)} S {prev} -> {S} {kind}: {res['status']}"
+                + (f" error={res['error'][:800]}" if "error" in res else ""))
+        if res["status"] == "error":
+            rc = 3
+            break
+        rc = max(rc, 0 if res["identical"] else 1)
+        prev = S
+    done = [s for s in steps if "identical" in s]
+    pr["pairs"] = [[s["prev_S"], s["S"]] for s in done if s["prev_S"] is not None]
+    pr["pairs_cover_4x4"] = sorted((a, b) for a, b in pr["pairs"]) == [(a, b) for a in ctx.S_list for b in ctx.S_list]
+    same = [(a, b) for a, b in zip(done, done[1:]) if a["S"] == b["S"]]
+    pr["same_s_pairs"] = len(same)
+    pr["same_s_pairs_distinct_input"] = len([b for a, b in same if not torch.equal(
+        data[(a["kind"], a["S"])]["images"], data[(b["kind"], b["S"])]["images"])])
+    pr["all_identical"] = len(done) == len(CROSS_PAIR_SEQ) and all(s["identical"] for s in done)
+    pr["status"] = "error" if rc == 3 else ("pass" if pr["all_identical"] and pr["pairs_cover_4x4"] else "fail")
+    if pr["status"] == "fail":
+        rc = max(rc, 1)
+    gd.write_json(out_path, report)
+    ctx.log(f"cross pairs end: {pr['status']} steps {len(steps)} pairs_cover_4x4 {pr['pairs_cover_4x4']} "
+            f"same-S pairs with distinct inputs {pr['same_s_pairs_distinct_input']}/{pr['same_s_pairs']}")
+    return rc
+
+
 # ============================================================================ memory summary
 
 def _derive_mem(report) -> dict:
@@ -657,6 +738,8 @@ def _run_all(ctx, sel, data, report, out_path) -> int:
     if rc_t != 3:
         with ctx.prog.phase("cross_s"):
             rc_t = max(rc_t, _cross_s_round(ctx, sel, data, report, out_path))
+        with ctx.prog.phase("cross_pairs"):
+            rc_t = max(rc_t, _cross_pair_round(ctx, sel, data, report, out_path))
     report["mem"]["after_replays"] = gd.memory_view(ttnn, dev, gd.MV4)
     gd.write_json(out_path, report)
     return 3 if rc_t == 3 else max(rc, rc_t)
@@ -692,6 +775,7 @@ def main(argv=None) -> int:
         "host": {"cpu_count": os.cpu_count(), "loadavg_start": list(os.getloadavg()), "gpu_compute_apps": apps},
         "phases_s": prog.phases, "runs": args.runs, "instr": args.instr, "decomp": args.decomp, "mem": {},
         "eager": [], "warm": {"status": "pending", "steps": []}, "cases": [], "cross_s": {},
+        "cross_pairs": {"status": "pending"},
     }
     rc = 2
     ttnn = dev = port = ctx = None
@@ -848,8 +932,12 @@ def main(argv=None) -> int:
         eager_ok = len(report["eager"]) == n_cases and all(c.get("status") == "pass" for c in report["eager"])
         cases_ok = len(report["cases"]) == n_cases and all(c.get("status") == "pass" for c in report["cases"])
         cross_ok = len(report["cross_s"]) == n_S and all(v.get("identical") is True for v in report["cross_s"].values())
+        cp = report["cross_pairs"]
+        pairs_ok = cp.get("status") == "skipped" or (
+            len(cp.get("steps", [])) == len(CROSS_PAIR_SEQ) and all(s.get("identical") is True for s in cp["steps"])
+            and cp.get("pairs_cover_4x4") is True)
         report["all_ok"] = bool(rc == 0 and not cleanup and eager_ok and report["warm"].get("status") == "pass"
-                                and cases_ok and cross_ok)
+                                and cases_ok and cross_ok and pairs_ok)
         if out_path is not None and ("device" in report or report["interrupted"] or "error" in report):
             try:
                 gd.write_json(out_path, report)
@@ -866,6 +954,14 @@ def main(argv=None) -> int:
         prog.log(f"summary case {c.get('kind')} S={c.get('S')}: {c.get('status')} e2e_ms {c.get('e2e_ms')} pcc64 {mm} "
                  f"checks failed {c.get('fail_reasons')}")
     prog.log(f"summary cross_s {report['cross_s']}")
+    cp = report["cross_pairs"]
+    if cp.get("status") not in ("pending", "skipped"):        # the round ran (a skipped one leaves the log as before)
+        bad = [[s["i"], s["prev_S"], s["S"], s["kind"], s["status"]] for s in cp.get("steps", [])
+               if s.get("identical") is not True]
+        prog.log(f"summary cross_pairs: {cp['status']} steps {len(cp.get('steps', []))}/{len(CROSS_PAIR_SEQ)} "
+                 f"pairs_cover_4x4 {cp.get('pairs_cover_4x4')} same-S pairs with distinct inputs "
+                 f"{cp.get('same_s_pairs_distinct_input')}/{cp.get('same_s_pairs')} not identical [i, prev_S, S, kind, "
+                 f"status] {bad}")
     prog.log(f"exit {rc}")
     return rc
 
