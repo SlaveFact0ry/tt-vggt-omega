@@ -1,0 +1,6 @@
+2026-12-08 16:23:28 [ids_20261208_162328] lock taken: owner=coordinator pid=456332 start=2026-12-08T16:23:28+09:00 cmd=port/device/board_ids.py 
+2026-12-08 16:23:29 [ids_20261208_162328] snapshot files stored with the identifier fields redacted (ttsmi.json: 7 field(s) redacted ttsmi.err: 0 field(s) redacted check.txt: 0 field(s) redacted)
+2026-12-08 16:23:29 [ids_20261208_162328] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=46.8 aiclk= 800 power= 19.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-08 16:23:29 [ids_20261208_162328] program pid 456397 (group 456397), limit 120s: port/device/board_ids.py 
+2026-12-08 16:23:31 [ids_20261208_162328] program exit rc=0 after 2s (log ~/tt-vggt-omega/port/results/board_ids/ids_20261208_162328.log)
+2026-12-08 16:23:31 [ids_20261208_162328] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 1 of 5 file(s) rewritten
