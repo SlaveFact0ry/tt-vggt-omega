@@ -1491,3 +1491,17 @@ T2는 부하 평균이 1 아래로 내려간 뒤 시작했습니다(첫 경우�
 - **SDPA 실행 명령**(선택 항목, 마지막 보드 실행. 예측은 23:14 항목의 S1~S4. 드라이버 `a3b7ebe8abe44d32`, 검토 `P-5_tools_verify_attn.md`):
   `port/device/board_run.sh p5_s1_sdpa 900 --logs port/profile/sdpa --owner coordinator -- port/device/e2e_driver.py --kind synthetic,real --S 1,4 --attn sdpa --impl-sha256 848c7e9a78d79fbd`
   - 이 경로는 이 포트에서 처음 보드에 오릅니다. 멈추면 감시 스크립트의 정지 절차(SIGINT → SIGTERM, `kill -9` 없음)로 끝내고 중단·기록·보고합니다. 리셋은 하지 않습니다. 필수 항목의 장치 쪽 자료(b1, b2, t1, t4)는 이미 디스크에 있습니다.
+
+### 23:59 SDPA 결과, t4 후처리. 보드 실행 끝
+
+- **SDPA**(조율 세션, 23:56:32~23:57:15, `port/profile/sdpa/p5_s1_sdpa.json`, 드라이버 `a3b7ebe8abe44d32`, `--attn sdpa`): 종료 코드 0, 42초, 실행 전 51.8 °C, 20.0 W, `all_ok` 참, 잠금 해제됨, **멈춤 없음**. JSON `knobs.attn`은 `sdpa`, 나머지 노브는 고정값 그대로(드라이버가 장치를 열기 전에 검사).
+
+| # | 항목 | 예측 | 측정 | 맞음 |
+| --- | --- | --- | --- | --- |
+| S1 | `e2e_ms` 합성 S = 1 / S = 4 | 55~75 / 260~330 ms | 68.86 / 238.00 ms (실제 68.63 / 240.70. 재생 `execute` 최솟값 63.92 / 221.73) | S = 1만. S = 4는 22.0 ms 아래 |
+| S2 | 4종 최솟값 `pcc64` | 네 경우 모두 0.99 이상, 기본 경로보다 0.002 이내로 낮음 | 합성 S = 1 0.99941863(`depth_conf`), 실제 S = 1 0.99955989(`depth`), 합성 S = 4 0.99835936(`depth_conf`), 실제 S = 4 0.99933855(`depth`). 기본 경로(e5)의 같은 경우는 0.99945669 / 0.99958599 / 0.99846684 / 0.99956702 → 차이 0.00003~0.00023(계산) | 예 |
+| S3 | 비트 비교 | 전부 같음 | `repeat_identical`, `trace_eq_eager_finished`·`_raw`, `tokens_identical`, `trace_input_intact`, `cross_s` 모두 참(16쌍 회차는 S가 1·4뿐이라 `skipped`) | 예 |
+| S4 | 멈춤 | 없음 | 없음 | 예 |
+
+- **t4 후처리**(`profile_driver.py --post port/profile/t4`, 잠금 밖, 23:57:31~23:58:45): 종료 코드 0, 73.6초, 최대 RSS 20,634 MiB. CSV 11,982행, signpost 166행(순전파 8 + 단계 158 = 79쌍: 24 + 1 + 1 + 24 + 19 + 5 + 1 + 4), 마지막 signpost 있음, dropped 0건. op 행은 11,816, 순전파당 2,954(계산. 23:53의 예측 2,600~3,400 맞음, 23:14의 T1 S = 4 예측 3,800~5,600은 빗나감). `~/tt-metal` 아래 새 파일 0개.
+- **보드 실행은 여기까지입니다**(b1, e5, b2, t1, t4, SDPA. 여섯 번 모두 종료 코드 0, 멈춤 0회, 리셋 0회, STALLED·ORPHANED 없음). `port/BOARD.lock` 없음. 남은 것은 표 생성(S = 1·4), 문서 3·4·5·7절, 문서 검증, 커밋입니다.
