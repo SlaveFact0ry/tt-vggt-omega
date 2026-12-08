@@ -1468,3 +1468,15 @@ T2는 부하 평균이 1 아래로 내려간 뒤 시작했습니다(첫 경우�
   `port/device/board_run.sh p5_t1_s1 1800 --logs port/profile/t1 --owner coordinator -- port/device/profile_driver.py --S 1 --impl-sha256 848c7e9a78d79fbd --support-count 20000`
   - 한도 1800초: 첫 순전파에서 커널이 프로파일러 판으로 새로 컴파일될 수 있어 넉넉히 잡았습니다(검토의 권고).
   - 끝난 뒤 볼 것(검토 5절): 순전파 네 번의 로그 줄, `device closed`, 캡처 도구 `rc 0 left_alive False`, `.tracy` 크기, `~/tt-metal` 아래 새 파일 없음. 그 뒤 잠금 밖에서 `--post`. S = 4는 이것들이 정상일 때만 엽니다.
+
+### 23:53 Tracy S = 1(t1) 결과 요약, S = 4(t4) 실행 명령
+
+- **t1**(조율 세션, 23:49:09~23:51:32, 검토받고 커밋한 판 `073a10ade7ab0380`, 커밋 `a00200a`): 종료 코드 0, 142초, 잠금 해제됨, 멈춤 없음. 원자료 `port/profile/t1/`.
+  - 순전파(ms, `eager_ms`): 예열 65,868.5(커널이 프로파일러 판으로 새로 컴파일됨), `plain` 162.76 / 160.56, `marked` 200.90. 뒤의 둘은 출력 4종이 첫 `plain`과 비트 동일.
+  - `close_device` 18.18초, 캡처 도구는 30초 기다린 뒤 SIGINT 한 번에 5초 만에 종료 코드 0(SIGTERM 없음, `left_alive` 거짓). `.tracy` 264,391,390 B, `profile_log_device.csv` 1,712,187,318 B.
+  - `~/tt-metal` 아래 실행 뒤 새 파일 0개(`find -newer`, 후처리 뒤에도 0개).
+  - 후처리(`profile_driver.py --post port/profile/t1`, 잠금 밖, 23:51:49~23:52:41): 종료 코드 0, 52.5초, 최대 RSS 13,658 MiB. CSV 8,336행, signpost 160행(순전파 8 + 단계 152 = 76쌍), 마지막 signpost `P5_FWD_END_3_marked` 있음, "markers were dropped"·"buffers were full" 0건.
+  - 표 생성(`profile_report.py graph --S 1`, `build`): 표시한 순전파의 op 행 2,044, kernel 합 100.394 ms, FW 합 134.318 ms, 프로그램 218개, 모양 대조에서 표시된 행 365, 표에 없는 OP CODE 1개(살펴볼 것).
+- 예측과 견주면(자세한 표는 `P-5.md` 8절): T1(S = 1 순전파당 op 2,300~3,300)은 **빗나감**(2,044), T2 맞음(dropped 0), T3 맞음(100.39 ms, 예측 92~104), T4(켠 값 ÷ 끈 값 0.93~1.08)는 **크게 빗나감**: 160.56 ÷ 113.07 = 1.42(계산, b1의 끈 값 기준), T5 맞음(76쌍), T6 맞음, T9 맞음(환경 오류도 없었음).
+- **t4 실행 명령**: `port/device/board_run.sh p5_t4_s4 1800 --logs port/profile/t4 --owner coordinator -- port/device/profile_driver.py --S 4 --impl-sha256 848c7e9a78d79fbd --support-count 20000`
+  - 23:14의 T2에서는 S = 4를 순전파 3번(`plain` 1)으로 적었으나, S = 1의 순전파당 행 수가 2,044라 S = 4도 4번(`plain` 2, `marked` 1, 기본값)이 20000 안에 들 것으로 보고 4번으로 돌립니다(프로파일러를 켠 시간의 표본이 둘이 됨). 예측 추가: S = 4 순전파당 op 행 2,600~3,400(가짜 그래프의 launch 수 비 2,564 ÷ 1,924 × 2,044 = 2,724, 계산), 총 행 수 14,000 이하, 예열 순전파 20~90초, `close_device` 20~40초, 후처리 최대 RSS 18~28 GB. T4의 S = 4 예측(1.00~1.03)은 고치지 않고 둡니다(S = 1 결과를 보면 빗나갈 것으로 보임).
