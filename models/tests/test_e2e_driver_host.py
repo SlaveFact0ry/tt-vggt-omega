@@ -1419,6 +1419,120 @@ def test_reference_pairing(driver_env, monkeypatch):
     assert len(t.copies) == len(want) and all(torch.equal(a, b) for a, b in zip(t.copies, want))
 
 
+# ---------------------------------------------------------------------------- --attn (the port's attention knob)
+
+class _RecordingConfig(tvo.FusedConfig):
+    """``tvo.FusedConfig`` for one test: records the ``env`` of every construction (None would mean os.environ)."""
+
+    made = []
+
+    def __init__(self, env=None):
+        type(self).made.append(None if env is None else dict(env))
+        super().__init__(env)
+
+
+class _SdpaDrift(tvo.FusedConfig):
+    """sdpa moves one more knob."""
+
+    def __init__(self, env=None):
+        super().__init__(env)
+        if self.attn == "sdpa":
+            self.softmax = "inplace"
+
+
+class _SdpaIgnored(tvo.FusedConfig):
+    """The dict's attn is not applied."""
+
+    def __init__(self, env=None):
+        super().__init__({})
+
+
+def test_attn_argument_default_and_choices():
+    base = ["--impl-sha256", "0" * 16]
+    assert e2e.parse_args(base).attn == "matmul"
+    assert e2e.parse_args([*base, "--attn", "matmul"]).attn == "matmul"
+    assert e2e.parse_args([*base, "--attn", "sdpa"]).attn == "sdpa"
+    with pytest.raises(SystemExit):
+        e2e.parse_args([*base, "--attn", "flash"])
+    assert e2e.ATTN_ARGS == tvo.FusedConfig.ATTN
+    assert e2e.fused_env("matmul") == {} and e2e.fused_env("sdpa") == {"VGGT_FUSED_ATTN": "sdpa"}
+
+
+def test_attn_knob_check_default_and_sdpa():
+    """Default (no argument or matmul): the old check, FusedConfig({}) == the pin.  sdpa: FusedConfig({}) == the pin and
+    the explicit sdpa config == the pin with only attn replaced."""
+    assert tvo.FusedConfig(e2e.fused_env("matmul")).as_dict() == tvo.FusedConfig({}).as_dict() == e2e.EXPECTED_KNOBS
+    assert tvo.FusedConfig(e2e.fused_env("sdpa")).as_dict() == {**e2e.EXPECTED_KNOBS, "attn": "sdpa"}
+    for args in ((), ("matmul",), ("sdpa",)):
+        assert e2e.knob_refusal(tvo.FusedConfig, T, *args) is None, args
+
+
+@pytest.mark.parametrize("attn", ("matmul", "sdpa"))
+@pytest.mark.parametrize("change", ("pin", "l1_small", "trace_region"))
+def test_attn_other_difference_refused(monkeypatch, attn, change):
+    """A changed pin (FusedConfig({}) differs), l1_small or trace region: refused on both paths, as before."""
+    if change == "pin":
+        monkeypatch.setitem(e2e.EXPECTED_KNOBS, "large_softmax_n", 4096)
+        expect = "!= the pinned tt-vggt 51e97e7 defaults {"
+    elif change == "l1_small":
+        monkeypatch.setattr(e2e, "EXPECTED_L1_SMALL", 1)
+        expect = "l1_small_bytes"
+    else:
+        monkeypatch.setattr(e2e, "EXPECTED_TRACE_REGION", 1)
+        expect = "trace_region_bytes"
+    why = e2e.knob_refusal(tvo.FusedConfig, T, attn)
+    assert why and expect in why, why
+
+
+@pytest.mark.parametrize("cls", (_SdpaDrift, _SdpaIgnored), ids=("drift", "ignored"))
+def test_attn_sdpa_config_other_than_attn_refused(cls):
+    """The sdpa config must differ from the pin in attn only: another knob moved or attn not applied is refused under
+    sdpa; the default path does not build that config (unchanged)."""
+    assert e2e.knob_refusal(cls, T) is None and e2e.knob_refusal(cls, T, "matmul") is None
+    why = e2e.knob_refusal(cls, T, "sdpa")
+    assert why and "with only attn='sdpa'" in why, why
+
+
+@pytest.mark.parametrize("value", ("sdpa", "matmul"))
+def test_attn_env_var_has_no_effect(monkeypatch, value):
+    """VGGT_FUSED_ATTN (and another VGGT_FUSED_ knob) in os.environ changes neither path: the config is built from the
+    explicit dict only.  (main refuses any VGGT_FUSED_* before, test_refusals 'fused'.)"""
+    monkeypatch.setenv("VGGT_FUSED_ATTN", value)
+    monkeypatch.setenv("VGGT_FUSED_SOFTMAX", "inplace")
+    assert tvo.FusedConfig().attn == value              # a config built without a dict would read it
+    for attn in e2e.ATTN_ARGS:
+        assert tvo.FusedConfig(e2e.fused_env(attn)).as_dict() == {**e2e.EXPECTED_KNOBS, "attn": attn}
+        assert e2e.knob_refusal(tvo.FusedConfig, T, attn) is None
+
+
+@pytest.mark.parametrize("attn", (None, "matmul", "sdpa"), ids=("no_arg", "matmul", "sdpa"))
+def test_attn_in_process_run(driver_env, monkeypatch, attn):
+    """The board command's selection (--kind synthetic,real --S 1,4) on the fake.  No argument and --attn matmul build
+    FusedConfig({}) exactly as before (the knob check's, then the port's); --attn sdpa adds the check's sdpa config and
+    builds the port from the explicit dict; no construction reads os.environ; the JSON records the argument and the
+    actual config; the flow and its exit code are the same (two traces, pair round skipped)."""
+    monkeypatch.setattr(tvo, "FusedConfig", _RecordingConfig)
+    monkeypatch.setattr(_RecordingConfig, "made", [])
+    t = TtnnStandIn()
+    rc, r = _main(driver_env, monkeypatch, t, ["--kind", "synthetic,real", "--S", "1,4",
+                                               *(("--attn", attn) if attn else ())])
+    want = attn or "matmul"
+    assert rc == 0 and r["exit_code"] == 0 and r["all_ok"] is True, r.get("error")
+    env = e2e.fused_env(want)
+    assert _RecordingConfig.made == [{}] + ([env] if want == "sdpa" else []) + [env], _RecordingConfig.made
+    assert type(HookedPort.current.cfg) is _RecordingConfig and HookedPort.current.cfg.attn == want
+    assert r["schema"] == "p4-e2e/1" and r["attn_arg"] == want
+    assert r["knobs"] == {**e2e.EXPECTED_KNOBS, "attn": want}
+    launches = fake.Stats.launches
+    assert (launches.count("sdpa") > 0, launches.count("softmax") > 0) == (want == "sdpa", want == "matmul")
+    _assert_traces_released_once(t, 2)
+    _assert_cleanup(t)
+    _assert_no_eager_after_first_capture(t, 2, 2)
+    assert [(c["kind"], c["S"], c["status"]) for c in r["cases"]] == \
+        [("synthetic", 1, "pass"), ("real", 1, "pass"), ("synthetic", 4, "pass"), ("real", 4, "pass")]
+    assert r["warm"]["captured"] == [1, 4] and r["cross_pairs"]["status"] == "skipped"
+
+
 # ---------------------------------------------------------------------------- source contract
 
 def _calls(node):
@@ -1649,6 +1763,32 @@ def test_refusals(tmp_path, case):
     rc, text = _run_main(argv, opts, env)
     assert rc == 2, text
     assert REFUSALS[case] in text, text
+    assert "TTNN_IMPORTED False" in text and "MODEL_LOADED False" in text, text
+    assert not out.exists(), "a refused run wrote a report"
+
+
+@pytest.mark.parametrize("case", ("passes_knob_check", "knob_pin"))
+def test_attn_sdpa_refusals_before_ttnn(tmp_path, case):
+    """--attn sdpa in the board's process shape: with only attn replaced the knob check passes (the run goes on to the
+    next refusal, the absent checkpoint); a changed pin is refused as today; neither imports ttnn or loads the model."""
+    me = str(os.getpid())
+    lock = tmp_path / "BOARD.lock"
+    lock.write_text(f"owner=agent-P4 pid={me} start=2026-12-07T23:00:00+09:00 cmd=port/device/e2e_driver.py\n")
+    golden = tmp_path / "golden"
+    (golden / "synthetic" / "S1").mkdir(parents=True)
+    (golden / "synthetic" / "S1" / "fp32.pt").write_bytes(b"")
+    (golden / "MANIFEST.json").write_text(json.dumps({"scenes": {"real_tabletop": {"S_values": [1, 2]}}}))
+    (golden / "targets.json").write_text(json.dumps({"min_over_cases_pcc64": TARGET_LINE}))
+    out = tmp_path / "r.json"
+    argv = ["--kind", "synthetic", "--S", "1", "--attn", "sdpa", "--impl-sha256", _user_sha()[:16], "--out", str(out)]
+    env = {"BOARD_LOCK_PID": me, "OMEGA_GOLDEN": str(golden), "OMEGA_CKPT": str(tmp_path / "absent_ckpt.pt")}
+    opts = {"lock": str(lock), **({"knobs": {"large_softmax_n": 4096}} if case == "knob_pin" else {})}
+    rc, text = _run_main(argv, opts, env)
+    assert rc == 2, text
+    if case == "knob_pin":
+        assert REFUSALS["knob_pin"] in text, text
+    else:
+        assert REFUSALS["checkpoint_missing"] in text and "knobs" not in text, text
     assert "TTNN_IMPORTED False" in text and "MODEL_LOADED False" in text, text
     assert not out.exists(), "a refused run wrote a report"
 

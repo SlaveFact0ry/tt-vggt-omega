@@ -8,7 +8,11 @@ way it refuses before ``import ttnn``:
 
     port/device/board_run.sh <name> <limit_s> --wait 30 --logs port/results/P-4_device --owner agent-P4 -- \\
       port/device/e2e_driver.py [--kind all|k1,k2] [--S 1,2,3,4] [--impl-path port/stage1/user_impl.py]
-         --impl-sha256 HEXPREFIX [--runs 3] [--instr 3] [--decomp 3] [--out PATH]
+         --impl-sha256 HEXPREFIX [--runs 3] [--instr 3] [--decomp 3] [--attn matmul|sdpa] [--out PATH]
+
+``--attn`` (default ``matmul``): the port's attention knob, passed as an explicit dict (never os.environ):
+``matmul`` builds ``FusedConfig({})`` as every earlier run; ``sdpa`` builds ``FusedConfig({"VGGT_FUSED_ATTN": "sdpa"})``
+and the knob pin then requires the pinned defaults with only ``attn`` replaced.  The rest of the flow is the same.
 
 Cases = ``{(kind, S): S in golden_io.s_values(kind) and S in --S}`` over ``golden_io.kinds()`` (``--kind all``) or the
 named kinds; a named kind golden does not offer is refused (``real_indoor``: no golden yet), so is a kind with no S left.
@@ -80,6 +84,7 @@ EXPECTED_KNOBS = {
     "reshape": "rm", "oc2_fp32": False, "mm_blocks": [8, 4, 4, 2, 2], "sdpa_chunks": [128, 256],
     "large_softmax_n": 4000,
 }
+ATTN_ARGS = ("matmul", "sdpa")           # --attn = FusedConfig.ATTN; matmul = the pinned default above
 EXPECTED_L1_SMALL = 65536                # omega_tables.l1_small_bytes({})
 EXPECTED_TRACE_REGION = 1610612736       # omega_tables.trace_region_bytes({}): 1536 MiB = 192 MiB per DRAM bank
 DECOMP_FIELDS = ("host_embed_ms", "host_input_ms", "upload_ms", "execute_dispatch_ms", "execute_ms", "read_ms",
@@ -103,6 +108,8 @@ def parse_args(argv):
     ap.add_argument("--runs", type=int, default=3, help="timed eager runs and timed end-to-end calls per case (best-of)")
     ap.add_argument("--instr", type=int, default=3, help="instrumented eager runs per case (stage breakdown)")
     ap.add_argument("--decomp", type=int, default=3, help="decomposed replays per traced case")
+    ap.add_argument("--attn", choices=ATTN_ARGS, default="matmul",
+                    help="the port's attention knob (default matmul = FusedConfig({}); sdpa = only VGGT_FUSED_ATTN)")
     ap.add_argument("--out", default=None, help="JSON path (default $BOARD_LOGS/$BOARD_RUN_NAME.json)")
     args = ap.parse_args(argv)
 
@@ -147,11 +154,24 @@ def select_cases(args, gio) -> dict:
     return {"kinds": kinds, "cases": cases, "S_list": sorted({S for _, S in cases})}
 
 
-def knob_refusal(FusedConfig, tables):
-    """Reason to refuse when the defaults this driver pins changed, else None."""
+def fused_env(attn: str) -> dict:
+    """The explicit dict ``FusedConfig`` is built from for ``--attn`` (never os.environ): ``{}`` for the default
+    ``matmul`` (the construction of every earlier run), else only ``VGGT_FUSED_ATTN``."""
+    return {} if attn == "matmul" else {"VGGT_FUSED_ATTN": attn}
+
+
+def knob_refusal(FusedConfig, tables, attn="matmul"):
+    """Reason to refuse when the defaults this driver pins changed, else None.  With ``attn`` other than matmul the
+    config of ``fused_env(attn)`` must also equal the pinned defaults with only ``attn`` replaced."""
     got = FusedConfig({}).as_dict()
     if got != EXPECTED_KNOBS:
         return f"FusedConfig({{}}) knobs {got} != the pinned tt-vggt 51e97e7 defaults {EXPECTED_KNOBS}"
+    if attn != "matmul":
+        env, want = fused_env(attn), {**EXPECTED_KNOBS, "attn": attn}
+        got = FusedConfig(env).as_dict()
+        if got != want:
+            return (f"FusedConfig({env}) knobs {got} != the pinned tt-vggt 51e97e7 defaults with only attn={attn!r} "
+                    f"{want}")
     if tables.l1_small_bytes({}) != EXPECTED_L1_SMALL:
         return f"l1_small_bytes({{}}) {tables.l1_small_bytes({})} != {EXPECTED_L1_SMALL}"
     if tables.trace_region_bytes({}) != EXPECTED_TRACE_REGION:
@@ -773,7 +793,8 @@ def main(argv=None) -> int:
         "all_ok": False, "git": gd._git_info(),
         "env": {k: v for k, v in sorted(os.environ.items()) if k.startswith(gd.ENV_PREFIXES)},
         "host": {"cpu_count": os.cpu_count(), "loadavg_start": list(os.getloadavg()), "gpu_compute_apps": apps},
-        "phases_s": prog.phases, "runs": args.runs, "instr": args.instr, "decomp": args.decomp, "mem": {},
+        "phases_s": prog.phases, "runs": args.runs, "instr": args.instr, "decomp": args.decomp, "attn_arg": args.attn,
+        "mem": {},
         "eager": [], "warm": {"status": "pending", "steps": []}, "cases": [], "cross_s": {},
         "cross_pairs": {"status": "pending"},
     }
@@ -804,7 +825,7 @@ def main(argv=None) -> int:
             sel = select_cases(args, gio)
             n_cases, n_S = len(sel["cases"]), len(sel["S_list"])
             impl, report["stage1"] = td.load_impl(args)
-            why = knob_refusal(tvo.FusedConfig, tables)
+            why = knob_refusal(tvo.FusedConfig, tables, args.attn)
             if why is None and tuple(gio.OUT_KEYS) != OUTPUTS:
                 why = f"golden_io.OUT_KEYS {gio.OUT_KEYS} != {OUTPUTS}"
             if why is not None:
@@ -870,7 +891,7 @@ def main(argv=None) -> int:
         report["mem"]["after_open"] = gd.memory_view(ttnn, dev, gd.MV4)
         gd.write_json(out_path, report)
         with prog.phase("upload_weights"):
-            port = tvo.TtVggtOmega(model, dev, tvo.FusedConfig({}), parts=tvo.PARTS, stage1=impl)
+            port = tvo.TtVggtOmega(model, dev, tvo.FusedConfig(fused_env(args.attn)), parts=tvo.PARTS, stage1=impl)
         report["parts"] = list(tvo.PARTS)
         report["knobs"] = port.cfg.as_dict()
         report["mem"]["after_weights"] = gd.memory_view(ttnn, dev, gd.MV4)

@@ -221,6 +221,32 @@ def test_dryrun_ab_knobs_sdpa_minimal_ln32():
     _check_outputs(out, 2)
 
 
+def test_dryrun_sdpa_full_graph_s1_s4():
+    """The config of ``e2e_driver.py --attn sdpa`` (only ATTN=sdpa; trace multi) at S = 1 and 4, in the driver's order:
+    eager runs, then ``warm`` (two captures), then replays.  Every one of the 76 attention sites takes SDPA (no
+    softmax), an eager forward leaks no device buffer, each replay is one execute_trace with the outputs' shapes."""
+    S_list = (1, 4)
+    w = _build({"VGGT_FUSED_ATTN": "sdpa"})
+    assert w.cfg.as_dict() == {**FusedConfig(env={}).as_dict(), "attn": "sdpa"}
+    for S in S_list:
+        w._eager_warm(S)                     # first eager run at S: per-S constants, prepared weights
+        live0 = fake.Stats.live()
+        n0 = len(fake.Stats.launches)
+        w._eager_warm(S)
+        seg = fake.Stats.launches[n0:]
+        leaked = fake.Stats.live() - live0
+        assert fake.Stats.live() == live0, f"{len(leaked)} device buffers leaked by one sdpa forward (S {S})"
+        assert seg.count("sdpa") == 76 and "softmax" not in seg, (S, seg.count("sdpa"), seg.count("softmax"))
+    w.warm(S_list)
+    assert sorted(w._traces) == list(S_list)
+    for S in S_list:
+        n0 = len(fake.Stats.launches)
+        out = w(_images(S))
+        _check_outputs(out, S)
+        assert fake.Stats.launches[n0:] == ["execute_trace"], fake.Stats.launches[n0:]
+    assert w.release() > 0 and not w._traces
+
+
 @pytest.mark.parametrize("variant,expect", [("legacy", "exp"), ("inplace", "softmax_in_place"),
                                             ("scale_mask", "scale_mask_softmax_in_place")])
 def test_dryrun_other_verbatim_knobs(variant, expect):
