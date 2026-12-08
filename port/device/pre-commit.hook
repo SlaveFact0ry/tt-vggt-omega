@@ -1,0 +1,31 @@
+#!/bin/sh
+# Refuse a commit whose staged content names the home path, login or host name, or holds a board / ASIC id
+# of the value list kept outside the repository (python3 port/device/redact_paths.py --check --staged).
+# Local hook since 2026-12-08 (user decisions recorded in port/LOG.md); board ids added the same day.
+# Tracked copy: port/device/pre-commit.hook.  Install it from the repository top level with
+#   install -m 755 port/device/pre-commit.hook .git/hooks/pre-commit
+# Fails closed: a missing tool, a python3 that cannot run it, and a missing or unreadable board-id value list
+# all refuse the commit.  `git commit --no-verify` is never used (port/PUBLISH_CHECK.md).
+
+tool=port/device/redact_paths.py
+
+top=$(git rev-parse --show-toplevel) && cd "$top" || {
+    echo "pre-commit: commit refused: cannot find the repository top level" >&2
+    exit 1
+}
+if [ ! -f "$tool" ]; then
+    echo "pre-commit: commit refused: $tool is missing, the check cannot run" >&2
+    exit 1
+fi
+
+python3 "$tool" --check --staged
+rc=$?
+case $rc in
+    0) exit 0 ;;
+    1) why="a staged file names the home path, login or host name or holds a board/ASIC id, or the check could"
+       why="$why not run (exit 1; if the board-id value list is missing or unreadable, the message above says how"
+       why="$why to create it)" ;;
+    *) why="python3 could not run $tool (exit $rc)" ;;
+esac
+echo "pre-commit: commit refused: $why; details: python3 $tool --check --staged" >&2
+exit 1
