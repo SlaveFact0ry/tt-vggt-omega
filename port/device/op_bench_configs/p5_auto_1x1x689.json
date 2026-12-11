@@ -1,0 +1,19 @@
+{
+  "format": "op_bench-program-config/1",
+  "class": "MatmulMultiCoreReuseMultiCastProgramConfig",
+  "fields": {
+    "compute_with_storage_grid_size": {"x": 11, "y": 10},
+    "in0_block_w": 1,
+    "out_subblock_h": 3,
+    "out_subblock_w": 1,
+    "out_block_h": 3,
+    "out_block_w": 3,
+    "per_core_M": 3,
+    "per_core_N": 3,
+    "transpose_mcast": false,
+    "fused_activation": null,
+    "fuse_batch": false,
+    "allowed_worker_cores": [{"start": {"x": 0, "y": 0}, "end": {"x": 10, "y": 9}}]
+  },
+  "source": "P-5 auto-selected config (copied from data, not a proposal): port/profile/t1/report_S1/programs.csv program_id 38 program_hash 15045621528811879680 (frame and global fc2, 1x1x689x4096), column attributes"
+}

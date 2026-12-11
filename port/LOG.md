@@ -1780,3 +1780,47 @@ T2는 부하 평균이 1 아래로 내려간 뒤 시작했습니다(첫 경우�
   | A1 | `opt0_after1`의 `fin0_sha256`과 `first_timed_sha256`, 네 경우 × 출력 4종 | 기준 실행의 값과 32개 모두 같음 | 호스트 호출 기록이 같고, 기준 실행 둘이 서로 같았음 |
   | A2 | 종료 코드, 시간 | 0, 35~60초, 멈춤 없음 | 기준 실행 40초, 38초 |
   | A3 | `e2e_ms` 합성 S = 1 / S = 4 | 104~108 / 465~480 ms | 기준 실행 105.2~105.3 / 468.8 ms |
+
+### 19:00 OPT-0: 고친 뒤 실행의 결과, 그리고 예산 150% 초과로 멈춤
+
+- **고친 뒤 실행** `opt0_after1`(커밋 `3b3f799`, 15:10:09~15:10:47, 38초, 종료 코드 0, `all_ok` true, 멈춤 없음, 시작 45.8 °C·19.0 W, 1분 부하 3.14~3.32): A1 맞음(`fin0_sha256`과 `first_timed_sha256` 32개가 `opt0_before1`과 모두 같음). A2 맞음. A3 맞음(합성 S = 1 104.66 ms, S = 4 471.14 ms. 부하가 1을 넘어 참고용). 최소 `pcc64`는 네 경우 모두 기준 실행과 같음. 이 실행의 파일은 아직 커밋하지 않았습니다.
+- **멈춤**(`port/CONTEX.md` 11절, 예산의 150%): 시계 14:19에 시작한 3시간 예산의 150%는 18:49이고, 이 항목을 쓰는 지금은 그 뒤입니다. 15:11 뒤로 조율 세션은 `op_bench.py` 구현 에이전트의 보고를 기다리기만 했고, 그 보고는 오지 않았습니다. 사용자가 18:59에 상태를 물어 확인했습니다.
+  - `op_bench.py` 구현 에이전트: 목록에는 끝난 것으로 나오지만 마지막 보고가 없습니다. 쓴 파일은 `port/device/op_bench.py`(655줄, 14:59:37), `models/tests/test_op_bench_host.py`(690줄, 14:59:54), `port/device/op_bench_configs/`의 JSON 셋(14:49). 테스트가 통과했는지 조율 세션은 모릅니다. 검토, 커밋, 보드 실행은 하지 않았습니다.
+  - 남아 있는 프로세스: pytest는 없습니다. 주입 통로 구현 에이전트가 14:59:41에 띄운 기다리기 셸 하나(`until grep -q ALLDONE … && ! pgrep -f "python -m pytest" …; do sleep 10; done`)가 남아 있습니다. 기다리던 파일에는 `ALLDONE`이 있지만 `pgrep -f`가 자기 명령줄을 잡아 끝나지 않습니다. CPU 0%이고 조율 세션은 멈추지 않았습니다.
+  - `port/BOARD.lock` 없음. 마지막 보드 실행은 `opt0_after1`입니다. 1분 부하 0.02.
+- 끝난 것: 1번(`OPT-0.md` 1절, `op_config_dump.py`), 2번(2절), 그 검증 A차(막힘 0, 고칠 것 1, 참고 8. 고칠 것은 아직 반영 안 함), 출력 해시 기록(`bb37f0b`), 주입 통로(`3b3f799`)와 보드에서의 같음 확인.
+- 남은 것: `op_bench.py`의 테스트 실행과 검토, 커밋, 측정 전 예측, 보드 실행(자동 선택 두 모양과 `--config` 경로), `OPT-0.md` 3절과 "재지 않은 것", A차의 고칠 것 반영과 재검증, 문서 커밋. 사용자 답을 기다립니다.
+
+### 19:01 OPT-0: 사용자 답 (이어서 진행)
+
+- 조율 세션이 물은 것: 예산을 넘긴 상태에서 남은 3번을 이어서 할지, 남아 있는 기다리기 셸(pid 240072)을 SIGTERM으로 멈출지.
+- 사용자 답(글자 그대로):
+  > 이어서 해야지. 필요없으면 sigterm해도되지
+- 한 일: 기다리기 셸에 SIGTERM을 보냈고 사라진 것을 확인했습니다(보드와 무관한 호스트 셸. `kill -9`는 쓰지 않음). 남은 3번을 이어 갑니다. 에이전트만 기다리는 동안에는 20분 안쪽의 깨우기를 걸어 두고, 깰 때마다 시계를 확인합니다.
+
+### 19:08 OPT-0: `op_bench.py`의 검토와 측정의 예측
+
+- 구현 에이전트의 보고(19:0x에 다시 깨운 뒤): `port/device/op_bench.py`(655줄, sha256 앞자리 `6ec005018e19e333`), `port/device/op_bench_configs/p5_auto_{1x4x689,1x1x2756,1x1x689}.json`(P-5 덤프의 `program_config`를 옮긴 것. `source`에 보고서 폴더, program_id, program_hash), `models/tests/test_op_bench_host.py`(690줄). pytest 한 프로세스 `39 passed in 11.63s`. 스키마 `opt0-op-bench/1`. 인자는 `--shape`, `--config`, `--repeat`(기본 200), `--out`.
+- 시간 창: `synchronize_device`, t0, `ttnn.linear`, `synchronize_device`, t1. 출력 해제는 t1 뒤. 시간 창 앞에 재지 않는 호출 넷(A: 재는 방식, B: 다른 방식, 예열 둘).
+- 검토(별도 검증 에이전트, 보고만): 보드 실행 가능, 막힘 0. 고칠 것: (1) 사용자 설정이 멈춤을 낼 수 있다는 것을 docstring이 적지 않음, (2) 첫 호출의 캐시 항목 검사가 `>= 1`인데 `== 1`이어야 함(바이어스가 따로 더해지는 경로를 가리려고), (3) 테스트 빈 곳(장치를 연 뒤의 예외, 정확도 계산 예외, 업로드·읽기 중 SIGINT 등). 셋 다 장치로 가는 호출을 바꾸지 않습니다. 검증 쪽 pytest `39 passed in 10.90s`. 포트의 `_linear(..., fp32_out=True)`와 같은 호출인 것, 세 JSON이 `programs.csv`의 글과 필드마다 같은 것, 프로그램 캐시 키가 설정을 채운 뒤의 속성 전체로 만들어지는 것(tt-metal `matmul_device_operation.cpp` 2831~2856줄, `device_operation.hpp` 398~420줄)을 검증 에이전트가 확인했습니다.
+- 순서(이 저장소의 방식): 검토한 판을 그대로 커밋하고 그 판으로 잽니다. 고칠 것 셋은 측정 뒤에 고치고 다시 검토받습니다. (2)는 JSON의 `cache_entries`로 이번 측정에서 직접 확인합니다.
+- 보드 실행 여섯(각각 한 프로세스, 한도 300초, 시작 전에 1분 부하 1 미만을 최대 10분 기다림, 앞 실행의 종료 코드가 0이 아니면 뒤는 하지 않음):
+  - `port/device/board_run.sh opt0_b1_1x4x689_auto 300 --logs port/results/OPT-0_device --owner coordinator -- port/device/op_bench.py --shape 1x4x689`
+  - `… opt0_b2_1x1x2756_auto … --shape 1x1x2756`
+  - `… opt0_b3_1x1x689_auto … --shape 1x1x689`
+  - `… opt0_b4_1x4x689_cfg … --shape 1x4x689 --config port/device/op_bench_configs/p5_auto_1x4x689.json`
+  - `… opt0_b5_1x1x2756_cfg … --shape 1x1x2756 --config port/device/op_bench_configs/p5_auto_1x1x2756.json`
+  - `… opt0_b6_1x1x689_cfg … --shape 1x1x689 --config port/device/op_bench_configs/p5_auto_1x1x689.json`
+- **예측**(측정 전. 설계 에이전트의 값을 조율 세션이 받아 적음. 모두 추론):
+
+  | # | 항목 | 예측 | 근거 |
+  | --- | --- | --- | --- |
+  | M1 | `1x4x689` 자동 선택, `median_ms` | 0.60 ms (0.56~0.70) | P-5 kernel 0.516 ms + 호스트 넣기·동기화 0.05~0.10 ms |
+  | M2 | `1x1x2756` 자동 선택, `median_ms` | 0.40 ms (0.35~0.50) | P-5 kernel 0.309 ms + 같은 덧셈 |
+  | M3 | `1x1x689` 자동 선택, `median_ms` | 0.21 ms (0.17~0.30) | P-5 kernel 0.1275 ms + 같은 덧셈 |
+  | M4 | M1 / M2의 비 | 1.5 (1.3~1.7) | P-5의 비 1.67보다 작음(같은 덧셈이 양쪽에 붙으므로) |
+  | M5 | `--config`(덤프 값) 대 자동 선택의 `median_ms` 차 | 모양마다 0.03 ms 이내 | 같은 프로그램 캐시 항목이라면 같은 프로그램 |
+  | M6 | 첫 호출(A)이 늘리는 캐시 항목 | 정확히 1 | 바이어스가 행렬곱에 합쳐짐(2절) |
+  | M7 | 자동 선택 = 덤프 값(`auto_equals_config`) | 세 모양 모두 true | 2절의 계산이 덤프와 맞음. L1 상태가 포트와 같다는 가정 |
+  | M8 | `pcc64`(bf16 피연산자 기준) | 0.999999 초과 | HiFi4, fp32 누적, fp32 출력 |
+  | M9 | 실행마다 시간과 종료 코드 | 30~70초, 0, 멈춤 없음 | 장치 열기와 컴파일이 대부분 |
