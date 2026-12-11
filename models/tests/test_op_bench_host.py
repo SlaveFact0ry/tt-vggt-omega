@@ -6,17 +6,20 @@ ttnn is never imported here (an import hook in the subprocess of the refusal cas
 program cache (``num_program_cache_entries`` = distinct program_configs seen by ``linear``, the auto call resolving
 to ``StandIn.auto``), the five program-config classes, ``CoreCoord`` / ``CoreRange`` / ``CoreRangeSet`` /
 ``UnaryWithParam`` / ``UnaryOpType`` as argument recorders, tile-padded shapes and a DRAM memory config on every
-tensor, the log ``SEQ`` of synchronize / linear / read / free / close and the timing window's clock reads (``_Clock``),
-and one injected SIGINT.  ``linear`` returns an output whose values are computed (``numeric_ttnn.linear``) only when
-``to_torch`` reads it: the driver reads one output per run.
+tensor, the log ``SEQ`` of open / synchronize / linear / read / free / close and the timing window's clock reads
+(``_Clock``), one injected SIGINT or an error at call A, and optionally a separate bias-add cache entry per call.
+``linear`` returns an output whose values are computed (``numeric_ttnn.linear``) only when ``to_torch`` reads it: the
+driver reads one output per run.
 
 Tests (design T5-T11): T5 config validation (the shipped files pass; every malformed document is refused with rc 2
 before ``import ttnn``; an object ttnn cannot build is refused with rc 2, device not opened); T6 the call, the kernel
 config and the uploads pinned against the port's ``_linear`` / ``kcfg_hifi4`` / ``_bf16``; T7 a clean run per shape
 and mode (schema, rank-3 shapes, the window, min / median, program-cache bookkeeping, how the config was obtained,
-the data, pcc64 = 1 against the bf16-operand reference); T8 the identity branches and the other rc-1 checks; T9
-refusals and ``--help`` without ttnn; T10 the watchdog's SIGINT (rc 130, device closed, JSON written); T11 no real ttnn
-in this process.
+the data, pcc64 = 1 against the bf16-operand reference); T8 the identity branches (call A must add exactly one
+program-cache entry) and the other rc-1 checks, an error at call A and in the accuracy (rc 3); T9 refusals (also a
+profiler variable and no output path) and ``--help`` without ttnn; T10 the watchdog's SIGINT at open, an upload,
+call A, call B, the timed loop and the read-back (rc 130, device closed, JSON written), an inherited SIG_IGN restored
+before the device opens; T11 no real ttnn in this process.
 """
 from __future__ import annotations
 
@@ -44,6 +47,7 @@ import torch  # noqa: E402
 
 import numeric_ttnn as nt  # noqa: E402
 import test_omega_graph_dryrun as dry  # noqa: E402  (the shared random model)
+from models.demos.vggt_omega import metrics as omega_metrics  # noqa: E402  (the module main() imports)
 from models.demos.vggt_omega.tt import ttnn_vggt_omega as tvo  # noqa: E402
 
 DRIVER = os.path.join(_R, "port", "device", "op_bench.py")
@@ -176,18 +180,24 @@ class _Device(nt.Device):
 class StandIn:
     """``sys.modules["ttnn"]`` for one test (module docstring).  Options:
       auto           program-cache key the auto selection resolves to (``_key(<reference doc>)``: the P-5 config)
-      event          "open": the watchdog's SIGINT inside open_device; "loop": inside the 2nd timed linear
+      event          where the watchdog's SIGINT arrives: "open" inside open_device; "upload" inside the 2nd upload
+                     (weight), before it allocates; "call_A" / "call_B" inside the 1st / 2nd linear and "loop" inside
+                     the 2nd timed linear, each before the output is allocated; "read" inside to_torch
+      fail_call_A    the 1st linear raises (an error ttnn reports at call A), before it allocates
       no_cache       the program cache stays empty (as if disabled)
+      bias_add       every linear also adds a separate bias-add entry (call A adds two entries)
       grow_in_loop   every timed linear adds a cache entry (a compile inside the timed loop)
       output_l1      the outputs report an L1 memory config"""
 
     CoreCoord, CoreRange, CoreRangeSet, UnaryWithParam, UnaryOpType = (CoreCoord, CoreRange, CoreRangeSet,
                                                                       UnaryWithParam, UnaryOpType)
 
-    def __init__(self, auto=None, event=None, no_cache=False, grow_in_loop=False, output_l1=False):
+    def __init__(self, auto=None, event=None, fail_call_A=False, no_cache=False, bias_add=False, grow_in_loop=False,
+                 output_l1=False):
         self.CONFIG = SimpleNamespace()
         self.auto, self.event, self.no_cache, self.grow_in_loop, self.output_l1 = (auto, event, no_cache,
                                                                                     grow_in_loop, output_l1)
+        self.fail_call_A, self.bias_add = fail_call_A, bias_add
         self.cache = set()
         self.opened, self.closed, self.open_kw = [], [], []
         self.calls = []            # (op, args, kwargs, result): from_torch, init_device_compute_kernel_config, linear
@@ -206,6 +216,7 @@ class StandIn:
             signal.raise_signal(signal.SIGINT)
 
     def open_device(self, **kw):
+        SEQ.append(("open",))
         dev = _Device(self.cache)
         self.opened.append(dev)
         self.open_kw.append(kw)
@@ -226,6 +237,8 @@ class StandIn:
         return out
 
     def from_torch(self, t, *args, **kw):
+        if sum(1 for c in self.calls if c[0] == "from_torch") == 1:
+            self._fire("upload")                            # the 2nd upload, before it allocates
         x = nt.from_torch(t, *args, **kw)
         out = _Tensor(x._data, x.dtype, x.layout, x.on_device)
         self.calls.append(("from_torch", (t, *args), kw, out))
@@ -236,11 +249,17 @@ class StandIn:
         SEQ.append(("linear",))
         self.calls.append(("linear", (a, b), kw, None))
         n_linear = sum(1 for c in self.calls if c[0] == "linear")
+        if n_linear == 1 and self.fail_call_A:
+            raise RuntimeError("stand-in: the program_config does not fit the shape (call A)")
         timed = n_linear > ob.WARM_CALLS + 1                 # calls A, B and WARM_CALLS - 1 warm calls are untimed
         if not self.no_cache:
             pc = kw.get("program_config")
             self.cache.add(f"timed call {n_linear}" if timed and self.grow_in_loop
                            else self.auto if pc is None else _key(_plain(pc)))
+            if self.bias_add:
+                self.cache.add("separate bias add")
+        if n_linear in (1, 2):
+            self._fire(("call_A", "call_B")[n_linear - 1])
         if timed and n_linear == ob.WARM_CALLS + 3:
             self._fire("loop")
         out = (_L1Tensor if self.output_l1 else _Tensor)(torch.empty(*a.shape[:-1], b.shape[-1]), kw["dtype"],
@@ -251,6 +270,7 @@ class StandIn:
 
     def to_torch(self, t, **kw):
         SEQ.append(("read",))
+        self._fire("read")
         a, b, lin_kw = self.pending[t]
         return nt.to_torch(nt.linear(a, b, **lin_kw), **kw)
 
@@ -270,6 +290,18 @@ class _Clock:
         if sys._getframe(1).f_code.co_name == "_call_window":
             SEQ.append(("t",))
         return time.perf_counter()
+
+
+class _Signals:
+    """``ob.signal`` for one test: the driver's ``signal.signal`` calls for SIGINT go to SEQ as ("sigint", handler)."""
+
+    def __getattr__(self, name):
+        return getattr(signal, name)
+
+    def signal(self, signum, handler):
+        if signum == signal.SIGINT:
+            SEQ.append(("sigint", handler))
+        return signal.signal(signum, handler)
 
 
 @pytest.fixture
@@ -423,7 +455,7 @@ def test_happy_path(driver_env, monkeypatch, shape, mode):
     assert ref["class"] in con["repr"]
     names = [c["name"] for c in r["checks"]]
     assert names == ["tensor.input", "tensor.weight", "tensor.bias", "tensor.output",
-                     "program_cache.call_A_added_entry", "program_cache.no_compile_in_timed_loop"] + (
+                     "program_cache.call_A_added_one_entry", "program_cache.no_compile_in_timed_loop"] + (
                          ["program_config.identified"] if mode == "auto" else [])
 
     # accuracy (D4): the exact fake matches the bf16-operand reference up to fp32 summation order; the fp32-original
@@ -441,12 +473,17 @@ CHECK_CASES = {
     # case: (mode, StandIn options, rc, auto_equals_config, how_obtained, failing checks)
     "auto_differs": ("auto", {"auto": "another config"}, 1, False, ob.HOW_UNKNOWN, ["program_config.identified"]),
     "no_cache": ("auto", {"no_cache": True}, 1, None, ob.HOW_UNKNOWN,
-                 ["program_cache.call_A_added_entry", "program_config.identified"]),
+                 ["program_cache.call_A_added_one_entry", "program_config.identified"]),
+    "two_entries": ("auto", {"bias_add": True}, 1, None, ob.HOW_UNKNOWN,
+                    ["program_cache.call_A_added_one_entry", "program_config.identified"]),
     "config_auto_differs": ("config", {"auto": "another config"}, 0, False, ob.HOW_GIVEN, []),
+    "config_two_entries": ("config", {"bias_add": True}, 1, None, ob.HOW_GIVEN,
+                           ["program_cache.call_A_added_one_entry"]),
     "compile_in_loop": ("auto", {"grow_in_loop": True}, 1, True, ob.HOW_IDENTIFIED,
                         ["program_cache.no_compile_in_timed_loop"]),
     "output_in_l1": ("auto", {"output_l1": True}, 1, True, ob.HOW_IDENTIFIED, ["tensor.output"]),
 }
+A_ADDED = {"no_cache": 0, "two_entries": 2, "config_two_entries": 2}     # entries call A adds (default 1)
 
 
 @pytest.mark.parametrize("case", tuple(CHECK_CASES))
@@ -462,28 +499,115 @@ def test_check_branches(driver_env, monkeypatch, case):
     assert pc["auto_equals_config"] is equal and pc["how_obtained"] == how
     assert t.closed == t.opened and t.leaked_at_close == [] and "accuracy" in r
     assert [c["name"] for c in r["checks"] if not c["ok"]] == failing
+    a_added = A_ADDED.get(case, 1)
+    n = pc["cache_entries"]                                  # the raw counts are kept
+    assert n["before"] == 0 and n["after_call_A"] == a_added
+    (c,) = [c for c in r["checks"] if c["name"] == "program_cache.call_A_added_one_entry"]
+    assert c["value"] == a_added and c["threshold"] == 1 and c["ok"] is (a_added == 1)
     if how == ob.HOW_UNKNOWN:
         assert pc["used"] is None and pc["how_obtained_note"] in r["fail_reasons"]
-        assert ("added no program-cache entry" in pc["how_obtained_note"]) is (case == "no_cache")
+        assert (f"added {a_added} program-cache entries, not exactly one" in pc["how_obtained_note"]) is (
+            a_added != 1)
     else:
         assert pc["used"] == {"class": ref["class"], "fields": ref["fields"]}
 
 
+@pytest.mark.parametrize("mode", ("auto", "config"))
+@pytest.mark.parametrize("a_added", (0, 1, 2))
+def test_identify_needs_exactly_one_entry(mode, a_added):
+    """``identify``: call A must add exactly one program-cache entry (the fc2 program, bias fused).  With 0, or 2 (a
+    separate bias add), ``auto_equals_config`` is null and auto mode is "unknown" although call B added nothing; the
+    counts are left as they are."""
+    rec = ob.load_config(_ref_path("1x1x689"))
+    counts = {"before": 3, "after_call_A": 3 + a_added, "after_call_B": 3 + a_added}
+    pc = {"cache_entries": dict(counts), "reference_file": rec if mode == "auto" else None,
+          "config_file": rec if mode == "config" else None}
+    ob.identify(pc, mode == "auto")
+    assert pc["cache_entries"] == counts
+    given = {"class": rec["given"]["class"], "fields": rec["given"]["fields"]}
+    if mode == "config":
+        assert pc["how_obtained"] == ob.HOW_GIVEN and pc["used"] == given
+        assert pc["auto_equals_config"] is (True if a_added == 1 else None)
+    elif a_added == 1:
+        assert pc["auto_equals_config"] is True and pc["how_obtained"] == ob.HOW_IDENTIFIED and pc["used"] == given
+    else:
+        assert pc["auto_equals_config"] is None and pc["how_obtained"] == ob.HOW_UNKNOWN and pc["used"] is None
+        assert f"added {a_added} program-cache entries, not exactly one" in pc["how_obtained_note"]
+
+
+# ---------------------------------------------------------------------------- errors on the open device
+
+def test_error_at_call_A(driver_env, monkeypatch):
+    """An error ttnn reports at call A (e.g. a config that does not fit the shape): rc 3, the report written with
+    ``error`` / ``traceback``, the three uploads freed and the device closed."""
+    t = StandIn(auto=_key(_ref_doc("1x1x689")), fail_call_A=True)
+    rc, r = _main(driver_env, monkeypatch, t, ["--shape", "1x1x689", "--repeat", "2"])
+    assert rc == 3 and r["exit_code"] == 3 and r["all_ok"] is False and r["interrupted"] is False
+    assert r["error"] == "RuntimeError: stand-in: the program_config does not fit the shape (call A)"
+    assert "RuntimeError" in r["traceback"] and "fc2_call" in r["traceback"]
+    assert len(t.opened) == 1 and t.closed == t.opened and t.leaked_at_close == [] and len(t.made) == 3
+    assert len(_linear_calls(t)) == 1 and SEQ[-4:] == [("free",)] * 3 + [("close", True)], SEQ[-4:]
+    assert "device" in r and "accuracy" not in r and r["warm"]["calls"] == [] and r["times_ms"] == []
+
+
+def test_error_in_accuracy(driver_env, monkeypatch):
+    """An exception while the accuracy is computed (step 9, on the host): rc 3, recorded as ``accuracy.error``; the
+    device was closed before the accuracy started."""
+    def failing_pcc64(a, b):
+        SEQ.append(("pcc64",))
+        raise ValueError("stand-in: pcc64 failed")
+
+    monkeypatch.setattr(omega_metrics, "pcc64", failing_pcc64)
+    t = StandIn(auto=_key(_ref_doc("1x1x689")))
+    rc, r = _main(driver_env, monkeypatch, t, ["--shape", "1x1x689", "--repeat", "2"])
+    assert rc == 3 and r["exit_code"] == 3 and r["all_ok"] is False and r["interrupted"] is False
+    assert r["accuracy"] == {"error": "ValueError: stand-in: pcc64 failed"} and "error" not in r
+    assert r["status"] == "pass"                            # the device checks passed; the accuracy error gives rc 3
+    assert t.closed == t.opened and t.leaked_at_close == []
+    assert SEQ.index(("close", True)) < SEQ.index(("pcc64",)), SEQ[-6:]
+
+
 # ---------------------------------------------------------------------------- T10 the watchdog's SIGINT
 
-@pytest.mark.parametrize("where", ("open", "loop"))
+@pytest.mark.parametrize("where", ("open", "upload", "call_A", "call_B", "loop", "read"))
 def test_interrupt(driver_env, monkeypatch, where):
+    """The watchdog's SIGINT at each stage of the device phase (``StandIn`` ``event``): rc 130, ``interrupted``,
+    the JSON written, every device tensor freed and the device closed under SIG_IGN, no accuracy."""
     t = StandIn(auto=_key(_ref_doc("1x1x689")), event=where)
     rc, r = _main(driver_env, monkeypatch, t, ["--shape", "1x1x689", "--repeat", "5"])
     assert t.event is None, "the injected SIGINT never fired"
     assert rc == 130 and r["exit_code"] == 130 and r["interrupted"] is True and r["all_ok"] is False
     assert len(t.opened) == 1 and t.closed == t.opened and t.leaked_at_close == []
     assert SEQ[-1] == ("close", True)
-    assert "accuracy" not in r
+    assert "accuracy" not in r and "error" not in r
+    uploads = [c for c in t.calls if c[0] == "from_torch"]
     if where == "open":
-        assert "device" not in r and _linear_calls(t) == []
-    else:
+        assert "device" not in r and uploads == [] and _linear_calls(t) == []
+    elif where == "upload":
+        assert len(uploads) == 1 and len(t.made) == 1 and _linear_calls(t) == [] and r["tensors"] == {}
+    elif where in ("call_A", "call_B"):
+        k = 1 if where == "call_A" else 2
+        assert len(_linear_calls(t)) == k and r["warm"]["calls"] == ["A:auto"][:k - 1] and r["times_ms"] == []
+    elif where == "loop":
         assert len(r["times_ms"]) == 1 and len(_linear_calls(t)) == ob.WARM_CALLS + 3
+    else:
+        assert len(r["times_ms"]) == 5 and "output" in r["tensors"] and SEQ.count(("read",)) == 1
+        assert r["program_config"]["cache_entries"]["after_timed_loop"] == 1
+
+
+def test_inherited_sigint_ignore_is_restored(driver_env, monkeypatch, capsys):
+    """An inherited SIG_IGN for SIGINT is replaced by the default handler before the device opens, so the watchdog's
+    SIGINT still stops the run (here inside the timed loop: rc 130)."""
+    monkeypatch.setattr(ob, "signal", _Signals())
+    signal.signal(signal.SIGINT, signal.SIG_IGN)                # as inherited from a parent that ignores SIGINT
+    t = StandIn(auto=_key(_ref_doc("1x1x689")), event="loop")
+    rc, r = _main(driver_env, monkeypatch, t, ["--shape", "1x1x689", "--repeat", "5"])
+    assert "SIGINT was ignored at start (inherited); default handler restored" in capsys.readouterr().out
+    i = SEQ.index(("open",))
+    before = [e[1] for e in SEQ[:i] if e[0] == "sigint"]
+    assert len(before) == 2 and before[0] is signal.default_int_handler, before   # restored, then the open hold
+    assert SEQ[i + 1] == ("sigint", signal.default_int_handler), SEQ[i + 1]       # the hold gives the default back
+    assert t.event is None and rc == 130 and r["interrupted"] is True and t.closed == t.opened
 
 
 # ---------------------------------------------------------------------------- T6 the call pinned to the port
@@ -647,7 +771,8 @@ def test_config_refusals(tmp_path, case):
 
 
 REFUSALS = {"no_lock_env": "BOARD_LOCK_PID unset", "lock_not_ours": "is not held by pid", "gpu_busy": "GPU busy",
-            "fused": "VGGT_FUSED_* set", "bad_shape": "--shape", "repeat_0": "--repeat must be >= 1",
+            "fused": "VGGT_FUSED_* set", "profiler": "['TT_METAL_DEVICE_PROFILER'] set", "bad_shape": "--shape",
+            "repeat_0": "--repeat must be >= 1", "no_out": "no --out and BOARD_LOGS / BOARD_RUN_NAME unset",
             "missing_file": "config file missing"}
 
 
@@ -665,10 +790,16 @@ def test_refusals(tmp_path, case):
         gpu = "busy"
     elif case == "fused":
         env["VGGT_FUSED_ATTN"] = "sdpa"
+    elif case == "profiler":
+        assert "TT_METAL_DEVICE_PROFILER" in ob.gd.REFUSED_ENV
+        env["TT_METAL_DEVICE_PROFILER"] = "1"
     elif case == "bad_shape":
         argv[1] = "1x2x689"
     elif case == "repeat_0":
         argv += ["--repeat", "0"]
+    elif case == "no_out":
+        argv = argv[:2]                              # no --out; _run_main passes no BOARD_LOGS / BOARD_RUN_NAME
+        assert not {"BOARD_LOGS", "BOARD_RUN_NAME"} & set(env)
     else:
         argv += ["--config", str(tmp_path / "absent.json")]
     rc, out = _run_main(argv, lock, env, gpu)

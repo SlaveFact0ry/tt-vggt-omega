@@ -56,12 +56,17 @@ return the config it selects and this tool does not extract it (no graph capture
 program-cache identity: ttnn's program-cache key is an exact encoding of the operation attributes, which hold the
 normalised program_config; after call A (auto) added its entry, call B with an explicit config adds no entry if and
 only if that config, normalised, and every other attribute equal the auto call's, i.e. both run one program.
+Call A must add exactly one entry (check ``program_cache.call_A_added_one_entry``): the bias is fused into the
+matmul, so the fc2 call is one program; two entries would mean a separate bias add, and the measured call would no
+longer be the single fc2 program.  Any other count: ``auto_equals_config`` null, rc 1 (the raw counts stay in
+``cache_entries``).
 ``how_obtained`` is one of:
   "passed with --config"                  config mode: ``used`` = FILE's config as given (``constructed`` holds what
                                           ttnn's object reads back)
   "identified by program-cache identity"  auto mode, call B added no entry: ``used`` = the reference file's config
                                           (P-5's dump for the shape), confirmed equal -- not read from the device
-  "unknown"                               auto mode, call B added an entry (or call A added none): ``used`` = null, rc 1
+  "unknown"                               auto mode, call B added an entry (or call A did not add exactly one):
+                                          ``used`` = null, rc 1
 Limitation: the check can only confirm or reject the one stored candidate.  A different auto choice (it depends on the
 L1 state) gives "unknown", never values; extracting values would need Tracy (P-5's route) or a tt-metal change.  In
 config mode ``auto_equals_config`` says whether the auto choice runs the same program as FILE's config.
@@ -74,9 +79,12 @@ Config FILE, format ``op_bench-program-config/1`` (checked before ``import ttnn`
 Every keyword is required (no constructor defaults), unknown ones are refused.  Value types (``CONFIG_CLASSES``):
 int (>= 0, not a bool), bool, coord ``{"x": int, "y": int}``, crs ``[{"start": coord, "end": coord}, ...]``,
 act ``{"op_type": "<ttnn.UnaryOpType name>", "params": [0 to 2 numbers]}``; ``null`` only where the type ends in "?".
-``MatmulMultiCoreProgramConfig`` is not constructible from Python and is refused.  Whether the values fit the shape is
-ttnn's check at call A (an error there: rc 3).  The shipped files ``op_bench_configs/p5_auto_<shape>.json`` are
-P-5's auto-selected configs copied from the profile data, not proposals.
+``MatmulMultiCoreProgramConfig`` is not constructible from Python and is refused.  This validation checks the
+document's form and value types only; whether a config is valid for the shape is checked only by ttnn, at call A (an
+error there: rc 3).  The tool cannot prove that a user-written config will not hang the device: on a hang the
+watchdog (``port/device/board_run.sh``) stops the run, and the work stops and is reported (``port/CONTEX.md``
+section 10).  The shipped files ``op_bench_configs/p5_auto_<shape>.json`` are P-5's auto-selected configs copied
+from the profile data, not proposals.
 
 JSON schema ``opt0-op-bench/1`` (atomic writes after open, after the timed loop and at the end):
   schema, argv, start, end, exit_code, interrupted, all_ok, status, fail_reasons, git {head, dirty_tracked},
@@ -99,10 +107,14 @@ Accuracy: ``pcc64`` = ``models.demos.vggt_omega.metrics.pcc64`` (float64), ``max
 float64; ``ref_bf16_operands`` (primary) = torch fp32 matmul of the bf16-rounded operands, ``ref_fp32_originals`` =
 torch fp32 matmul of the fp32 originals (bf16 input rounding included).  Records only, no threshold.
 
-Exit codes (as the other drivers): 0 every check passed; 1 a check failed (a tensor spec, call A added no
-program-cache entry, a program compiled inside the timed loop, auto mode not identified); 2 refused, device not
-opened; 3 exception after ``import ttnn`` (the device, if open, is closed in ``finally``); 130 KeyboardInterrupt (the
-watchdog's SIGINT; ``interrupted: true``).
+Exit codes (as the other drivers): 0 every check passed; 1 a check failed (a tensor spec, call A did not add exactly
+one program-cache entry, a program compiled inside the timed loop, auto mode not identified); 2 refused, device not
+opened (no report); 2 also for an exception before ``import ttnn`` (the paths, ``allow_ptrace``, the torch and
+model-code imports, the host data of step 2): ``import ttnn`` is not reached, the device is not opened, and the
+report is written with ``error`` / ``traceback``; 3 any other exception from ``import ttnn`` on, the import itself
+included (the device, if open, is closed in ``finally``; an error in the accuracy of step 9 is recorded as
+``accuracy.error``, after the device is closed); 130 KeyboardInterrupt (the watchdog's SIGINT; ``interrupted:
+true``).
 """
 from __future__ import annotations
 
@@ -375,8 +387,9 @@ def identify(pc, auto) -> None:
     """Fill ``used``, ``how_obtained``, ``how_obtained_note`` and ``auto_equals_config`` of ``report["program_config"]``
     from the mode and the program-cache counts (module docstring)."""
     n = pc["cache_entries"]
-    a_added = n["after_call_A"] > n["before"]
-    pc["auto_equals_config"] = (n["after_call_B"] == n["after_call_A"]) if a_added else None
+    a_added = n["after_call_A"] - n["before"]
+    a_one = a_added == 1                     # exactly the one fc2 program, bias fused (module docstring)
+    pc["auto_equals_config"] = (n["after_call_B"] == n["after_call_A"]) if a_one else None
     f = pc["reference_file"] if auto else pc["config_file"]
     named = f"{f['path']} (sha256 {f['sha256']})"
     if not auto:
@@ -392,11 +405,12 @@ def identify(pc, auto) -> None:
     else:
         pc["used"] = None
         pc["how_obtained"] = HOW_UNKNOWN
-        if a_added:
+        if a_one:
             pc["how_obtained_note"] = (f"the auto-selected config is not the config of {named}: after the auto call, "
                                        "a call with it added a program-cache entry")
         else:
-            pc["how_obtained_note"] = "the auto call added no program-cache entry, so identity cannot be judged"
+            pc["how_obtained_note"] = (f"the auto call added {a_added} program-cache entries, not exactly one (the "
+                                       "fc2 program with the bias fused), so identity cannot be judged")
 
 
 def accuracy(metrics, out, data) -> dict:
@@ -497,8 +511,8 @@ def measure(ttnn, dev, live, args, data, pc_obj, tables, report, out_path, prog)
         out_host = ttnn.to_torch(live["output"])
     ttnn.deallocate(live.pop("output"))
 
-    checks.append(gd._check("program_cache.call_A_added_entry", n["after_call_A"] - n["before"], ">= 1",
-                            n["after_call_A"] > n["before"]))
+    checks.append(gd._check("program_cache.call_A_added_one_entry", n["after_call_A"] - n["before"], 1,
+                            n["after_call_A"] - n["before"] == 1))
     checks.append(gd._check("program_cache.no_compile_in_timed_loop", n["after_timed_loop"] - n["after_call_B"], 0,
                             n["after_timed_loop"] == n["after_call_B"]))
     if auto:

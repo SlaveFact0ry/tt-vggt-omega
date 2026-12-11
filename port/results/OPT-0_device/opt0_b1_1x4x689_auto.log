@@ -1,0 +1,55 @@
+[p23] pid 282854 prctl(PR_SET_PTRACER_ANY) -> 0
+[opb +0.7] phase host_data begin
+[opb +0.8] phase host_data end 0.07
+[opb +0.8] phase import begin
+2026-12-11 19:08:48.397 | DEBUG    | ttnn:<module>:78 - Initial ttnn.CONFIG:
+Config{cache_path=~/.cache/ttnn,model_cache_path=~/.cache/ttnn/models,tmp_dir=/tmp/ttnn,enable_model_cache=false,enable_fast_runtime_mode=true,validate_program_args=false,throw_exception_on_fallback=false,enable_logging=false,enable_graph_report=false,enable_graph_python_stack_traces=false,enable_detailed_buffer_report=false,enable_detailed_tensor_report=false,enable_comparison_mode=false,comparison_mode_should_raise_exception=false,comparison_mode_pcc=0.9999,root_report_path=generated/ttnn/reports,report_name=std::nullopt,std::nullopt}
+[opb +2.2] phase import end 1.37
+[opb +2.2] phase open_device begin
+2026-12-11 19:08:48.544 | info     |          Device | Opening user mode device driver (tt_cluster.cpp:227)
+2026-12-11 19:08:48.544 | info     |             UMD | Cluster constructor started. (cluster.cpp:389)
+2026-12-11 19:08:48.544 | info     |             UMD | Creating TopologyDiscovery for architecture: blackhole (topology_discovery.cpp:96)
+2026-12-11 19:08:48.544 | info     |             UMD | Starting topology discovery. (topology_discovery.cpp:115)
+2026-12-11 19:08:48.548 | info     |             UMD | Established firmware bundle version: 19.11.0 (topology_discovery.cpp:575)
+2026-12-11 19:08:48.548 | info     |             UMD | Completed topology discovery. (topology_discovery.cpp:119)
+2026-12-11 19:08:48.564 | info     |             UMD | Opening local chip ids/PCIe ids: {0}/[0] and remote chip ids {} (cluster.cpp:173)
+2026-12-11 19:08:48.564 | info     |             UMD | IOMMU: disabled (cluster.cpp:147)
+2026-12-11 19:08:48.564 | info     |             UMD | KMD version: 2.9.0 (cluster.cpp:150)
+2026-12-11 19:08:48.564 | info     |             UMD | Cluster constructor completed. (cluster.cpp:648)
+2026-12-11 19:08:48.564 | info     |             UMD | Starting devices in cluster (cluster.cpp:1188)
+2026-12-11 19:08:48.576 | info     |             UMD | Starting devices in cluster completed. (cluster.cpp:1196)
+2026-12-11 19:08:48.711 | info     |     Distributed | Using auto discovery to generate mesh graph. (metal_env.cpp:424)
+2026-12-11 19:08:48.711 | info     |     Distributed | Constructing control plane using auto-discovery (no mesh graph descriptor). (metal_env.cpp:486)
+2026-12-11 19:08:48.711 | warning  |          Always | Unknown motherboard 'X570 AORUS PRO' for chip_id=0 (bus_id=0x8) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:119)
+2026-12-11 19:08:48.711 | info     |          Fabric | Logical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {0:1} (topology_mapper_utils.cpp:3341)
+2026-12-11 19:08:48.711 | info     |          Fabric | Physical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {0:1} (topology_mapper_utils.cpp:3349)
+[opb +2.4] phase open_device end 0.25
+[opb +2.4] phase upload begin
+[opb +2.5] phase upload end 0.05
+[opb +2.5] phase untimed_calls begin
+[opb +2.5] untimed call A:auto 6.604 ms
+[opb +2.5] untimed call B:explicit 0.577 ms
+[opb +2.5] untimed call warm:auto 0.579 ms
+[opb +2.5] untimed call warm:auto 0.579 ms
+[opb +2.5] phase untimed_calls end 0.01
+[opb +2.5] program-cache entries {'before': 0, 'after_call_A': 1, 'after_call_B': 1}; how_obtained 'identified by program-cache identity'
+[opb +2.5] phase timed_loop begin
+[opb +2.7] phase timed_loop end 0.15
+[opb +2.7] timed 200: min 0.5893 ms, median 0.6481 ms, host_return median 0.1491 ms; program-cache entries {'before': 0, 'after_call_A': 1, 'after_call_B': 1, 'after_timed_loop': 1}
+[opb +2.7] phase read_output begin
+[opb +2.7] phase read_output end 0.04
+[opb +2.7] phase close_device begin
+[opb +2.7] phase close_device end 0.00
+[opb +2.7] device closed
+[opb +2.7] phase accuracy begin
+[opb +2.9] phase accuracy end 0.15
+[opb +2.9] wrote ~/tt-vggt-omega/port/results/OPT-0_device/opt0_b1_1x4x689_auto.json
+[opb +2.9] summary 1x4x689 auto: min_ms 0.5893 median_ms 0.6481 how_obtained 'identified by program-cache identity' auto_equals_config True pcc64 (bf16 operands, fp32 originals) [0.9999999062975692, 0.9999971516272479]
+[opb +2.9] exit 0
+2026-12-11 19:08:49.548 | info     |    BuildKernels | JIT cache stats: 15/15 hits (100.0%) [15 cached, 0 build-once dedup, 0 merged artifacts, 0 merged genfiles] (build_cache_telemetry.cpp:207)
+2026-12-11 19:08:49.548 | info     |    BuildKernels | JIT telemetry: 3 registered TelemetryTokens (build_cache_telemetry.cpp:230)
+2026-12-11 19:08:49.551 | info     |          Device | Closing user mode device drivers (tt_cluster.cpp:547)
+2026-12-11 19:08:49.551 | info     |             UMD | Closing devices in cluster (cluster.cpp:1201)
+2026-12-11 19:08:49.748 | info     |             UMD | Closing devices in cluster completed. (cluster.cpp:1210)
+2026-12-11 19:08:49.748 | info     |             UMD | Cluster destructor started. (cluster.cpp:916)
+2026-12-11 19:08:49.748 | info     |             UMD | Cluster destructor completed. (cluster.cpp:919)

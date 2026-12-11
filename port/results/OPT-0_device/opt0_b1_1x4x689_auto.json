@@ -1,0 +1,864 @@
+{
+ "schema": "opt0-op-bench/1",
+ "argv": [
+  "~/tt-vggt-omega/port/device/op_bench.py",
+  "--shape",
+  "1x4x689"
+ ],
+ "start": "2026-12-11T19:08:46+0900",
+ "end": "2026-12-11T19:08:49+0900",
+ "exit_code": 0,
+ "interrupted": false,
+ "all_ok": true,
+ "git": {
+  "head": "83e77b3ab05a0d13c4a06aaeea381c20d9dba15e",
+  "dirty_tracked": [
+   " M port/results/OPT-0_device/events.log",
+   " M port/results/PUB-2.md"
+  ]
+ },
+ "env": {
+  "BOARD_LOCK_PID": "282789",
+  "BOARD_LOGS": "~/tt-vggt-omega/port/results/OPT-0_device",
+  "BOARD_RUN_NAME": "opt0_b1_1x4x689_auto",
+  "TT_DEVICE_ID": "0",
+  "TT_METAL_HOME": "~/tt-metal",
+  "TT_METAL_RUNTIME_ROOT": "~/tt-metal",
+  "TT_WEIGHTS_REVISION": "860abec7937da0a4c03c41d3c269c366e82abdf9"
+ },
+ "host": {
+  "cpu_count": 24,
+  "loadavg_start": [
+   0.1689453125,
+   0.29248046875,
+   0.17236328125
+  ],
+  "gpu_compute_apps": []
+ },
+ "phases_s": {
+  "host_data": 0.069,
+  "import": 1.371,
+  "open_device": 0.254,
+  "upload": 0.047,
+  "untimed_calls": 0.009,
+  "timed_loop": 0.147,
+  "read_output": 0.037,
+  "close_device": 0.001,
+  "accuracy": 0.148
+ },
+ "shape": "1x4x689",
+ "repeat": 200,
+ "data": {
+  "seed": 0,
+  "generator": "torch.Generator().manual_seed(seed), drawn in the order input, weight, bias",
+  "input": "N(0, 1), fp32, (B, M, 4096)",
+  "weight": "N(0, 1) / 64, fp32, (4096, 1024)",
+  "bias": "0.1 * N(0, 1), fp32, (1024,), uploaded as (1, 1, 1024)",
+  "rounding": "torch .to(torch.bfloat16) (round to nearest even) before the upload"
+ },
+ "call": {
+  "op": "ttnn.linear",
+  "kwargs": [
+   "bias",
+   "compute_kernel_config",
+   "dtype"
+  ],
+  "dtype": "float32"
+ },
+ "compute_kernel_config": {
+  "requested": {
+   "math_fidelity": "HiFi4",
+   "math_approx_mode": false,
+   "fp32_dest_acc_en": true,
+   "packer_l1_acc": true
+  },
+  "repr": "<ttnn._ttnn.operations.core.WormholeComputeKernelConfig object at 0x712928ddfc60>"
+ },
+ "program_config": {
+  "mode": "auto",
+  "config_file": null,
+  "reference_file": {
+   "path": "port/device/op_bench_configs/p5_auto_1x4x689.json",
+   "sha256": "efaea7d3a7c47ba7ce4a6dbaaaaec5ea1c8a264d1a42b45fb4d9a68448f93bfe",
+   "given": {
+    "format": "op_bench-program-config/1",
+    "class": "MatmulMultiCoreReuseMultiCastProgramConfig",
+    "fields": {
+     "compute_with_storage_grid_size": {
+      "x": 11,
+      "y": 10
+     },
+     "in0_block_w": 1,
+     "out_subblock_h": 3,
+     "out_subblock_w": 1,
+     "out_block_h": 3,
+     "out_block_w": 3,
+     "per_core_M": 3,
+     "per_core_N": 3,
+     "transpose_mcast": false,
+     "fused_activation": null,
+     "fuse_batch": false,
+     "allowed_worker_cores": [
+      {
+       "start": {
+        "x": 0,
+        "y": 0
+       },
+       "end": {
+        "x": 10,
+        "y": 9
+       }
+      }
+     ]
+    },
+    "source": "P-5 auto-selected config (copied from data, not a proposal): port/profile/t4/report_S4/programs.csv program_id 38 program_hash 9248499247620903282 (frame fc2, 1x4x689x4096), column attributes"
+   }
+  },
+  "constructed": {
+   "class": "MatmulMultiCoreReuseMultiCastProgramConfig",
+   "fields_readback": {
+    "compute_with_storage_grid_size": {
+     "x": 11,
+     "y": 10
+    },
+    "in0_block_w": 1,
+    "out_subblock_h": 3,
+    "out_subblock_w": 1,
+    "out_block_h": 3,
+    "out_block_w": 3,
+    "per_core_M": 3,
+    "per_core_N": 3,
+    "transpose_mcast": false,
+    "fused_activation": null,
+    "fuse_batch": false,
+    "allowed_worker_cores": [
+     {
+      "start": {
+       "x": 0,
+       "y": 0
+      },
+      "end": {
+       "x": 10,
+       "y": 9
+      }
+     }
+    ]
+   },
+   "repr": "MatmulMultiCoreReuseMultiCastProgramConfig(compute_with_storage_grid_size=11-10,in0_block_w=1,out_subblock_h=3,out_subblock_w=1,out_block_h=3,out_block_w=3,per_core_M=3,per_core_N=3,transpose_mcast=0,fused_activation=std::nullopt,fuse_batch=0,allowed_worker_cores={[0-0 - 10-9]})",
+   "to_json": "{\"allowed_worker_cores\":[{\"end\":{\"x\":10,\"y\":9},\"start\":{\"x\":0,\"y\":0}}],\"compute_with_storage_grid_size\":{\"x\":11,\"y\":10},\"fuse_batch\":false,\"fused_activation\":null,\"in0_block_w\":1,\"out_block_h\":3,\"out_block_w\":3,\"out_subblock_h\":3,\"out_subblock_w\":1,\"per_core_M\":3,\"per_core_N\":3,\"transpose_mcast\":false}"
+  },
+  "used": {
+   "class": "MatmulMultiCoreReuseMultiCastProgramConfig",
+   "fields": {
+    "compute_with_storage_grid_size": {
+     "x": 11,
+     "y": 10
+    },
+    "in0_block_w": 1,
+    "out_subblock_h": 3,
+    "out_subblock_w": 1,
+    "out_block_h": 3,
+    "out_block_w": 3,
+    "per_core_M": 3,
+    "per_core_N": 3,
+    "transpose_mcast": false,
+    "fused_activation": null,
+    "fuse_batch": false,
+    "allowed_worker_cores": [
+     {
+      "start": {
+       "x": 0,
+       "y": 0
+      },
+      "end": {
+       "x": 10,
+       "y": 9
+      }
+     }
+    ]
+   }
+  },
+  "how_obtained": "identified by program-cache identity",
+  "how_obtained_note": "identified, not extracted: after the auto call, a call with the config of port/device/op_bench_configs/p5_auto_1x4x689.json (sha256 efaea7d3a7c47ba7ce4a6dbaaaaec5ea1c8a264d1a42b45fb4d9a68448f93bfe) added no program-cache entry, so both ran one cached program; the values are that file's (P-5's dump), not read from the device",
+  "cache_entries": {
+   "before": 0,
+   "after_call_A": 1,
+   "after_call_B": 1,
+   "after_timed_loop": 1
+  },
+  "auto_equals_config": true
+ },
+ "tensors": {
+  "input": {
+   "shape": [
+    4,
+    689,
+    4096
+   ],
+   "padded_shape": [
+    4,
+    704,
+    4096
+   ],
+   "dtype": "DataType.BFLOAT16",
+   "layout": "Layout.TILE",
+   "memory_config": "MemoryConfig(memory_layout=TensorMemoryLayout::INTERLEAVED,buffer_type=BufferType::DRAM,shard_spec=std::nullopt,nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0,per_core_allocation=0)"
+  },
+  "weight": {
+   "shape": [
+    4096,
+    1024
+   ],
+   "padded_shape": [
+    4096,
+    1024
+   ],
+   "dtype": "DataType.BFLOAT16",
+   "layout": "Layout.TILE",
+   "memory_config": "MemoryConfig(memory_layout=TensorMemoryLayout::INTERLEAVED,buffer_type=BufferType::DRAM,shard_spec=std::nullopt,nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0,per_core_allocation=0)"
+  },
+  "bias": {
+   "shape": [
+    1,
+    1,
+    1024
+   ],
+   "padded_shape": [
+    1,
+    32,
+    1024
+   ],
+   "dtype": "DataType.BFLOAT16",
+   "layout": "Layout.TILE",
+   "memory_config": "MemoryConfig(memory_layout=TensorMemoryLayout::INTERLEAVED,buffer_type=BufferType::DRAM,shard_spec=std::nullopt,nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0,per_core_allocation=0)"
+  },
+  "output": {
+   "shape": [
+    4,
+    689,
+    1024
+   ],
+   "padded_shape": [
+    4,
+    704,
+    1024
+   ],
+   "dtype": "DataType.FLOAT32",
+   "layout": "Layout.TILE",
+   "memory_config": "MemoryConfig(memory_layout=TensorMemoryLayout::INTERLEAVED,buffer_type=BufferType::DRAM,shard_spec=std::nullopt,nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0,per_core_allocation=0)"
+  }
+ },
+ "warm": {
+  "calls": [
+   "A:auto",
+   "B:explicit",
+   "warm:auto",
+   "warm:auto"
+  ],
+  "untimed_ms": [
+   6.6038,
+   0.577,
+   0.5792,
+   0.5786
+  ],
+  "first_call_s": 0.007
+ },
+ "times_ms": [
+  0.5966,
+  0.6204,
+  0.619,
+  0.6204,
+  0.6024,
+  0.6133,
+  0.638,
+  0.612,
+  0.5985,
+  0.6136,
+  0.6097,
+  0.6209,
+  0.6092,
+  0.6065,
+  0.6131,
+  0.5893,
+  0.6075,
+  0.6091,
+  0.6104,
+  0.6123,
+  0.61,
+  0.6229,
+  0.6199,
+  0.6164,
+  0.611,
+  0.6165,
+  0.6624,
+  0.6172,
+  0.6133,
+  0.6238,
+  0.61,
+  0.6419,
+  0.6136,
+  0.6238,
+  0.6374,
+  0.6324,
+  0.689,
+  0.6483,
+  0.6388,
+  0.6452,
+  0.6428,
+  0.6421,
+  0.6366,
+  0.6366,
+  0.6391,
+  0.6455,
+  0.6398,
+  0.6932,
+  0.6467,
+  0.6489,
+  0.6513,
+  0.6926,
+  0.6394,
+  0.6586,
+  0.6482,
+  0.6465,
+  0.6385,
+  0.6424,
+  0.6423,
+  0.6396,
+  0.6516,
+  0.6424,
+  0.6965,
+  0.6518,
+  0.6448,
+  0.6419,
+  0.7023,
+  0.6387,
+  0.6478,
+  0.6449,
+  0.6974,
+  0.6425,
+  0.6538,
+  0.6403,
+  0.6357,
+  0.6581,
+  0.6445,
+  0.6465,
+  0.6505,
+  0.646,
+  0.6474,
+  0.7047,
+  0.6447,
+  0.6453,
+  0.6452,
+  0.6941,
+  0.6483,
+  0.6544,
+  0.6496,
+  0.7125,
+  0.6452,
+  0.6455,
+  0.655,
+  0.6994,
+  0.6504,
+  0.653,
+  0.6444,
+  0.7103,
+  0.648,
+  0.6471,
+  0.6412,
+  0.6457,
+  0.6503,
+  0.6505,
+  0.6506,
+  0.6547,
+  0.6485,
+  0.6476,
+  0.6689,
+  0.6539,
+  0.6488,
+  0.7197,
+  0.6575,
+  0.6496,
+  0.6483,
+  0.6493,
+  0.6519,
+  0.6537,
+  0.655,
+  0.6474,
+  0.6566,
+  0.6488,
+  0.6605,
+  0.647,
+  0.6522,
+  0.6496,
+  0.6545,
+  0.6474,
+  0.6465,
+  0.6532,
+  0.6501,
+  0.6524,
+  0.6482,
+  0.6557,
+  0.6523,
+  0.6459,
+  0.6514,
+  0.6503,
+  0.6484,
+  0.6546,
+  0.6508,
+  0.6454,
+  0.6604,
+  0.6474,
+  0.6466,
+  0.6457,
+  0.6562,
+  0.6518,
+  0.6475,
+  0.6541,
+  0.6534,
+  0.6524,
+  0.6522,
+  0.6648,
+  0.6525,
+  0.6564,
+  0.6474,
+  0.6544,
+  0.6534,
+  0.6557,
+  0.6474,
+  0.6503,
+  0.6491,
+  0.649,
+  0.6609,
+  0.6633,
+  0.652,
+  0.6474,
+  0.7124,
+  0.6515,
+  0.6482,
+  0.6454,
+  0.7189,
+  0.6514,
+  0.6407,
+  0.6559,
+  0.6927,
+  0.6586,
+  0.6464,
+  0.6524,
+  0.7,
+  0.655,
+  0.6448,
+  0.6619,
+  0.7107,
+  0.6488,
+  0.6476,
+  0.6457,
+  0.7208,
+  0.648,
+  0.6465,
+  0.6449,
+  0.7001,
+  0.6517,
+  0.6462,
+  0.6531,
+  0.7138,
+  0.6473,
+  0.6455,
+  0.6544
+ ],
+ "host_return_ms": [
+  0.0854,
+  0.1167,
+  0.1051,
+  0.103,
+  0.0948,
+  0.0939,
+  0.0968,
+  0.0944,
+  0.0942,
+  0.1003,
+  0.0963,
+  0.1052,
+  0.096,
+  0.0985,
+  0.1022,
+  0.0747,
+  0.0999,
+  0.0987,
+  0.0982,
+  0.102,
+  0.0955,
+  0.101,
+  0.1124,
+  0.1068,
+  0.104,
+  0.1074,
+  0.1557,
+  0.1034,
+  0.1115,
+  0.1112,
+  0.1001,
+  0.1136,
+  0.1069,
+  0.1032,
+  0.1284,
+  0.1412,
+  0.2043,
+  0.14,
+  0.1466,
+  0.1381,
+  0.1891,
+  0.1402,
+  0.1415,
+  0.1375,
+  0.1302,
+  0.1532,
+  0.1379,
+  0.1972,
+  0.1395,
+  0.1508,
+  0.1479,
+  0.2072,
+  0.1336,
+  0.1382,
+  0.1456,
+  0.131,
+  0.14,
+  0.1397,
+  0.1461,
+  0.1299,
+  0.1407,
+  0.142,
+  0.1968,
+  0.1334,
+  0.1397,
+  0.1509,
+  0.1972,
+  0.1405,
+  0.1429,
+  0.1385,
+  0.1878,
+  0.1353,
+  0.1549,
+  0.1463,
+  0.1909,
+  0.1418,
+  0.145,
+  0.1513,
+  0.1468,
+  0.1476,
+  0.1582,
+  0.2032,
+  0.1355,
+  0.1416,
+  0.1348,
+  0.1994,
+  0.1407,
+  0.1423,
+  0.1518,
+  0.2066,
+  0.1331,
+  0.1427,
+  0.1437,
+  0.1903,
+  0.137,
+  0.1421,
+  0.1448,
+  0.2063,
+  0.1294,
+  0.1429,
+  0.1554,
+  0.1974,
+  0.1428,
+  0.1519,
+  0.1531,
+  0.2065,
+  0.1513,
+  0.1529,
+  0.1656,
+  0.2033,
+  0.1555,
+  0.1449,
+  0.1483,
+  0.2023,
+  0.1494,
+  0.1567,
+  0.1559,
+  0.1975,
+  0.1527,
+  0.1594,
+  0.1546,
+  0.2014,
+  0.1842,
+  0.1508,
+  0.1557,
+  0.2129,
+  0.1603,
+  0.1595,
+  0.1476,
+  0.2023,
+  0.1697,
+  0.1553,
+  0.1574,
+  0.1524,
+  0.1567,
+  0.1493,
+  0.1526,
+  0.212,
+  0.1595,
+  0.1538,
+  0.1573,
+  0.1444,
+  0.1486,
+  0.1579,
+  0.1616,
+  0.1433,
+  0.1546,
+  0.1514,
+  0.1604,
+  0.1502,
+  0.1534,
+  0.1553,
+  0.1657,
+  0.1549,
+  0.1575,
+  0.1612,
+  0.1465,
+  0.2093,
+  0.1666,
+  0.1526,
+  0.141,
+  0.1531,
+  0.1556,
+  0.1583,
+  0.1601,
+  0.1618,
+  0.1656,
+  0.1457,
+  0.2088,
+  0.1433,
+  0.1513,
+  0.146,
+  0.2096,
+  0.148,
+  0.1426,
+  0.1614,
+  0.2086,
+  0.1529,
+  0.1585,
+  0.1606,
+  0.2084,
+  0.1534,
+  0.1583,
+  0.1536,
+  0.2107,
+  0.1454,
+  0.1439,
+  0.1489,
+  0.2089,
+  0.1524,
+  0.1464,
+  0.1526,
+  0.2011,
+  0.1372,
+  0.1464,
+  0.1628,
+  0.2198,
+  0.1368,
+  0.1503,
+  0.1544
+ ],
+ "device": {
+  "arch": "Arch.BLACKHOLE",
+  "grid": [
+   11,
+   10
+  ],
+  "l1_small_size": 65536,
+  "trace_region_size": 1610612736
+ },
+ "loadavg_before_timing": [
+  0.17,
+  0.29,
+  0.17
+ ],
+ "gpu_compute_apps_before_timing": [],
+ "timing_valid": true,
+ "min_ms": 0.5893,
+ "median_ms": 0.6481,
+ "host_return_median_ms": 0.1491,
+ "checks": [
+  {
+   "name": "tensor.input",
+   "value": {
+    "shape": [
+     4,
+     689,
+     4096
+    ],
+    "padded_shape": [
+     4,
+     704,
+     4096
+    ],
+    "dtype": "DataType.BFLOAT16",
+    "layout": "Layout.TILE",
+    "memory_config": "MemoryConfig(memory_layout=TensorMemoryLayout::INTERLEAVED,buffer_type=BufferType::DRAM,shard_spec=std::nullopt,nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0,per_core_allocation=0)"
+   },
+   "threshold": {
+    "shape": [
+     4,
+     689,
+     4096
+    ],
+    "padded_shape": [
+     4,
+     704,
+     4096
+    ],
+    "dtype": "DataType.BFLOAT16",
+    "layout": "Layout.TILE",
+    "memory_config": "MemoryConfig(memory_layout=TensorMemoryLayout::INTERLEAVED,buffer_type=BufferType::DRAM,shard_spec=std::nullopt,nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0,per_core_allocation=0)"
+   },
+   "ok": true,
+   "reason": null
+  },
+  {
+   "name": "tensor.weight",
+   "value": {
+    "shape": [
+     4096,
+     1024
+    ],
+    "padded_shape": [
+     4096,
+     1024
+    ],
+    "dtype": "DataType.BFLOAT16",
+    "layout": "Layout.TILE",
+    "memory_config": "MemoryConfig(memory_layout=TensorMemoryLayout::INTERLEAVED,buffer_type=BufferType::DRAM,shard_spec=std::nullopt,nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0,per_core_allocation=0)"
+   },
+   "threshold": {
+    "shape": [
+     4096,
+     1024
+    ],
+    "padded_shape": [
+     4096,
+     1024
+    ],
+    "dtype": "DataType.BFLOAT16",
+    "layout": "Layout.TILE",
+    "memory_config": "MemoryConfig(memory_layout=TensorMemoryLayout::INTERLEAVED,buffer_type=BufferType::DRAM,shard_spec=std::nullopt,nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0,per_core_allocation=0)"
+   },
+   "ok": true,
+   "reason": null
+  },
+  {
+   "name": "tensor.bias",
+   "value": {
+    "shape": [
+     1,
+     1,
+     1024
+    ],
+    "padded_shape": [
+     1,
+     32,
+     1024
+    ],
+    "dtype": "DataType.BFLOAT16",
+    "layout": "Layout.TILE",
+    "memory_config": "MemoryConfig(memory_layout=TensorMemoryLayout::INTERLEAVED,buffer_type=BufferType::DRAM,shard_spec=std::nullopt,nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0,per_core_allocation=0)"
+   },
+   "threshold": {
+    "shape": [
+     1,
+     1,
+     1024
+    ],
+    "padded_shape": [
+     1,
+     32,
+     1024
+    ],
+    "dtype": "DataType.BFLOAT16",
+    "layout": "Layout.TILE",
+    "memory_config": "MemoryConfig(memory_layout=TensorMemoryLayout::INTERLEAVED,buffer_type=BufferType::DRAM,shard_spec=std::nullopt,nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0,per_core_allocation=0)"
+   },
+   "ok": true,
+   "reason": null
+  },
+  {
+   "name": "tensor.output",
+   "value": {
+    "shape": [
+     4,
+     689,
+     1024
+    ],
+    "padded_shape": [
+     4,
+     704,
+     1024
+    ],
+    "dtype": "DataType.FLOAT32",
+    "layout": "Layout.TILE",
+    "memory_config": "MemoryConfig(memory_layout=TensorMemoryLayout::INTERLEAVED,buffer_type=BufferType::DRAM,shard_spec=std::nullopt,nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0,per_core_allocation=0)"
+   },
+   "threshold": {
+    "shape": [
+     4,
+     689,
+     1024
+    ],
+    "padded_shape": [
+     4,
+     704,
+     1024
+    ],
+    "dtype": "DataType.FLOAT32",
+    "layout": "Layout.TILE",
+    "memory_config": "MemoryConfig(memory_layout=TensorMemoryLayout::INTERLEAVED,buffer_type=BufferType::DRAM,shard_spec=std::nullopt,nd_shard_spec=std::nullopt,created_with_nd_shard_spec=0,per_core_allocation=0)"
+   },
+   "ok": true,
+   "reason": null
+  },
+  {
+   "name": "program_cache.call_A_added_entry",
+   "value": 1,
+   "threshold": ">= 1",
+   "ok": true,
+   "reason": null
+  },
+  {
+   "name": "program_cache.no_compile_in_timed_loop",
+   "value": 0,
+   "threshold": 0,
+   "ok": true,
+   "reason": null
+  },
+  {
+   "name": "program_config.identified",
+   "value": true,
+   "threshold": true,
+   "ok": true,
+   "reason": null
+  }
+ ],
+ "fail_reasons": [],
+ "status": "pass",
+ "accuracy": {
+  "output_from": "last timed call",
+  "primary": "ref_bf16_operands",
+  "ref_bf16_operands": {
+   "what": "torch fp32 matmul of the bf16-rounded operands (the values on the device)",
+   "pcc64": 0.9999999062975692,
+   "max_abs_err": 0.005511760711669922
+  },
+  "ref_fp32_originals": {
+   "what": "torch fp32 matmul of the fp32 originals (bf16 input rounding included)",
+   "pcc64": 0.9999971516272479,
+   "max_abs_err": 0.012998223304748535
+  }
+ }
+}

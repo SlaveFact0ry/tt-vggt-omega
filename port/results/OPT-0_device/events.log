@@ -16,3 +16,39 @@
 2026-12-11 15:10:09 [opt0_after1] program pid 243130 (group 243130), limit 900s: port/device/e2e_driver.py --kind synthetic,real --S 1,4 --impl-sha256 848c7e9a78d79fbd
 2026-12-11 15:10:47 [opt0_after1] program exit rc=0 after 38s (log ~/tt-vggt-omega/port/results/OPT-0_device/opt0_after1.log)
 2026-12-11 15:10:47 [opt0_after1] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 3 of 6 file(s) rewritten
+2026-12-11 19:08:45 [opt0_b1_1x4x689_auto] lock taken: owner=coordinator pid=282789 start=2026-12-11T19:08:45+09:00 cmd=port/device/op_bench.py --shape 1x4x689
+2026-12-11 19:08:46 [opt0_b1_1x4x689_auto] snapshot files stored with the identifier fields redacted (ttsmi.json: 7 field(s) redacted ttsmi.err: 0 field(s) redacted check.txt: 0 field(s) redacted)
+2026-12-11 19:08:46 [opt0_b1_1x4x689_auto] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=45.4 aiclk= 800 power= 19.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-11 19:08:46 [opt0_b1_1x4x689_auto] program pid 282854 (group 282854), limit 300s: port/device/op_bench.py --shape 1x4x689
+2026-12-11 19:08:50 [opt0_b1_1x4x689_auto] program exit rc=0 after 4s (log ~/tt-vggt-omega/port/results/OPT-0_device/opt0_b1_1x4x689_auto.log)
+2026-12-11 19:08:50 [opt0_b1_1x4x689_auto] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 3 of 6 file(s) rewritten
+2026-12-11 19:08:50 [opt0_b2_1x1x2756_auto] lock taken: owner=coordinator pid=283041 start=2026-12-11T19:08:50+09:00 cmd=port/device/op_bench.py --shape 1x1x2756
+2026-12-11 19:08:50 [opt0_b2_1x1x2756_auto] snapshot files stored with the identifier fields redacted (ttsmi.json: 7 field(s) redacted ttsmi.err: 0 field(s) redacted check.txt: 0 field(s) redacted)
+2026-12-11 19:08:50 [opt0_b2_1x1x2756_auto] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=45.8 aiclk= 800 power= 19.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-11 19:08:50 [opt0_b2_1x1x2756_auto] program pid 283092 (group 283092), limit 300s: port/device/op_bench.py --shape 1x1x2756
+2026-12-11 19:08:54 [opt0_b2_1x1x2756_auto] program exit rc=0 after 4s (log ~/tt-vggt-omega/port/results/OPT-0_device/opt0_b2_1x1x2756_auto.log)
+2026-12-11 19:08:54 [opt0_b2_1x1x2756_auto] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 3 of 8 file(s) rewritten
+2026-12-11 19:08:54 [opt0_b3_1x1x689_auto] lock taken: owner=coordinator pid=283266 start=2026-12-11T19:08:54+09:00 cmd=port/device/op_bench.py --shape 1x1x689
+2026-12-11 19:08:55 [opt0_b3_1x1x689_auto] snapshot files stored with the identifier fields redacted (ttsmi.json: 7 field(s) redacted ttsmi.err: 0 field(s) redacted check.txt: 0 field(s) redacted)
+2026-12-11 19:08:55 [opt0_b3_1x1x689_auto] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=46.6 aiclk= 800 power= 19.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-11 19:08:55 [opt0_b3_1x1x689_auto] program pid 283317 (group 283317), limit 300s: port/device/op_bench.py --shape 1x1x689
+2026-12-11 19:08:59 [opt0_b3_1x1x689_auto] program exit rc=0 after 4s (log ~/tt-vggt-omega/port/results/OPT-0_device/opt0_b3_1x1x689_auto.log)
+2026-12-11 19:08:59 [opt0_b3_1x1x689_auto] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 3 of 8 file(s) rewritten
+2026-12-11 19:08:59 [opt0_b4_1x4x689_cfg] lock taken: owner=coordinator pid=283461 start=2026-12-11T19:08:59+09:00 cmd=port/device/op_bench.py --shape 1x4x689 --config port/device/op_bench_configs/p5_auto_1x4x689.json
+2026-12-11 19:08:59 [opt0_b4_1x4x689_cfg] snapshot files stored with the identifier fields redacted (ttsmi.json: 7 field(s) redacted ttsmi.err: 0 field(s) redacted check.txt: 0 field(s) redacted)
+2026-12-11 19:08:59 [opt0_b4_1x4x689_cfg] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=46.7 aiclk= 800 power= 20.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-11 19:08:59 [opt0_b4_1x4x689_cfg] program pid 283514 (group 283514), limit 300s: port/device/op_bench.py --shape 1x4x689 --config port/device/op_bench_configs/p5_auto_1x4x689.json
+2026-12-11 19:09:03 [opt0_b4_1x4x689_cfg] program exit rc=0 after 4s (log ~/tt-vggt-omega/port/results/OPT-0_device/opt0_b4_1x4x689_cfg.log)
+2026-12-11 19:09:03 [opt0_b4_1x4x689_cfg] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 3 of 8 file(s) rewritten
+2026-12-11 19:09:03 [opt0_b5_1x1x2756_cfg] lock taken: owner=coordinator pid=283664 start=2026-12-11T19:09:03+09:00 cmd=port/device/op_bench.py --shape 1x1x2756 --config port/device/op_bench_configs/p5_auto_1x1x2756.json
+2026-12-11 19:09:04 [opt0_b5_1x1x2756_cfg] snapshot files stored with the identifier fields redacted (ttsmi.json: 7 field(s) redacted ttsmi.err: 0 field(s) redacted check.txt: 0 field(s) redacted)
+2026-12-11 19:09:04 [opt0_b5_1x1x2756_cfg] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=47.2 aiclk= 800 power= 20.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-11 19:09:04 [opt0_b5_1x1x2756_cfg] program pid 283716 (group 283716), limit 300s: port/device/op_bench.py --shape 1x1x2756 --config port/device/op_bench_configs/p5_auto_1x1x2756.json
+2026-12-11 19:09:08 [opt0_b5_1x1x2756_cfg] program exit rc=0 after 4s (log ~/tt-vggt-omega/port/results/OPT-0_device/opt0_b5_1x1x2756_cfg.log)
+2026-12-11 19:09:08 [opt0_b5_1x1x2756_cfg] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 3 of 8 file(s) rewritten
+2026-12-11 19:09:08 [opt0_b6_1x1x689_cfg] lock taken: owner=coordinator pid=283892 start=2026-12-11T19:09:08+09:00 cmd=port/device/op_bench.py --shape 1x1x689 --config port/device/op_bench_configs/p5_auto_1x1x689.json
+2026-12-11 19:09:08 [opt0_b6_1x1x689_cfg] snapshot files stored with the identifier fields redacted (ttsmi.json: 7 field(s) redacted ttsmi.err: 0 field(s) redacted check.txt: 0 field(s) redacted)
+2026-12-11 19:09:08 [opt0_b6_1x1x689_cfg] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=47.3 aiclk= 800 power= 20.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-11 19:09:08 [opt0_b6_1x1x689_cfg] program pid 283943 (group 283943), limit 300s: port/device/op_bench.py --shape 1x1x689 --config port/device/op_bench_configs/p5_auto_1x1x689.json
+2026-12-11 19:09:12 [opt0_b6_1x1x689_cfg] program exit rc=0 after 4s (log ~/tt-vggt-omega/port/results/OPT-0_device/opt0_b6_1x1x689_cfg.log)
+2026-12-11 19:09:12 [opt0_b6_1x1x689_cfg] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 3 of 8 file(s) rewritten
