@@ -1,0 +1,76 @@
+[spg +0.0] step g3, compute kernel repo: ~/tt-vggt-omega/models/demos/vggt_omega/tt/kernels/eltwise_sfpu.cpp
+[p23] pid 320144 prctl(PR_SET_PTRACER_ANY) -> 0
+[spg +0.7] phase import begin
+2026-12-11 21:57:05.948 | DEBUG    | ttnn:<module>:78 - Initial ttnn.CONFIG:
+Config{cache_path=~/.cache/ttnn,model_cache_path=~/.cache/ttnn/models,tmp_dir=/tmp/ttnn,enable_model_cache=false,enable_fast_runtime_mode=true,validate_program_args=false,throw_exception_on_fallback=false,enable_logging=false,enable_graph_report=false,enable_graph_python_stack_traces=false,enable_detailed_buffer_report=false,enable_detailed_tensor_report=false,enable_comparison_mode=false,comparison_mode_should_raise_exception=false,comparison_mode_pcc=0.9999,root_report_path=generated/ttnn/reports,report_name=std::nullopt,std::nullopt}
+[spg +2.1] phase import end 1.34
+[spg +2.1] phase open_device begin
+[spg +2.1] -> open_device
+2026-12-11 21:57:06.091 | info     |          Device | Opening user mode device driver (tt_cluster.cpp:227)
+2026-12-11 21:57:06.091 | info     |             UMD | Cluster constructor started. (cluster.cpp:389)
+2026-12-11 21:57:06.092 | info     |             UMD | Creating TopologyDiscovery for architecture: blackhole (topology_discovery.cpp:96)
+2026-12-11 21:57:06.092 | info     |             UMD | Starting topology discovery. (topology_discovery.cpp:115)
+2026-12-11 21:57:06.095 | info     |             UMD | Established firmware bundle version: 19.11.0 (topology_discovery.cpp:575)
+2026-12-11 21:57:06.095 | info     |             UMD | Completed topology discovery. (topology_discovery.cpp:119)
+2026-12-11 21:57:06.110 | info     |             UMD | Opening local chip ids/PCIe ids: {0}/[0] and remote chip ids {} (cluster.cpp:173)
+2026-12-11 21:57:06.110 | info     |             UMD | IOMMU: disabled (cluster.cpp:147)
+2026-12-11 21:57:06.110 | info     |             UMD | KMD version: 2.9.0 (cluster.cpp:150)
+2026-12-11 21:57:06.110 | info     |             UMD | Cluster constructor completed. (cluster.cpp:648)
+2026-12-11 21:57:06.110 | info     |             UMD | Starting devices in cluster (cluster.cpp:1188)
+2026-12-11 21:57:06.112 | info     |             UMD | Starting devices in cluster completed. (cluster.cpp:1196)
+2026-12-11 21:57:06.244 | info     |     Distributed | Using auto discovery to generate mesh graph. (metal_env.cpp:424)
+2026-12-11 21:57:06.244 | info     |     Distributed | Constructing control plane using auto-discovery (no mesh graph descriptor). (metal_env.cpp:486)
+2026-12-11 21:57:06.244 | warning  |          Always | Unknown motherboard 'X570 AORUS PRO' for chip_id=0 (bus_id=0x8) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:119)
+2026-12-11 21:57:06.245 | info     |          Fabric | Logical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {0:1} (topology_mapper_utils.cpp:3341)
+2026-12-11 21:57:06.245 | info     |          Fabric | Physical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {0:1} (topology_mapper_utils.cpp:3349)
+[spg +2.3] phase open_device end 0.24
+[spg +2.3] device {'arch': 'Arch.BLACKHOLE', 'grid': [11, 10], 'l1_small_size': 65536, 'trace_region_size': 1610612736}
+[spg +2.3] phase step_g3 begin
+[spg +2.3] sub-step A begin
+[spg +2.3] -> from_torch X1 [1, 64, 32, 32] to the device
+[spg +2.3] -> allocate_tensor_on_device OA [1, 64, 32, 32]
+[spg +2.3] -> synchronize_device (before generic_op A)
+[spg +2.3] -> generic_op A
+[spg +2.3] -> synchronize_device (after generic_op A)
+[spg +2.3] generic_op A: 3.943 ms, cache entries 0 -> 1
+[spg +2.3] -> to_torch A output
+[spg +2.3] sub-step A end: pass 
+[spg +2.3] sub-step B begin
+[spg +2.3] -> allocate_tensor_on_device OB [1, 64, 32, 32]
+[spg +2.3] -> synchronize_device (before generic_op B)
+[spg +2.3] -> generic_op B
+[spg +2.3] -> synchronize_device (after generic_op B)
+[spg +2.3] generic_op B: 0.108 ms, cache entries 1 -> 1
+[spg +2.3] -> to_torch B output
+[spg +2.3] sub-step B end: pass 
+[spg +2.3] sub-step C begin
+[spg +2.3] -> from_torch X2 [1, 64, 32, 32] to the device
+[spg +2.3] -> allocate_tensor_on_device OC [1, 64, 32, 32]
+[spg +2.3] -> synchronize_device (before generic_op C)
+[spg +2.3] -> generic_op C
+[spg +2.3] -> synchronize_device (after generic_op C)
+[spg +2.3] generic_op C: 0.114 ms, cache entries 1 -> 1
+[spg +2.3] -> to_torch C output
+[spg +2.3] sub-step C end: pass 
+[spg +2.3] -> deallocate OC
+[spg +2.3] -> deallocate X2
+[spg +2.3] -> deallocate OB
+[spg +2.3] -> deallocate OA
+[spg +2.3] -> deallocate X1
+[spg +2.3] phase step_g3 end 0.03
+[spg +2.3] phase close_device begin
+[spg +2.3] -> close_device
+[spg +2.3] phase close_device end 0.00
+[spg +2.3] device closed
+[spg +2.3] wrote ~/tt-vggt-omega/port/results/SPIKE-G_device/spikeg_g3.json
+[spg +2.3] summary g3 A: pass pass=True pcc64=0.9999719684628761 max_abs_err=0.011289669125668755 
+[spg +2.3] summary g3 B: pass pass=True pcc64=0.9999719684628761 max_abs_err=0.011289669125668755 
+[spg +2.3] summary g3 C: pass pass=True pcc64=0.999971821408498 max_abs_err=0.011289669125668755 
+[spg +2.3] exit 0 (pass True, failed_at None)
+2026-12-11 21:57:06.684 | info     |    BuildKernels | JIT cache stats: 11/11 hits (100.0%) [11 cached, 0 build-once dedup, 0 merged artifacts, 0 merged genfiles] (build_cache_telemetry.cpp:207)
+2026-12-11 21:57:06.684 | info     |    BuildKernels | JIT telemetry: 3 registered TelemetryTokens (build_cache_telemetry.cpp:230)
+2026-12-11 21:57:06.687 | info     |          Device | Closing user mode device drivers (tt_cluster.cpp:547)
+2026-12-11 21:57:06.687 | info     |             UMD | Closing devices in cluster (cluster.cpp:1201)
+2026-12-11 21:57:06.883 | info     |             UMD | Closing devices in cluster completed. (cluster.cpp:1210)
+2026-12-11 21:57:06.883 | info     |             UMD | Cluster destructor started. (cluster.cpp:916)
+2026-12-11 21:57:06.883 | info     |             UMD | Cluster destructor completed. (cluster.cpp:919)

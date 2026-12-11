@@ -1,0 +1,504 @@
+{
+ "schema": "spike-g/1",
+ "argv": [
+  "~/tt-vggt-omega/port/spike/generic/spike_generic.py",
+  "--step",
+  "g4"
+ ],
+ "start": "2026-12-11T21:57:25+0900",
+ "end": "2026-12-11T21:57:28+0900",
+ "exit_code": 0,
+ "interrupted": false,
+ "pass": true,
+ "failed_at": null,
+ "git": {
+  "head": "5c2bbcf0e3308ee7f17007d8a03345f8cf914f15",
+  "dirty_tracked": [
+   " M port/results/PUB-2.md"
+  ]
+ },
+ "env": {
+  "BOARD_LOCK_PID": "320384",
+  "BOARD_LOGS": "~/tt-vggt-omega/port/results/SPIKE-G_device",
+  "BOARD_RUN_NAME": "spikeg_g4",
+  "TT_DEVICE_ID": "0",
+  "TT_METAL_HOME": "~/tt-metal",
+  "TT_METAL_RUNTIME_ROOT": "~/tt-metal",
+  "TT_WEIGHTS_REVISION": "860abec7937da0a4c03c41d3c269c366e82abdf9"
+ },
+ "step": "g4",
+ "pcc_min": 0.9999,
+ "pcc_min_note": "this driver's own pass threshold for the spike (not a project line)",
+ "kernel": {
+  "choice": "repo",
+  "compute_source_passed": "~/tt-vggt-omega/models/demos/vggt_omega/tt/kernels/eltwise_sfpu.cpp",
+  "source_type": "FILE_PATH",
+  "root_env": "TT_METAL_RUNTIME_ROOT",
+  "tree": {
+   "path": "~/tt-metal/tests/tt_metal/tt_metal/test_kernels/compute/eltwise_sfpu.cpp",
+   "sha256": "94e54c0d6f232d5a26f395a1700ce2dfa419fd626e40698ad0a78076268fab0a"
+  },
+  "repo": {
+   "path": "models/demos/vggt_omega/tt/kernels/eltwise_sfpu.cpp",
+   "sha256": "94e54c0d6f232d5a26f395a1700ce2dfa419fd626e40698ad0a78076268fab0a"
+  },
+  "identical": true,
+  "reader": "ttnn/cpp/ttnn/operations/eltwise/unary/device/kernels/dataflow/reader_unary_interleaved_start_id.cpp",
+  "writer": "ttnn/cpp/ttnn/operations/eltwise/unary/device/kernels/dataflow/writer_unary_interleaved_start_id.cpp"
+ },
+ "phases_s": {
+  "import": 1.343,
+  "open_device": 0.333,
+  "step_g4": 0.042,
+  "close_device": 0.001
+ },
+ "substeps": [
+  {
+   "name": "eager",
+   "inputs": {
+    "num_tiles": 64,
+    "shape": [
+     1,
+     64,
+     32,
+     32
+    ],
+    "graph": "z = ttnn.add(generic_exp(x), x)",
+    "data": "torch.rand(shape, generator=torch.Generator().manual_seed(seed)).to(torch.bfloat16)",
+    "compute_source": "~/tt-vggt-omega/models/demos/vggt_omega/tt/kernels/eltwise_sfpu.cpp",
+    "input": "D (seed 0), fresh tensors"
+   },
+   "results": {
+    "split": {
+     "num_cores": 64,
+     "core_grid": [
+      [
+       0,
+       0,
+       5,
+       9
+      ],
+      [
+       6,
+       0,
+       6,
+       3
+      ]
+     ],
+     "groups": [
+      {
+       "ranges": [
+        [
+         0,
+         0,
+         5,
+         9
+        ],
+        [
+         6,
+         0,
+         6,
+         3
+        ]
+       ],
+       "cores": 64,
+       "tiles_per_core": 1
+      }
+     ],
+     "tiles_assigned": 64
+    },
+    "descriptor_hash": "9088234211181990542",
+    "cache_entries_before": 0,
+    "cache_entries_after": 2,
+    "accuracy": {
+     "reference": "exp(D) + D of the bf16-rounded input, float64",
+     "pcc64": 0.9999780284732463,
+     "max_abs_err": 0.019102169125668755,
+     "finite": true
+    }
+   },
+   "checks": [
+    {
+     "name": "eager.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "eager.pcc64",
+     "value": 0.9999780284732463,
+     "threshold": 0.9999,
+     "ok": true,
+     "reason": null
+    }
+   ],
+   "fail_reasons": [],
+   "status": "pass",
+   "pass": true,
+   "error": null,
+   "traceback": null
+  },
+  {
+   "name": "warm_on_trace_tensors",
+   "inputs": {
+    "num_tiles": 64,
+    "shape": [
+     1,
+     64,
+     32,
+     32
+    ],
+    "graph": "z = ttnn.add(generic_exp(x), x)",
+    "data": "torch.rand(shape, generator=torch.Generator().manual_seed(seed)).to(torch.bfloat16)",
+    "compute_source": "~/tt-vggt-omega/models/demos/vggt_omega/tt/kernels/eltwise_sfpu.cpp",
+    "input": "the persistent trace input holding D",
+    "exp_output": "persistent, pre-allocated before the capture"
+   },
+   "results": {
+    "split": {
+     "num_cores": 64,
+     "core_grid": [
+      [
+       0,
+       0,
+       5,
+       9
+      ],
+      [
+       6,
+       0,
+       6,
+       3
+      ]
+     ],
+     "groups": [
+      {
+       "ranges": [
+        [
+         0,
+         0,
+         5,
+         9
+        ],
+        [
+         6,
+         0,
+         6,
+         3
+        ]
+       ],
+       "cores": 64,
+       "tiles_per_core": 1
+      }
+     ],
+     "tiles_assigned": 64
+    },
+    "descriptor_hash": "9088234211181990542",
+    "addresses": {
+     "trace_in": 5848704,
+     "trace_exp": 5865088
+    },
+    "cache_entries_before": 2,
+    "cache_entries_after": 2,
+    "vs_eager": {
+     "bit_equal": true,
+     "n_diff": 0,
+     "numel": 65536,
+     "max_abs_diff": 0.0
+    }
+   },
+   "checks": [],
+   "fail_reasons": [],
+   "status": "observation",
+   "pass": null,
+   "error": null,
+   "traceback": null
+  },
+  {
+   "name": "capture",
+   "inputs": {
+    "num_tiles": 64,
+    "shape": [
+     1,
+     64,
+     32,
+     32
+    ],
+    "graph": "z = ttnn.add(generic_exp(x), x)",
+    "data": "torch.rand(shape, generator=torch.Generator().manual_seed(seed)).to(torch.bfloat16)",
+    "compute_source": "~/tt-vggt-omega/models/demos/vggt_omega/tt/kernels/eltwise_sfpu.cpp",
+    "cq_id": 0
+   },
+   "results": {
+    "cache_entries_before": 2,
+    "cache_entries_after": 2,
+    "tid": "MeshTraceId(0)",
+    "addresses": {
+     "trace_in": 5848704,
+     "trace_exp": 5865088,
+     "trace_z": 5881472
+    },
+    "mark_corruptible": true
+   },
+   "checks": [],
+   "fail_reasons": [],
+   "status": "observation",
+   "pass": null,
+   "error": null,
+   "traceback": null
+  },
+  {
+   "name": "replay_0",
+   "inputs": {
+    "num_tiles": 64,
+    "shape": [
+     1,
+     64,
+     32,
+     32
+    ],
+    "graph": "z = ttnn.add(generic_exp(x), x)",
+    "data": "torch.rand(shape, generator=torch.Generator().manual_seed(seed)).to(torch.bfloat16)",
+    "compute_source": "~/tt-vggt-omega/models/demos/vggt_omega/tt/kernels/eltwise_sfpu.cpp",
+    "input": "D copied to the trace input"
+   },
+   "results": {
+    "timing": {
+     "upload_ms": 0.0848,
+     "replay_ms": 0.0531,
+     "dispatch_ms": 0.0069
+    },
+    "vs_eager": {
+     "bit_equal": true,
+     "n_diff": 0,
+     "numel": 65536,
+     "max_abs_diff": 0.0
+    }
+   },
+   "checks": [
+    {
+     "name": "replay_0.bit_equal_eager",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    }
+   ],
+   "fail_reasons": [],
+   "status": "pass",
+   "pass": true,
+   "error": null,
+   "traceback": null
+  },
+  {
+   "name": "replay_1",
+   "inputs": {
+    "num_tiles": 64,
+    "shape": [
+     1,
+     64,
+     32,
+     32
+    ],
+    "graph": "z = ttnn.add(generic_exp(x), x)",
+    "data": "torch.rand(shape, generator=torch.Generator().manual_seed(seed)).to(torch.bfloat16)",
+    "compute_source": "~/tt-vggt-omega/models/demos/vggt_omega/tt/kernels/eltwise_sfpu.cpp",
+    "input": "D copied to the trace input"
+   },
+   "results": {
+    "timing": {
+     "upload_ms": 0.0788,
+     "replay_ms": 0.0608,
+     "dispatch_ms": 0.0125
+    },
+    "vs_eager": {
+     "bit_equal": true,
+     "n_diff": 0,
+     "numel": 65536,
+     "max_abs_diff": 0.0
+    },
+    "vs_replay_0": {
+     "bit_equal": true,
+     "n_diff": 0,
+     "numel": 65536,
+     "max_abs_diff": 0.0
+    }
+   },
+   "checks": [
+    {
+     "name": "replay_1.bit_equal_eager",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "replay_1.bit_equal_replay_0",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    }
+   ],
+   "fail_reasons": [],
+   "status": "pass",
+   "pass": true,
+   "error": null,
+   "traceback": null
+  },
+  {
+   "name": "replay_2",
+   "inputs": {
+    "num_tiles": 64,
+    "shape": [
+     1,
+     64,
+     32,
+     32
+    ],
+    "graph": "z = ttnn.add(generic_exp(x), x)",
+    "data": "torch.rand(shape, generator=torch.Generator().manual_seed(seed)).to(torch.bfloat16)",
+    "compute_source": "~/tt-vggt-omega/models/demos/vggt_omega/tt/kernels/eltwise_sfpu.cpp",
+    "input": "D copied to the trace input"
+   },
+   "results": {
+    "timing": {
+     "upload_ms": 0.0869,
+     "replay_ms": 0.0547,
+     "dispatch_ms": 0.0057
+    },
+    "vs_eager": {
+     "bit_equal": true,
+     "n_diff": 0,
+     "numel": 65536,
+     "max_abs_diff": 0.0
+    },
+    "vs_replay_0": {
+     "bit_equal": true,
+     "n_diff": 0,
+     "numel": 65536,
+     "max_abs_diff": 0.0
+    }
+   },
+   "checks": [
+    {
+     "name": "replay_2.bit_equal_eager",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "replay_2.bit_equal_replay_0",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    }
+   ],
+   "fail_reasons": [],
+   "status": "pass",
+   "pass": true,
+   "error": null,
+   "traceback": null
+  },
+  {
+   "name": "replay_d2",
+   "inputs": {
+    "num_tiles": 64,
+    "shape": [
+     1,
+     64,
+     32,
+     32
+    ],
+    "graph": "z = ttnn.add(generic_exp(x), x)",
+    "data": "torch.rand(shape, generator=torch.Generator().manual_seed(seed)).to(torch.bfloat16)",
+    "compute_source": "~/tt-vggt-omega/models/demos/vggt_omega/tt/kernels/eltwise_sfpu.cpp",
+    "input": "D2 (seed 1) copied to the trace input"
+   },
+   "results": {
+    "timing": {
+     "upload_ms": 0.0836,
+     "replay_ms": 0.0501,
+     "dispatch_ms": 0.0057
+    },
+    "accuracy": {
+     "reference": "exp(D2) + D2 of the bf16-rounded input, float64",
+     "pcc64": 0.9999782194210076,
+     "max_abs_err": 0.019102169125668755,
+     "finite": true
+    },
+    "vs_eager": {
+     "bit_equal": false,
+     "n_diff": 65158,
+     "numel": 65536,
+     "max_abs_diff": 2.703125
+    }
+   },
+   "checks": [],
+   "fail_reasons": [],
+   "status": "observation",
+   "pass": null,
+   "error": null,
+   "traceback": null
+  },
+  {
+   "name": "release",
+   "inputs": {
+    "tid": "MeshTraceId(0)"
+   },
+   "results": {},
+   "checks": [],
+   "fail_reasons": [],
+   "status": "observation",
+   "pass": null,
+   "error": null,
+   "traceback": null
+  }
+ ],
+ "error": null,
+ "traceback": null,
+ "device": {
+  "arch": "Arch.BLACKHOLE",
+  "grid": [
+   11,
+   10
+  ],
+  "l1_small_size": 65536,
+  "trace_region_size": 1610612736
+ },
+ "verdict": {
+  "observations": {
+   "replay_d2_pcc64": 0.9999782194210076,
+   "replay_d2_bit_equal_eager": false
+  },
+  "checks": [
+   {
+    "name": "replay_0.pass",
+    "value": true,
+    "threshold": true,
+    "ok": true,
+    "reason": null
+   },
+   {
+    "name": "replay_1.pass",
+    "value": true,
+    "threshold": true,
+    "ok": true,
+    "reason": null
+   },
+   {
+    "name": "replay_2.pass",
+    "value": true,
+    "threshold": true,
+    "ok": true,
+    "reason": null
+   }
+  ],
+  "fail_reasons": [],
+  "status": "pass",
+  "pass": true
+ }
+}

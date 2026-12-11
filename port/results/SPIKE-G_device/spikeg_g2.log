@@ -1,0 +1,93 @@
+[spg +0.0] step g2, compute kernel repo: ~/tt-vggt-omega/models/demos/vggt_omega/tt/kernels/eltwise_sfpu.cpp
+[p23] pid 319808 prctl(PR_SET_PTRACER_ANY) -> 0
+[spg +0.7] phase import begin
+2026-12-11 21:56:59.507 | DEBUG    | ttnn:<module>:78 - Initial ttnn.CONFIG:
+Config{cache_path=~/.cache/ttnn,model_cache_path=~/.cache/ttnn/models,tmp_dir=/tmp/ttnn,enable_model_cache=false,enable_fast_runtime_mode=true,validate_program_args=false,throw_exception_on_fallback=false,enable_logging=false,enable_graph_report=false,enable_graph_python_stack_traces=false,enable_detailed_buffer_report=false,enable_detailed_tensor_report=false,enable_comparison_mode=false,comparison_mode_should_raise_exception=false,comparison_mode_pcc=0.9999,root_report_path=generated/ttnn/reports,report_name=std::nullopt,std::nullopt}
+[spg +2.1] phase import end 1.34
+[spg +2.1] phase open_device begin
+[spg +2.1] -> open_device
+2026-12-11 21:56:59.652 | info     |          Device | Opening user mode device driver (tt_cluster.cpp:227)
+2026-12-11 21:56:59.652 | info     |             UMD | Cluster constructor started. (cluster.cpp:389)
+2026-12-11 21:56:59.652 | info     |             UMD | Creating TopologyDiscovery for architecture: blackhole (topology_discovery.cpp:96)
+2026-12-11 21:56:59.652 | info     |             UMD | Starting topology discovery. (topology_discovery.cpp:115)
+2026-12-11 21:56:59.655 | info     |             UMD | Established firmware bundle version: 19.11.0 (topology_discovery.cpp:575)
+2026-12-11 21:56:59.655 | info     |             UMD | Completed topology discovery. (topology_discovery.cpp:119)
+2026-12-11 21:56:59.670 | info     |             UMD | Opening local chip ids/PCIe ids: {0}/[0] and remote chip ids {} (cluster.cpp:173)
+2026-12-11 21:56:59.670 | info     |             UMD | IOMMU: disabled (cluster.cpp:147)
+2026-12-11 21:56:59.670 | info     |             UMD | KMD version: 2.9.0 (cluster.cpp:150)
+2026-12-11 21:56:59.670 | info     |             UMD | Cluster constructor completed. (cluster.cpp:648)
+2026-12-11 21:56:59.671 | info     |             UMD | Starting devices in cluster (cluster.cpp:1188)
+2026-12-11 21:56:59.711 | info     |             UMD | Starting devices in cluster completed. (cluster.cpp:1196)
+2026-12-11 21:56:59.828 | info     |     Distributed | Using auto discovery to generate mesh graph. (metal_env.cpp:424)
+2026-12-11 21:56:59.828 | info     |     Distributed | Constructing control plane using auto-discovery (no mesh graph descriptor). (metal_env.cpp:486)
+2026-12-11 21:56:59.828 | warning  |          Always | Unknown motherboard 'X570 AORUS PRO' for chip_id=0 (bus_id=0x8) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:119)
+2026-12-11 21:56:59.828 | info     |          Fabric | Logical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {0:1} (topology_mapper_utils.cpp:3341)
+2026-12-11 21:56:59.829 | info     |          Fabric | Physical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {0:1} (topology_mapper_utils.cpp:3349)
+[spg +2.4] phase open_device end 0.30
+[spg +2.4] device {'arch': 'Arch.BLACKHOLE', 'grid': [11, 10], 'l1_small_size': 65536, 'trace_region_size': 1610612736}
+[spg +2.4] phase step_g2 begin
+[spg +2.4] sub-step tiles_1 begin
+[spg +2.4] -> from_torch x [1, 1, 32, 32] to the device
+[spg +2.4] -> allocate_tensor_on_device out [1, 1, 32, 32]
+[spg +2.4] tiles 1: split [{'ranges': [[0, 0, 0, 0]], 'cores': 1, 'tiles_per_core': 1}]
+[spg +2.4] -> synchronize_device (before generic_op tiles_1)
+[spg +2.4] -> generic_op tiles_1
+[spg +2.9] -> synchronize_device (after generic_op tiles_1)
+[spg +2.9] generic_op tiles_1: 514.197 ms, cache entries 0 -> 1
+[spg +2.9] -> to_torch generic_op output
+[spg +2.9] tiles 1: pcc64 0.99997102 max_abs_err 0.0112897
+[spg +2.9] -> ttnn.exp (extra device op: the original test's comparison, recorded only)
+[spg +2.9] -> to_torch ttnn.exp output
+[spg +2.9] -> deallocate ttnn_exp
+[spg +2.9] -> deallocate out
+[spg +2.9] -> deallocate x
+[spg +2.9] sub-step tiles_1 end: pass 
+[spg +2.9] sub-step tiles_64 begin
+[spg +2.9] -> from_torch x [1, 64, 32, 32] to the device
+[spg +2.9] -> allocate_tensor_on_device out [1, 64, 32, 32]
+[spg +2.9] tiles 64: split [{'ranges': [[0, 0, 5, 9], [6, 0, 6, 3]], 'cores': 64, 'tiles_per_core': 1}]
+[spg +2.9] -> synchronize_device (before generic_op tiles_64)
+[spg +2.9] -> generic_op tiles_64
+[spg +2.9] -> synchronize_device (after generic_op tiles_64)
+[spg +2.9] generic_op tiles_64: 0.682 ms, cache entries 2 -> 3
+[spg +2.9] -> to_torch generic_op output
+[spg +2.9] tiles 64: pcc64 0.99997197 max_abs_err 0.0112897
+[spg +2.9] -> ttnn.exp (extra device op: the original test's comparison, recorded only)
+[spg +2.9] -> to_torch ttnn.exp output
+[spg +2.9] -> deallocate ttnn_exp
+[spg +2.9] -> deallocate out
+[spg +2.9] -> deallocate x
+[spg +2.9] sub-step tiles_64 end: pass 
+[spg +2.9] sub-step tiles_704 begin
+[spg +2.9] -> from_torch x [1, 704, 32, 32] to the device
+[spg +2.9] -> allocate_tensor_on_device out [1, 704, 32, 32]
+[spg +2.9] tiles 704: split [{'ranges': [[0, 0, 3, 9], [4, 0, 4, 3]], 'cores': 44, 'tiles_per_core': 7}, {'ranges': [[4, 4, 4, 9], [5, 0, 10, 9]], 'cores': 66, 'tiles_per_core': 6}]
+[spg +2.9] -> synchronize_device (before generic_op tiles_704)
+[spg +2.9] -> generic_op tiles_704
+[spg +3.5] -> synchronize_device (after generic_op tiles_704)
+[spg +3.5] generic_op tiles_704: 532.427 ms, cache entries 3 -> 4
+[spg +3.5] -> to_torch generic_op output
+[spg +3.5] tiles 704: pcc64 0.99997188 max_abs_err 0.0112897
+[spg +3.5] -> ttnn.exp (extra device op: the original test's comparison, recorded only)
+[spg +3.5] -> to_torch ttnn.exp output
+[spg +3.5] -> deallocate ttnn_exp
+[spg +3.5] -> deallocate out
+[spg +3.5] -> deallocate x
+[spg +3.5] sub-step tiles_704 end: pass 
+[spg +3.5] phase step_g2 end 1.10
+[spg +3.5] phase close_device begin
+[spg +3.5] -> close_device
+[spg +3.5] phase close_device end 0.00
+[spg +3.5] device closed
+[spg +3.5] wrote ~/tt-vggt-omega/port/results/SPIKE-G_device/spikeg_g2.json
+[spg +3.5] summary g2 tiles_1: pass pass=True pcc64=0.9999710181523679 max_abs_err=0.011289669125668755 
+[spg +3.5] summary g2 tiles_64: pass pass=True pcc64=0.9999719684628761 max_abs_err=0.011289669125668755 
+[spg +3.5] summary g2 tiles_704: pass pass=True pcc64=0.9999718757140726 max_abs_err=0.011289669125668755 
+[spg +3.5] exit 0 (pass True, failed_at None)
+2026-12-11 21:57:01.363 | info     |    BuildKernels | JIT cache stats: 13/22 hits (59.1%) [13 cached, 5 build-once dedup, 0 merged artifacts, 0 merged genfiles] (build_cache_telemetry.cpp:207)
+2026-12-11 21:57:01.363 | info     |    BuildKernels | JIT telemetry: 3 registered TelemetryTokens (build_cache_telemetry.cpp:230)
+2026-12-11 21:57:01.365 | info     |          Device | Closing user mode device drivers (tt_cluster.cpp:547)
+2026-12-11 21:57:01.365 | info     |             UMD | Closing devices in cluster (cluster.cpp:1201)
+2026-12-11 21:57:01.577 | info     |             UMD | Closing devices in cluster completed. (cluster.cpp:1210)
+2026-12-11 21:57:01.577 | info     |             UMD | Cluster destructor started. (cluster.cpp:916)
+2026-12-11 21:57:01.577 | info     |             UMD | Cluster destructor completed. (cluster.cpp:919)
