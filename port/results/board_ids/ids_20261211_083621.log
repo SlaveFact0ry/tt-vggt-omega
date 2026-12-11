@@ -1,0 +1,9 @@
+board ids: value list written: ~/.config/tt-vggt-omega/board_ids.json (values are never printed)
+  Hostname: 1 value(s), length(s) 7
+  board_id: 1 value(s), length(s) 16
+  BOARD_ID: 0 value(s)
+  BOARD_ID_HIGH: 1 value(s), length(s) 5
+  BOARD_ID_LOW: 1 value(s), length(s) 10
+  ASIC_ID: 0 value(s)
+  ASIC_ID_HIGH: 1 value(s), length(s) 10
+  ASIC_ID_LOW: 1 value(s), length(s) 10
