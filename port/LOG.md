@@ -1697,3 +1697,53 @@ T2는 부하 평균이 1 아래로 내려간 뒤 시작했습니다(첫 경우�
 - 바뀌지 않은 채 남은 것(사실): `port/results/PUB-0.md`의 162·252·543줄과 `port/results/PUB-0_verify.md`의 254줄은 부록의 대조 스크립트가 원 스크립트와 같다는 뜻으로 적혀 있습니다. `PUB-0.md`의 세 곳은 이제 부록 머리의 문단이 바로잡고, `PUB-0_verify.md` 254줄은 바로잡는 글이 없습니다. `port/results/P-0_verify.md` 165줄의 메일 주소는 `origin/main`에 이미 있는 것이고 이번 범위 밖입니다(사용자가 따로 정함).
 - 남은 것: `PUB-2.md`(스캔 E 포함)와 그 검증, 문서 커밋, 그 커밋에 대한 마지막 스캔, 임시 폴더 삭제. push하지 않습니다. 보드는 쓰지 않았습니다.
 - 덧붙임(14:01, 문서 커밋 직전): 스캔 E(문서 커밋 전, `main` = `4fc892b`, 새 클론의 객체 630개)는 가리는 대상 패턴 0건, 토큰 형태와 개인 키 머리줄은 모든 객체에서 0건, `main`의 커밋 50개 각각의 트리에서도 0건입니다(옛 끝 `c23e647`에서는 걸림). 검증 2차(`port/results/PUB-2_verify.md`, 둘째 검증 에이전트, 자기 클론 630개에서 같은 결과): 막힘 0, 고칠 것 3(모두 글: `PUB-2.md` 한 곳, 이 항목 두 곳. 반영함), 참고 5. 이 항목을 담는 커밋에 대한 마지막 스캔의 수와 그 해시는 작업 트리의 `PUB-2.md` 4.2절에 적습니다.
+
+### 14:22 OPT-0: 사용자 지시 (예산 3시간, 시계 14:19부터)
+
+- 사용자 지시(붙여 넣은 글, 글자 그대로):
+  > 작업 OPT-0: fc2 두 프로그램의 설정 비교와 단독 측정 도구 (예산 3 h)
+  >
+  > 배경: P-5 S=4에서 fc2가 두 모양으로 불린다. backbone·frame은 1x4x689x4096(88코어, 0.516 ms/호출), global은 1x1x2756x4096(110코어, 0.310 ms/호출). 연산량과 kernel 설정은 같다. 사용자가 이 차이를 직접 분석하고 program_config를 정한다. 이 작업은 자료와 도구만 만든다. 설정값을 제안하거나 튜닝하지 않는다.
+  >
+  > 1. 설정 덤프 (보드 불필요)
+  >    - port/profile/t4/report_S4/ops_marked.csv와 t1 쪽에서 fc2 두 프로그램, 참고로 fc1, qkv, proj의 행을 뽑는다.
+  >    - 프로그램마다 적는다: ATTRIBUTES 전문(program_config 종류와 모든 필드, compute_kernel_config, 출력 dtype과 memory_config), 입력·출력의 모양과 메모리 배치, CORE COUNT, kernel 시간의 최솟값·중앙값·최댓값.
+  >    - CSV에 RISC별 시간 열(BRISC, NCRISC, TRISC0~2 kernel duration)이 있으면 같이 적는다. 없으면 없다고 적는다.
+  >    - 두 fc2의 필드를 나란히 놓은 표를 만들고, 다른 필드에 표시한다.
+  >
+  > 2. 자동 선택 경로 (보드 불필요)
+  >    - 고정 태그의 ttnn/cpp/ttnn/operations/matmul/device/config/matmul_program_config.cpp에서 program_config가 없을 때 두 모양이 각각 어느 분기를 타는지 줄 번호와 함께 적는다. 코드에서 읽은 사실과 추론을 구분한다.
+  >
+  > 3. 단독 측정 도구 port/device/op_bench.py
+  >    - fc2 한 op만 장치에서 돌린다. 입력 모양, dtype, compute_kernel_config는 포트와 같게 한다.
+  >    - 인자: --shape (1x4x689 | 1x1x2756 | 1x1x689), --config (JSON 파일, 없으면 자동 선택), --repeat.
+  >    - 출력(JSON): 호출당 시간(앞뒤로 synchronize_device, repeat회의 최솟값·중앙값), 실제로 쓰인 program_config, torch fp32 대비 float64 PCC와 최대 절대 오차.
+  >    - 포트 클래스에 호출 지점별 program_config 주입 통로를 추가한다. 기본값은 None이고, None이면 지금과 비트 단위로 같아야 한다. S=1, 4 출력 4종이 추가 전과 같은지 확인한다.
+  >    - 자동 선택으로 두 모양을 재어 P-5의 0.516, 0.310 ms와 비교한다.
+  >
+  > 규칙: 보드 사용은 BOARD.lock과 board_run.sh를 거친다. ~/tt-metal, ~/tt-vggt는 고치지 않는다. push하지 않는다. 멈춤이 나면 중단하고 보고한다.
+  >
+  > 출력: port/results/OPT-0.md (표, 명령 그대로, 재지 않은 것).
+- 시작할 때의 상태(14:19~14:21 확인): `port/BOARD.lock` 없음. `~/tt-vggt` `51e97e7`, `~/tt-metal` `8b98410e730`. `main` = `5b5409a`, 작업 트리에는 `port/results/PUB-2.md`의 커밋하지 않은 수정(13:44 항목이 적은 마지막 스캔 기록)만 있고 이번 작업에서 건드리지 않습니다. 1분 부하 0.03.
+- `port/CONTEX.md` 1절은 포팅 단계에서 program config 조정을 하지 않는다고 적습니다. 이번 지시는 포팅 단계 뒤의 사용자 지시이고, 포트 클래스에 넣는 것은 주입 통로뿐입니다(기본값 None, 설정값은 넣지 않음).
+- 읽은 방식(조율 세션의 선택. 사용자가 바꿀 수 있습니다):
+  - "추가 전과 같은지"는 보드에서 잰 출력 텐서의 sha256으로 확인합니다. `e2e_driver.py`는 지금 출력의 해시를 남기지 않으므로, 경우마다 출력 4종의 sha256을 JSON에 더하는 작은 수정을 먼저 넣고(검토 뒤 커밋), 포트 클래스를 고치기 전에 두 번(재현되는지 보려고), 고친 뒤에 한 번 `--kind synthetic,real --S 1,4`로 돌립니다.
+  - `op_bench.py`의 입력·가중치·바이어스는 seed를 고정한 난수입니다(체크포인트를 읽지 않음). 모양, dtype, 배치, `compute_kernel_config`, 출력 dtype은 포트의 fc2 호출(`_linear(..., fp32_out=True)`)과 같게 하고, 그 일치를 호스트 테스트로 고정합니다.
+  - P-5의 0.516, 0.310 ms는 Tracy op 보고서의 `DEVICE KERNEL DURATION`(트레이스 재생 중) 평균이고, `op_bench.py`의 값은 `synchronize_device` 사이의 호스트 벽시계입니다. 정의가 다르다는 것을 표에 적습니다.
+  - `--config` 경로가 보드에서 도는지 보려고, P-5 덤프에 적힌 자동 선택 값을 그대로 옮긴 JSON으로도 두 모양을 한 번씩 잽니다(새 설정값이 아님).
+- 나눠 맡김: 1번(구현 에이전트), 2번(설계 에이전트, `~/tt-metal` 읽기 전용), 3번(설계 → 구현 → 검토 에이전트, 보드 실행은 조율 세션이 `board_run.sh`로). pytest는 에이전트마다 한 번에 한 프로세스.
+
+### 14:36 OPT-0: 출력 해시 기록(`e2e_driver.py`)과 기준 실행의 예측
+
+- `port/device/e2e_driver.py`에 경우마다 출력 4종의 sha256을 적는 필드를 더했습니다(구현 에이전트). 헬퍼 `_digest4`: 출력마다 C 순서·리틀엔디언 바이트의 sha256과 dtype, 모양. 필드는 `eager[*].fin0_sha256`(eager 기준 출력), `cases[*].fin0_sha256`(그 사본), `cases[*].first_timed_sha256`(트레이스의 첫 시간 측정 호출 출력)입니다. 스키마 문자열 `p4-e2e/1`은 그대로입니다(필드 추가뿐, 2026-12-08 `cross_pairs` 때와 같음). 흐름, 검사, 시간 창, 종료 코드는 바뀌지 않았고 장치 호출은 늘지 않았습니다. 드라이버 sha256 앞자리는 `a3b7ebe8abe44d32` → `61ec571292a2322b`입니다.
+- 검토(별도 검증 에이전트, 문서 없이 보고만): 막힘 0, 고칠 것 0, 참고 6. `models/tests/test_e2e_driver_host.py` 한 파일 pytest 한 프로세스: 구현 쪽 `101 passed in 129.04s`, 검증 쪽 `101 passed in 128.71s`. `redact_paths.py --check` 두 파일 0건.
+- 기준 실행(포트 클래스를 고치기 전, 두 번): `port/device/board_run.sh opt0_before1|opt0_before2 900 --logs port/results/OPT-0_device --owner coordinator -- port/device/e2e_driver.py --kind synthetic,real --S 1,4 --impl-sha256 848c7e9a78d79fbd`. 이 실행의 목적은 해시이고 시간이 아닙니다(다른 에이전트가 일하는 중이라 1분 부하가 1을 넘습니다. 14:36에 3.69).
+- **예측**(조율 세션, 측정 전):
+
+  | # | 항목 | 예측 | 근거 |
+  | --- | --- | --- | --- |
+  | B1 | 두 기준 실행의 `fin0_sha256`, 네 경우 × 출력 4종 | 16개 모두 같음 | P-5의 b1·b2와 P-4의 e3에서 합성 `pcc64`가 마지막 자리까지 같았음(추론: 비트까지 같다는 것은 그때 재지 않았음) |
+  | B2 | 한 실행 안에서 `first_timed_sha256` = `fin0_sha256` | 네 경우 모두 같음 | 드라이버의 기존 검사 `trace_eq_eager_finished`가 P-4·P-5에서 모두 통과 |
+  | B3 | 최소 `pcc64`(합성 S = 1 / 4, 실제 S = 1 / 4) | 0.99945669 / 0.99846684 / 0.99958599 / 0.99956702(README의 e3 값 그대로) | 같은 코드, 같은 골든 |
+  | B4 | `e2e_ms` 합성 S = 1 / S = 4 | 104~108 / 465~480 ms | e3·b1의 105.1 / 470 ms. 부하가 높아 위쪽으로 넓힘 |
+  | B5 | 실행 시간과 종료 코드 | 40~70초, 0, 멈춤 없음 | SDPA 실행(같은 `--kind`·`--S`) 42초 |

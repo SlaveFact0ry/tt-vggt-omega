@@ -22,7 +22,8 @@ pending scene; four coexisting full-graph traces from one ``port.warm`` (S = 1 w
 branch); the live-window rule over the whole run (``_assert_no_eager_after_first_capture``); the watchdog's SIGINT at
 every point; capture and release failures; every check; the windows; the reference pairing; the pair round (the
 user's order of 17 replays, its 16 pairs, the kind rotation, the eager reference, each output, a failed step, a missing
-trace, skip, stop); the driver's source contract.
+trace, skip, stop); the output digests (``_digest4``: bytes, dtype, shape, a flipped bit; fin0 and the first timed output
+in the records); the driver's source contract.
 """
 from __future__ import annotations
 
@@ -32,6 +33,7 @@ import importlib.util
 import json
 import os
 import signal
+import struct
 import subprocess
 import sys
 import time
@@ -743,11 +745,11 @@ TOP_FIELDS = ("schema", "argv", "start", "end", "exit_code", "interrupted", "all
 EAGER_FIELDS = ("kind", "S", "golden", "status", "tokens_deterministic", "host_embed_vs_golden", "first_call_s",
                 "loadavg", "timing_valid", "eager_ms_all", "dispatch_ms_all", "eager_ms", "breakdown_ms",
                 "sync_overhead_ms", "repeat_identical", "repeat_identical_all", "input_intact", "taps", "eager_metrics",
-                "checks", "fail_reasons", "integrity_ok")
+                "checks", "fail_reasons", "integrity_ok", "fin0_sha256")
 CASE_FIELDS = ("kind", "S", "status", "tid", "loadavg", "gpu_compute_apps", "timing_valid", "warmup_ms", "e2e_ms_all",
                "e2e_ms", "decomp", "decomp_min", "e2e_minus_decomp_sum_ms", "repeat_identical",
                "trace_eq_eager_finished", "trace_eq_eager_raw", "tokens_identical", "trace_input_intact", "metrics",
-               "checks", "fail_reasons")
+               "checks", "fail_reasons", "fin0_sha256", "first_timed_sha256")
 MEM_FIELDS = ("after_open", "after_weights", "weights_mib_per_bank", "after_eager_phase", "after_warm", "after_replays",
               "after_release", "derived")
 DERIVED = ("eager_residue", "trace_bytes", "trace_total", "trace_region_per_bank", "trace_fits", "in_out_dram",
@@ -809,6 +811,18 @@ def test_happy_path_four_traces_absent_scene(driver_env, monkeypatch):
             assert m["case_target_pcc64"] == (None if c["kind"] == "real_tabletop" else _case_target(c["kind"], c["S"], name))
         assert len(c["metrics"]["_per_frame"]["depth_pcc64"]) == c["S"]
         assert [x["S"] for x in caps if x["tid"] == c["tid"]] == [c["S"]]
+    # output digests: fin0 in its eager record; the case record carries the same fin0 digest and the digest of the
+    # case's first timed output (bit-equal to fin0 here); four outputs in OUTPUTS order, float32, the case's shapes
+    eager_fins = [f for caller, _, f in FINISH if caller == "_eager_case"]
+    timed = [f for caller, _, f in CALLS if caller == "_e2e_call"]          # per case: warm-up, then the timed call
+    assert len(eager_fins) == len(MATRIX) and len(timed) == 2 * len(MATRIX)
+    for n, (e, c) in enumerate(zip(r["eager"], r["cases"])):
+        want = e2e._digest4(eager_fins[n])
+        assert e["fin0_sha256"] == c["fin0_sha256"] == want == c["first_timed_sha256"]
+        assert want == e2e._digest4(timed[2 * n + 1])
+        assert list(e["fin0_sha256"]) == list(c["first_timed_sha256"]) == list(OUTPUTS)
+        assert [(v["dtype"], v["shape"]) for v in want.values()] == \
+            [("float32", list(_shapes(c["S"])[k])) for k in OUTPUTS]
     assert {k: v["identical"] for k, v in r["cross_s"].items()} == {"1": True, "2": True, "3": True, "4": True}
     assert [v["kind"] for v in r["cross_s"].values()] == ["synthetic"] * 4
     assert [e[1:] for e in SEQ if e[0] == "call" and e[2] == "_cross_s_round"] == [(S, "_cross_s_round") for S in (1, 2, 3, 4)]
@@ -1360,6 +1374,76 @@ def test_windows_pinned(driver_env, monkeypatch):
         assert d["execute_dispatch_ms"] <= d["execute_ms"]
 
 
+# ---------------------------------------------------------------------------- output digests
+
+def test_digest4_bytes_dtype_shape_and_bits():
+    """``_digest4``: per output in OUTPUTS order (other keys ignored) the sha256 of the C-order little-endian bytes in the
+    tensor's own dtype (packed here with ``struct``; a transposed view hashes in C order; an empty tensor gives the
+    sha256 of no bytes), its dtype and shape; equal tensors give equal digests, one flipped bit changes only that
+    output's sha256; bitwise, unlike ``_same4``: -0.0 and 0.0 differ, the same NaN bits are equal."""
+    vals = [1.0, -2.5, 3.25, 0.0, 7.0, -0.125]
+    fin = {"pose_enc": torch.tensor(vals).reshape(1, 2, 3),
+           "depth": torch.tensor(vals).reshape(3, 2).t(),                   # not contiguous: C order is 0 2 4 1 3 5
+           "depth_conf": torch.tensor(vals, dtype=torch.float64),
+           "camera_and_register_tokens": torch.zeros(1, 0, 17), "images": torch.ones(2)}
+
+    def sha(b):
+        return hashlib.sha256(b).hexdigest()
+
+    d = e2e._digest4(fin)
+    assert list(d) == list(OUTPUTS)
+    assert d["pose_enc"] == {"sha256": sha(struct.pack("<6f", *vals)), "dtype": "float32", "shape": [1, 2, 3]}
+    assert d["depth"] == {"sha256": sha(struct.pack("<6f", *(vals[i] for i in (0, 2, 4, 1, 3, 5)))),
+                          "dtype": "float32", "shape": [2, 3]}
+    assert d["depth_conf"] == {"sha256": sha(struct.pack("<6d", *vals)), "dtype": "float64", "shape": [6]}
+    assert d["camera_and_register_tokens"] == {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "dtype": "float32",
+        "shape": [1, 0, 17]}
+    assert e2e._digest4({k: v.clone() for k, v in fin.items()}) == d
+    for name in OUTPUTS[:3]:                                             # the fourth is empty: no bit to flip
+        bad = fin[name].contiguous().clone()
+        bad.view(torch.uint8).view(-1)[0] ^= 1
+        got = e2e._digest4({**fin, name: bad})
+        assert not torch.equal(bad, fin[name])
+        assert [k for k in OUTPUTS if got[k] != d[k]] == [name], name
+        assert (got[name]["dtype"], got[name]["shape"]) == (d[name]["dtype"], d[name]["shape"])
+    zero, neg = {**fin, "pose_enc": torch.zeros(3)}, {**fin, "pose_enc": -torch.zeros(3)}
+    assert e2e._same4(zero, neg) and e2e._digest4(zero) != e2e._digest4(neg)
+    nan = torch.full((3,), float("nan"))
+    a, b = {**fin, "pose_enc": nan}, {**fin, "pose_enc": nan.clone()}
+    assert not e2e._same4(a, b) and e2e._digest4(a) == e2e._digest4(b)
+
+
+def test_digests_first_timed_vs_eager_reference(driver_env, monkeypatch):
+    """``--runs 2``: the last timed call of every case returns pose_enc moved by 1e-3 (warm-up and first timed call
+    right).  ``first_timed_sha256`` is the digest of the first timed output and equals ``fin0_sha256`` output by output,
+    while the flags that look at the last one fail (repeat_identical, trace_eq_eager_finished; rc 1) and the moved
+    output's digest differs from fin0's in pose_enc only.  The live windows are unchanged."""
+    e2e_call, got = e2e._e2e_call, []
+
+    def moved_last(ctx, images):
+        ms, fin = e2e_call(ctx, images)
+        if len(got) % 3 == 2:                               # per case: warm-up, timed 1, timed 2 (moved)
+            fin = {**fin, "pose_enc": fin["pose_enc"] + 1e-3}
+        got.append(fin)
+        return ms, fin
+    monkeypatch.setattr(e2e, "_e2e_call", moved_last)
+    t = TtnnStandIn()
+    cases = [("synthetic", 1), ("synthetic", 2)]
+    rc, r = _main(driver_env, monkeypatch, t, ["--kind", "synthetic", "--S", "1,2", "--runs", "2", "--instr", "0"])
+    assert rc == 1 and r["exit_code"] == 1 and r["all_ok"] is False, r.get("error")
+    assert len(got) == 3 * len(cases) and [(c["kind"], c["S"]) for c in r["cases"]] == cases
+    for k, (e, c) in enumerate(zip(r["eager"], r["cases"])):
+        assert c["fail_reasons"] == ["repeat_identical failed", "trace_eq_eager_finished failed"], c["fail_reasons"]
+        assert c["first_timed_sha256"] == e2e._digest4(got[3 * k + 1]) == c["fin0_sha256"] == e["fin0_sha256"]
+        last = e2e._digest4(got[3 * k + 2])
+        assert [n for n in OUTPUTS if last[n] != c["fin0_sha256"][n]] == ["pose_enc"]
+    assert {k: v["identical"] for k, v in r["cross_s"].items()} == {"1": True, "2": True}
+    _assert_live_windows(cases, runs=2, decomp=1)
+    _assert_cleanup(t)
+    _assert_no_eager_after_first_capture(t, 2, 2)
+
+
 def test_reference_pairing(driver_env, monkeypatch):
     """``patch_first`` (port order != upstream order): every ``gd.compare`` pairs an output with its own golden key of
     the same (kind, S): host-embed tap vs ``to_port_order(bb_tokens_in, 5)``, cache taps vs ``to_port_order(cache, 17)``,
@@ -1551,7 +1635,7 @@ def _called_names(node):
 
 LIVE = ("_traced_phase", "_traced_case", "_require_trace", "_e2e_call", "_decomposed_replay", "_cross_s_round",
         "_cross_pair_round")
-LIVE_HELPERS = ("_output_metrics", "_output_checks", "_compare", "_same4", "_mark", "_cross_pair_plan")
+LIVE_HELPERS = ("_output_metrics", "_output_checks", "_compare", "_same4", "_mark", "_cross_pair_plan", "_digest4")
 
 
 def test_driver_source_contract():
@@ -1631,6 +1715,9 @@ def test_driver_source_contract():
         h = funcs[helper]
         assert not _attr_calls(h, "ttnn") and not _attr_calls(h, "port"), helper
         assert set(_attr_calls(h, "gd")) <= {"compare", "_same", "_check"}, (helper, _attr_calls(h, "gd"))
+    # the output digests (host records) are taken in the two case functions only, never inside a window function
+    digest_at = sorted(n for n, f in funcs.items() if n != "_digest4" and "_digest4" in _called_names(f))
+    assert digest_at == ["_eager_case", "_traced_case"], digest_at
     # the windows statement for statement (design 3.3)
     e2e_body = [ast.unparse(s) for s in funcs["_e2e_call"].body[1:]]
     assert e2e_body[1:4] == ["t0 = time.perf_counter()", "fin = port(images)", "t1 = time.perf_counter()"], e2e_body

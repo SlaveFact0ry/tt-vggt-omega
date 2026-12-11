@@ -54,11 +54,18 @@ Mandatory line: float64 ``pcc64 >= 0.99`` per output and case (golden_driver.com
 JSON schema ``p4-e2e/1``, rewritten atomically after every case and every warm step.  Exit codes: 0 every check passed;
 1 a check failed; 2 refused before ``import ttnn``; 3 exception after ``import ttnn`` (also an otherwise clean run whose
 clean-up failed); 130 KeyboardInterrupt (the watchdog's SIGINT; ``interrupted: true``).
+
+Output digests (records, never a check; ``_digest4``, host only, outside every window, no device call):
+``eager[*].fin0_sha256`` of the eager reference ``fin0``; ``cases[*].first_timed_sha256`` of the case's first timed
+end-to-end output, next to a copy of that case's ``fin0_sha256``.  Each is ``{output: {"sha256", "dtype", "shape"}}``
+in ``OUTPUTS`` order, sha256 over the tensor's raw bytes as C-contiguous little-endian data in its own dtype: equal
+digests in two runs mean bit-equal outputs.
 """
 from __future__ import annotations
 
 import argparse
 import gc
+import hashlib
 import json
 import os
 import signal
@@ -267,6 +274,21 @@ def _same4(a, b) -> bool:
     return gd._same({k: a[k] for k in OUTPUTS}, {k: b[k] for k in OUTPUTS})
 
 
+def _digest4(fin) -> dict:
+    """Digest of the four outputs of a finished dict, for bit comparison across runs: per name in ``OUTPUTS`` order
+    ``{"sha256", "dtype", "shape"}``, sha256 over the tensor's raw bytes as C-contiguous little-endian data in its own
+    dtype.  Bitwise, unlike ``_same4`` (``torch.equal``): -0.0 and 0.0 differ, the same NaN bits are equal.  Host only:
+    reads tensors the driver already holds, no device call."""
+    out = {}
+    for name in OUTPUTS:
+        t = fin[name].detach().cpu().contiguous()
+        a = t.numpy()
+        a = a.astype(a.dtype.newbyteorder("<"), copy=False)      # little-endian on any host (no copy on x86-64)
+        out[name] = {"sha256": hashlib.sha256(a.tobytes(order="C")).hexdigest(),
+                     "dtype": str(t.dtype).removeprefix("torch."), "shape": list(t.shape)}
+    return out
+
+
 def _mark(check, blocks_capture):
     check["blocks_capture"] = bool(blocks_capture)
     return check
@@ -394,6 +416,7 @@ def _eager_case(ctx, kind, S, data, res) -> None:
         port._free(x_dev)
 
     fin0 = port._finish(raw0, data["images"], S)
+    res["fin0_sha256"] = _digest4(fin0)                     # host only, after every eager window
     tap_refs = data.pop("tap_refs")                          # host memory: the caches are not needed again
     if taps:
         res["taps"] = {k: _compare(ctx, k, taps[k], tap_refs[k]) for k in ctx.caches}
@@ -406,7 +429,7 @@ def _eager_case(ctx, kind, S, data, res) -> None:
         checks.append(_mark(gd._check(name, res[name], True, res[name]), True))
     gd._finish_checks(res, checks)
     res["integrity_ok"] = all(c["ok"] for c in checks if c["blocks_capture"])
-    data["raw0"], data["fin0"] = raw0, fin0
+    data["raw0"], data["fin0"], data["fin0_sha256"] = raw0, fin0, res["fin0_sha256"]
 
 
 def _eager_phase(ctx, sel, data, report, out_path):
@@ -558,6 +581,7 @@ def _traced_case(ctx, kind, S, data, res) -> None:
     data["first_timed"] = fins[1]
     res["repeat_identical"] = bool(all(_same4(f, fins[0]) for f in fins[1:]))
     res["trace_eq_eager_finished"] = _same4(fins[-1], data["fin0"])
+    res["fin0_sha256"], res["first_timed_sha256"] = data["fin0_sha256"], _digest4(fins[1])   # host only, no window
     decomp, raw_eq, tok_eq = [], [], []
     res["decomp"] = decomp
     for i in range(ctx.decomp):
