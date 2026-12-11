@@ -1,0 +1,181 @@
+[p23] pid 229233 prctl(PR_SET_PTRACER_ANY) -> 0
+[p4e +0.7] scenes: kinds found ['synthetic', 'real', 'real_tabletop'], cases [['synthetic', 1], ['real', 1], ['synthetic', 4], ['real', 4]], absent (pending, not an error) ['real_indoor']
+[p4e +0.7] phase golden_load begin
+[p4e +1.3] phase golden_load end 0.56
+[p4e +1.3] phase model_load begin
+[p4e +10.8] phase model_load end 9.55
+[p4e +10.8] phase host_tokens begin
+[p4e +10.9] phase host_tokens end 0.10
+[p4e +10.9] phase import begin
+2026-12-11 14:36:42.985 | DEBUG    | ttnn:<module>:78 - Initial ttnn.CONFIG:
+Config{cache_path=~/.cache/ttnn,model_cache_path=~/.cache/ttnn/models,tmp_dir=/tmp/ttnn,enable_model_cache=false,enable_fast_runtime_mode=true,validate_program_args=false,throw_exception_on_fallback=false,enable_logging=false,enable_graph_report=false,enable_graph_python_stack_traces=false,enable_detailed_buffer_report=false,enable_detailed_tensor_report=false,enable_comparison_mode=false,comparison_mode_should_raise_exception=false,comparison_mode_pcc=0.9999,root_report_path=generated/ttnn/reports,report_name=std::nullopt,std::nullopt}
+[p4e +12.7] phase import end 1.72
+[p4e +12.7] phase open_device begin
+2026-12-11 14:36:43.086 | info     |          Device | Opening user mode device driver (tt_cluster.cpp:227)
+2026-12-11 14:36:43.086 | info     |             UMD | Cluster constructor started. (cluster.cpp:389)
+2026-12-11 14:36:43.087 | info     |             UMD | Creating TopologyDiscovery for architecture: blackhole (topology_discovery.cpp:96)
+2026-12-11 14:36:43.087 | info     |             UMD | Starting topology discovery. (topology_discovery.cpp:115)
+2026-12-11 14:36:43.091 | info     |             UMD | Established firmware bundle version: 19.11.0 (topology_discovery.cpp:575)
+2026-12-11 14:36:43.091 | info     |             UMD | Completed topology discovery. (topology_discovery.cpp:119)
+2026-12-11 14:36:43.171 | info     |             UMD | Opening local chip ids/PCIe ids: {0}/[0] and remote chip ids {} (cluster.cpp:173)
+2026-12-11 14:36:43.171 | info     |             UMD | IOMMU: disabled (cluster.cpp:147)
+2026-12-11 14:36:43.171 | info     |             UMD | KMD version: 2.9.0 (cluster.cpp:150)
+2026-12-11 14:36:43.171 | info     |             UMD | Cluster constructor completed. (cluster.cpp:648)
+2026-12-11 14:36:43.171 | info     |             UMD | Starting devices in cluster (cluster.cpp:1188)
+2026-12-11 14:36:43.214 | info     |             UMD | Starting devices in cluster completed. (cluster.cpp:1196)
+2026-12-11 14:36:43.342 | info     |     Distributed | Using auto discovery to generate mesh graph. (metal_env.cpp:424)
+2026-12-11 14:36:43.342 | info     |     Distributed | Constructing control plane using auto-discovery (no mesh graph descriptor). (metal_env.cpp:486)
+2026-12-11 14:36:43.343 | warning  |          Always | Unknown motherboard 'X570 AORUS PRO' for chip_id=0 (bus_id=0x8) — falling back to bus_id as tray_id. Add this motherboard and its bus IDs to mobo_to_bus_ids in physical_system_discovery.cpp. (physical_system_discovery.cpp:119)
+2026-12-11 14:36:43.345 | info     |          Fabric | Logical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {0:1} (topology_mapper_utils.cpp:3341)
+2026-12-11 14:36:43.345 | info     |          Fabric | Physical multi-mesh adjacency: intermesh degree histogram {0:1}; intra-mesh degree histograms mesh0 {0:1} (topology_mapper_utils.cpp:3349)
+[p4e +13.0] phase open_device end 0.35
+[p4e +13.0] phase upload_weights begin
+[vggt-omega] device weights + tables uploaded in 3.3s; parts ('backbone', 'aggregator', 'camera', 'dense'); order special_first; knobs {'trace': 'multi', 'attn': 'matmul', 'matmul': 'linear', 'softmax': 'legacy', 'camera': 'device', 'input': 'rowmajor', 'gather': 'matmul', 'interp': 'exact', 'ln32': 'kernel', 'prelude': 'bf16', 'reshape': 'rm', 'oc2_fp32': False, 'mm_blocks': [8, 4, 4, 2, 2], 'sdpa_chunks': [128, 256], 'large_softmax_n': 4000}
+[p4e +16.3] phase upload_weights end 3.29
+[p4e +16.4] phase eager_phase begin
+[p4e +16.4] eager synthetic S=1 begin
+[p4e +16.4] run 0 warm begin
+[p4e +17.8] run 0 warm end 1368.286
+[p4e +17.8] run 1 timed begin
+[p4e +17.9] run 1 timed end 127.727
+[p4e +17.9] run 2 timed begin
+[p4e +18.0] run 2 timed end 114.350
+[p4e +18.0] run 3 timed begin
+[p4e +18.1] run 3 timed end 114.224
+[p4e +18.1] run 4 instr begin
+[p4e +18.3] run 4 instr end 138.803
+[p4e +18.3] run 5 instr begin
+[p4e +18.4] run 5 instr end 138.668
+[p4e +18.4] run 6 instr begin
+[p4e +18.6] run 6 instr end 139.055
+[p4e +18.6] eager synthetic S=1 end status=pass
+[p4e +18.6] eager real S=1 begin
+[p4e +18.6] run 0 warm begin
+[p4e +18.7] run 0 warm end 131.359
+[p4e +18.8] run 1 timed begin
+[p4e +18.9] run 1 timed end 120.502
+[p4e +18.9] run 2 timed begin
+[p4e +19.0] run 2 timed end 119.006
+[p4e +19.0] run 3 timed begin
+[p4e +19.1] run 3 timed end 119.239
+[p4e +19.1] run 4 instr begin
+[p4e +19.3] run 4 instr end 142.465
+[p4e +19.3] run 5 instr begin
+[p4e +19.4] run 5 instr end 142.694
+[p4e +19.4] run 6 instr begin
+[p4e +19.6] run 6 instr end 143.014
+[p4e +19.6] eager real S=1 end status=pass
+[p4e +19.6] eager synthetic S=4 begin
+[p4e +19.6] run 0 warm begin
+[p4e +20.5] run 0 warm end 833.694
+[p4e +20.5] run 1 timed begin
+[p4e +20.9] run 1 timed end 455.479
+[p4e +20.9] run 2 timed begin
+[p4e +21.4] run 2 timed end 455.202
+[p4e +21.4] run 3 timed begin
+[p4e +21.9] run 3 timed end 455.181
+[p4e +21.9] run 4 instr begin
+[p4e +22.4] run 4 instr end 553.110
+[p4e +22.4] run 5 instr begin
+[p4e +23.0] run 5 instr end 563.766
+[p4e +23.0] run 6 instr begin
+[p4e +23.6] run 6 instr end 565.571
+[p4e +23.9] eager synthetic S=4 end status=pass
+[p4e +23.9] eager real S=4 begin
+[p4e +23.9] run 0 warm begin
+[p4e +24.5] run 0 warm end 582.997
+[p4e +24.5] run 1 timed begin
+[p4e +25.0] run 1 timed end 454.946
+[p4e +25.0] run 2 timed begin
+[p4e +25.5] run 2 timed end 455.023
+[p4e +25.5] run 3 timed begin
+[p4e +25.9] run 3 timed end 454.952
+[p4e +25.9] run 4 instr begin
+[p4e +26.5] run 4 instr end 546.134
+[p4e +26.5] run 5 instr begin
+[p4e +27.0] run 5 instr end 567.188
+[p4e +27.0] run 6 instr begin
+[p4e +27.6] run 6 instr end 566.671
+[p4e +28.0] eager real S=4 end status=pass
+[p4e +28.0] phase eager_phase end 11.58
+[p4e +28.0] phase warm begin
+[vggt-omega] eager warm S=1: 0.1s
+[p4e +28.1] warm eager_warm S=1 0.12 s
+[vggt-omega] eager warm S=4: 0.5s
+[p4e +28.5] warm eager_warm S=4 0.46 s
+[vggt-omega] capture S=1 full: warm run on the persistent input (no live trace)
+[vggt-omega] capture S=1 full: begin_trace_capture
+[vggt-omega] capture S=1 full: end_trace_capture done, synchronizing
+[vggt-omega] trace captured S=1 full: 0.3s (1 live trace(s))
+[p4e +28.8] warm capture S=1 0.28 s tid 0 warm_run True live [1]
+2026-12-11 14:36:59.256 | warning  |           Metal | Allocating device buffers is potentially unsafe due to the existence of an active trace. These buffers may be corrupted once a trace is executed if they are not released before then. Use the trace allocation tracker to verify. (allocator.cpp:130)
+[vggt-omega] capture S=4 full: 1 live trace(s), capturing without a warm run
+[vggt-omega] capture S=4 full: begin_trace_capture
+[vggt-omega] capture S=4 full: end_trace_capture done, synchronizing
+[vggt-omega] trace captured S=4 full: 0.2s (2 live trace(s))
+[p4e +29.1] warm capture S=4 0.25 s tid 1 warm_run False live [1, 4]
+[p4e +29.1] warm end 1.14 s: status pass captured [1, 4] warm_run {'1': True, '4': False}
+[p4e +29.1] phase warm end 1.14
+[p4e +29.1] phase traced_phase begin
+[p4e +29.1] case synthetic S=1 begin
+[p4e +29.3] case synthetic S=1 e2e 1 105.771 ms
+[p4e +29.4] case synthetic S=1 e2e 2 105.274 ms
+[p4e +29.6] case synthetic S=1 e2e 3 105.240 ms
+[p4e +29.7] case synthetic S=1 decomp 1 {'host_embed_ms': 3.1093, 'host_input_ms': 0.1702, 'upload_ms': 0.2654, 'execute_dispatch_ms': 0.009, 'execute_ms': 100.7299, 'read_ms': 0.6959, 'finish_ms': 0.47, 'sum_ms': 105.4408}
+[p4e +29.8] case synthetic S=1 decomp 2 {'host_embed_ms': 3.0138, 'host_input_ms': 0.3497, 'upload_ms': 0.2743, 'execute_dispatch_ms': 0.0061, 'execute_ms': 100.7442, 'read_ms': 0.7158, 'finish_ms': 0.4604, 'sum_ms': 105.5583}
+[p4e +29.9] case synthetic S=1 decomp 3 {'host_embed_ms': 3.0539, 'host_input_ms': 0.4931, 'upload_ms': 0.2828, 'execute_dispatch_ms': 0.0103, 'execute_ms': 100.7826, 'read_ms': 0.7385, 'finish_ms': 0.4375, 'sum_ms': 105.7884}
+[p4e +29.9] case synthetic S=1 end status=pass e2e_ms 105.2397
+[p4e +29.9] case real S=1 begin
+[p4e +30.1] case real S=1 e2e 1 104.686 ms
+[p4e +30.2] case real S=1 e2e 2 104.636 ms
+[p4e +30.3] case real S=1 e2e 3 105.428 ms
+[p4e +30.4] case real S=1 decomp 1 {'host_embed_ms': 2.0489, 'host_input_ms': 0.4099, 'upload_ms': 0.3067, 'execute_dispatch_ms': 0.0058, 'execute_ms': 100.8046, 'read_ms': 0.6829, 'finish_ms': 0.5793, 'sum_ms': 104.8323}
+[p4e +30.6] case real S=1 decomp 2 {'host_embed_ms': 2.9716, 'host_input_ms': 0.3362, 'upload_ms': 0.3248, 'execute_dispatch_ms': 0.0057, 'execute_ms': 100.8339, 'read_ms': 0.652, 'finish_ms': 0.5219, 'sum_ms': 105.6404}
+[p4e +30.7] case real S=1 decomp 3 {'host_embed_ms': 3.0523, 'host_input_ms': 0.1711, 'upload_ms': 0.3037, 'execute_dispatch_ms': 0.0057, 'execute_ms': 100.7561, 'read_ms': 0.7257, 'finish_ms': 0.5275, 'sum_ms': 105.5365}
+[p4e +30.7] case real S=1 end status=pass e2e_ms 104.6363
+[p4e +30.7] case synthetic S=4 begin
+[p4e +31.6] case synthetic S=4 e2e 1 468.820 ms
+[p4e +32.1] case synthetic S=4 e2e 2 470.205 ms
+[p4e +32.6] case synthetic S=4 e2e 3 473.747 ms
+[p4e +33.1] case synthetic S=4 decomp 1 {'host_embed_ms': 14.2628, 'host_input_ms': 0.6804, 'upload_ms': 1.1002, 'execute_dispatch_ms': 0.0173, 'execute_ms': 455.1226, 'read_ms': 2.3585, 'finish_ms': 1.4881, 'sum_ms': 475.0126}
+[p4e +33.5] case synthetic S=4 decomp 2 {'host_embed_ms': 13.8985, 'host_input_ms': 0.7633, 'upload_ms': 1.2343, 'execute_dispatch_ms': 0.0126, 'execute_ms': 454.8718, 'read_ms': 2.4842, 'finish_ms': 1.4155, 'sum_ms': 474.6676}
+[p4e +34.0] case synthetic S=4 decomp 3 {'host_embed_ms': 13.4735, 'host_input_ms': 0.6658, 'upload_ms': 1.1346, 'execute_dispatch_ms': 0.015, 'execute_ms': 455.1215, 'read_ms': 2.3084, 'finish_ms': 1.4126, 'sum_ms': 474.1164}
+[p4e +34.1] case synthetic S=4 end status=pass e2e_ms 468.8205
+[p4e +34.1] case real S=4 begin
+[p4e +35.0] case real S=4 e2e 1 473.757 ms
+[p4e +35.5] case real S=4 e2e 2 473.345 ms
+[p4e +36.0] case real S=4 e2e 3 473.547 ms
+[p4e +36.5] case real S=4 decomp 1 {'host_embed_ms': 12.9809, 'host_input_ms': 0.6509, 'upload_ms': 1.063, 'execute_dispatch_ms': 0.0117, 'execute_ms': 455.326, 'read_ms': 2.3548, 'finish_ms': 1.3769, 'sum_ms': 473.7524}
+[p4e +36.9] case real S=4 decomp 2 {'host_embed_ms': 13.2044, 'host_input_ms': 0.735, 'upload_ms': 1.1813, 'execute_dispatch_ms': 0.011, 'execute_ms': 454.8167, 'read_ms': 2.345, 'finish_ms': 1.3213, 'sum_ms': 473.6038}
+[p4e +37.4] case real S=4 decomp 3 {'host_embed_ms': 13.3083, 'host_input_ms': 0.7198, 'upload_ms': 1.1523, 'execute_dispatch_ms': 0.0148, 'execute_ms': 455.1601, 'read_ms': 2.4563, 'finish_ms': 1.3696, 'sum_ms': 474.1664}
+[p4e +37.5] case real S=4 end status=pass e2e_ms 473.345
+[p4e +37.5] phase traced_phase end 8.39
+[p4e +37.5] phase cross_s begin
+[p4e +37.6] cross-S synthetic S=1: identical True
+[p4e +38.1] cross-S synthetic S=4: identical True
+[p4e +38.1] phase cross_s end 0.60
+[p4e +38.1] phase cross_pairs begin
+[p4e +38.1] cross pairs skipped: S list [1, 4] != [1, 2, 3, 4]: the pair round needs all four traces live
+[p4e +38.1] phase cross_pairs end 0.01
+[p4e +38.3] phase close_device begin
+[p4e +38.3] phase close_device end 0.00
+[p4e +38.3] device closed
+[p4e +38.4] wrote ~/tt-vggt-omega/port/results/OPT-0_device/opt0_before1.json
+[p4e +38.4] summary eager synthetic S=1: pass eager_ms 114.2241 repeat_identical True input_intact True reasons []
+[p4e +38.4] summary eager real S=1: pass eager_ms 119.0065 repeat_identical True input_intact True reasons []
+[p4e +38.4] summary eager synthetic S=4: pass eager_ms 455.1812 repeat_identical True input_intact True reasons []
+[p4e +38.4] summary eager real S=4: pass eager_ms 454.9455 repeat_identical True input_intact True reasons []
+[p4e +38.4] summary warm: pass captured [1, 4]
+[p4e +38.4] summary case synthetic S=1: pass e2e_ms 105.2397 pcc64 {'pose_enc': 0.9999931733279322, 'depth': 0.9999238247947961, 'depth_conf': 0.9994566901504947, 'camera_and_register_tokens': 0.9999755578101706} checks failed []
+[p4e +38.4] summary case real S=1: pass e2e_ms 104.6363 pcc64 {'pose_enc': 0.9999984780724221, 'depth': 0.9995859896776897, 'depth_conf': 0.9999051269084589, 'camera_and_register_tokens': 0.9999960942882207} checks failed []
+[p4e +38.4] summary case synthetic S=4: pass e2e_ms 468.8205 pcc64 {'pose_enc': 0.9999916027485225, 'depth': 0.9998270805950344, 'depth_conf': 0.9984668435122822, 'camera_and_register_tokens': 0.9999883296928186} checks failed []
+[p4e +38.4] summary case real S=4: pass e2e_ms 473.345 pcc64 {'pose_enc': 0.9999986441288288, 'depth': 0.9995670232018279, 'depth_conf': 0.9998322879287582, 'camera_and_register_tokens': 0.9999928302586069} checks failed []
+[p4e +38.4] summary cross_s {'1': {'kind': 'synthetic', 'status': 'pass', 'identical': True}, '4': {'kind': 'synthetic', 'status': 'pass', 'identical': True}}
+[p4e +38.4] exit 0
+2026-12-11 14:37:09.108 | info     |    BuildKernels | JIT cache stats: 973/973 hits (100.0%) [973 cached, 455 build-once dedup, 0 merged artifacts, 0 merged genfiles] (build_cache_telemetry.cpp:207)
+2026-12-11 14:37:09.108 | info     |    BuildKernels | JIT telemetry: 3 registered TelemetryTokens (build_cache_telemetry.cpp:230)
+2026-12-11 14:37:09.117 | info     |          Device | Closing user mode device drivers (tt_cluster.cpp:547)
+2026-12-11 14:37:09.117 | info     |             UMD | Closing devices in cluster (cluster.cpp:1201)
+2026-12-11 14:37:09.293 | info     |             UMD | Closing devices in cluster completed. (cluster.cpp:1210)
+2026-12-11 14:37:09.293 | info     |             UMD | Cluster destructor started. (cluster.cpp:916)
+2026-12-11 14:37:09.293 | info     |             UMD | Cluster destructor completed. (cluster.cpp:919)

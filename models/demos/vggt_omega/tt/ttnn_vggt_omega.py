@@ -35,7 +35,8 @@ import os
 import signal
 import threading
 import time
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+from types import MappingProxyType
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import torch
 
@@ -138,6 +139,36 @@ UNPORTED_KNOB_DEFAULTS = (
 PARTS = ("backbone", "aggregator", "camera", "dense")
 CACHE_KEYS = tuple(f"cache_{i:02d}" for i in consts.CACHE_LAYERS)   # the 4 aggregator concats (= run_stage("aggregator") keys)
 
+# Per-call-site program_config channel (``TtVggtOmega(..., program_configs=...)``, see the class docstring):
+# keys ``(stage, op, S)`` with stage in PROGRAM_CONFIG_STAGES (the ``_block`` calls this class owns), op in
+# PROGRAM_CONFIG_OPS (the ``ttnn.linear`` of ``_block`` that the channel serves) and S in ``consts.S_VALUES``.
+PROGRAM_CONFIG_STAGES = ("backbone", "frame", "global", "camera")
+PROGRAM_CONFIG_OPS = ("fc2",)
+
+
+def _check_program_configs(program_configs, matmul: str) -> Dict[Tuple[str, str, int], Any]:
+    """The ``program_configs`` argument of ``TtVggtOmega`` -> a plain dict copy (None = ``{}``).  ``ValueError`` on
+    a key that is not a ``(stage, op, S)`` tuple, an unknown stage or op, S that is not an int in
+    ``consts.S_VALUES``, a None value (leaving the key out is how to keep ttnn's own selection), or any entry
+    with ``matmul == "minimal"`` (``minimal_matmul`` takes its own ``MinimalMatmulConfig``; refused, not ignored)."""
+    pcs = dict(program_configs or {})
+    for key, value in pcs.items():
+        if not (isinstance(key, tuple) and len(key) == 3):
+            raise ValueError(f"program_configs key {key!r}: expected a (stage, op, S) tuple")
+        stage, op, S = key
+        if stage not in PROGRAM_CONFIG_STAGES:
+            raise ValueError(f"program_configs key {key!r}: stage {stage!r} not in {PROGRAM_CONFIG_STAGES}")
+        if op not in PROGRAM_CONFIG_OPS:
+            raise ValueError(f"program_configs key {key!r}: op {op!r} not in {PROGRAM_CONFIG_OPS}")
+        if type(S) is not int or S not in consts.S_VALUES:
+            raise ValueError(f"program_configs key {key!r}: S {S!r} is not an int in {consts.S_VALUES}")
+        if value is None:
+            raise ValueError(f"program_configs[{key!r}] is None: leave the key out to keep ttnn's own selection")
+    if pcs and matmul == "minimal":
+        raise ValueError("program_configs with VGGT_FUSED_MATMUL=minimal: minimal_matmul takes its own "
+                         "MinimalMatmulConfig (VGGT_FUSED_MM_BLOCKS); the channel serves ttnn.linear only")
+    return pcs
+
 
 def _call_sigint_deferred(call) -> Tuple[Any, Optional[Callable[[], None]]]:
     """Run ``call()`` with SIGINT held, so that the watchdog's stop cannot land between a C++ trace call
@@ -163,11 +194,26 @@ def _call_sigint_deferred(call) -> Tuple[Any, Optional[Callable[[], None]]]:
 # ============================================================================ the wrapper
 
 class TtVggtOmega:
-    """Owns the device weights / constant tables / per-S traces of one VGGT-Omega."""
+    """Owns the device weights / constant tables / per-S traces of one VGGT-Omega.
+
+    ``program_configs`` (keyword, default None, the same as ``{}``): a ``program_config`` per call site for the
+    ``ttnn.linear`` of ``_block``, keyed ``(stage, op, S)``, e.g. ``{("global", "fc2", 4): cfg}``.  Stages
+    (``PROGRAM_CONFIG_STAGES``) are the ``_block`` calls this class owns: ``backbone`` (24 blocks), ``frame`` (24),
+    ``global`` (the 19 non-register inter-frame blocks), ``camera`` (4 trunk blocks); all blocks of a stage share
+    the entry.  Ops (``PROGRAM_CONFIG_OPS``): ``fc2`` only.  S is the view count; an entry for one S is never used
+    at another.  A site without an entry calls ``ttnn.linear`` exactly as without the channel (no
+    ``program_config`` keyword, ttnn's own selection), so the default changes nothing.  Checked once at
+    construction (``ValueError``) and read-only afterwards (``self.program_configs``, a ``MappingProxyType``).
+    Eager runs and every trace of S use the entries for S; a trace bakes in the configs it was captured with, so
+    trying another config means ``release()`` and a new instance (there is no mutation or re-capture API).
+    Not covered: the register stage (its ``_block`` call is in the stage-1 code, ``port/stage1``),
+    ``run_stage("block")`` (no site), qkv / proj / fc1, the attention matmuls, the camera-branch and dense-head
+    linears.  Whether a config fits its shape is checked by ttnn at the first call, not here."""
 
     def __init__(self, model, device, cfg: Optional[FusedConfig] = None, *,
                  parts: Tuple[str, ...] = PARTS, order: Optional[str] = None,
-                 ttnn_module=None, stage1=None):
+                 ttnn_module=None, stage1=None,
+                 program_configs: Optional[Mapping[Tuple[str, str, int], Any]] = None):
         if ttnn_module is None:
             import ttnn as ttnn_module  # the real ttnn, only when nothing was injected
 
@@ -181,6 +227,7 @@ class TtVggtOmega:
                 raise NotImplementedError(
                     f"{env_name}={getattr(self.cfg, attr)!r}: this knob's non-default path is not ported "
                     f"to VGGT-Omega (only the default {default!r} is implemented)")
+        self.program_configs = MappingProxyType(_check_program_configs(program_configs, self.cfg.matmul))
         self.parts = tuple(parts)
         bad = [p for p in self.parts if p not in PARTS]
         if bad:
@@ -543,14 +590,17 @@ class TtVggtOmega:
             prep(self, S)
 
     # ------------------------------------------------------------------ matmul helpers
-    def _linear(self, h, w, b, *, fp32_out: bool = False, hifi4: Optional[bool] = None):
+    def _linear(self, h, w, b, *, fp32_out: bool = False, hifi4: Optional[bool] = None, program_config=None):
         """``h @ w + b``.  ``fp32_out`` = the port's proj/fc2 recipe (HiFi4 + fp32 dest, fp32 output);
         otherwise ttnn.linear's bf16 default (HiFi2, no fp32 acc) or the same fidelity pinned on
-        ``minimal_matmul`` for the B8 A/B."""
+        ``minimal_matmul`` for the B8 A/B.  ``program_config`` is passed to ``ttnn.linear`` only when it is
+        not None (None: the call carries no such keyword); the ``minimal_matmul`` path refuses it."""
         ttnn = self.ttnn
         if hifi4 is None:
             hifi4 = fp32_out
         if self.cfg.matmul == "minimal":
+            if program_config is not None:
+                raise ValueError("program_config is for ttnn.linear; VGGT_FUSED_MATMUL=minimal uses MinimalMatmulConfig")
             kw: Dict[str, Any] = {"bias_tensor": b, "config": self.mm_cfg,
                                   "compute_kernel_config": self.kcfg_hifi4 if hifi4 else self.kcfg_hifi2}
             if fp32_out:
@@ -561,6 +611,8 @@ class TtVggtOmega:
             kw["compute_kernel_config"] = self.kcfg_hifi4
         if fp32_out:
             kw["dtype"] = ttnn.float32
+        if program_config is not None:
+            kw["program_config"] = program_config
         return ttnn.linear(h, w, **kw)
 
     # ------------------------------------------------------------------ attention
@@ -640,8 +692,13 @@ class TtVggtOmega:
         self._free(merged)
         return out
 
-    def _block(self, x, p, *, rope=None, free_input: bool = True):
-        """One transformer block on the fp32 residual ``x (B, N, C)`` (device resident)."""
+    def _block(self, x, p, *, rope=None, free_input: bool = True, site: Optional[Tuple[str, int]] = None):
+        """One transformer block on the fp32 residual ``x (B, N, C)`` (device resident).  ``site`` = ``(stage, S)``
+        of a call site this class owns (stage in ``PROGRAM_CONFIG_STAGES``): the fc2 linear takes the
+        ``program_configs`` entry ``(stage, "fc2", S)`` if there is one.  None (the stage-1 code,
+        ``run_stage("block")``): no entry."""
+        assert site is None or site[0] in PROGRAM_CONFIG_STAGES, site
+        fc2_pc = None if site is None else self.program_configs.get((site[0], "fc2", site[1]))
         ttnn = self.ttnn
         B, N = x.shape[0], x.shape[1]
         n = ttnn.typecast(x, ttnn.bfloat16)
@@ -666,7 +723,7 @@ class TtVggtOmega:
         self._free(n2)
         h2 = ttnn.gelu(h)
         self._free(h)
-        y = self._linear(h2, p["fc2_w"], p["fc2_b"], fp32_out=True)
+        y = self._linear(h2, p["fc2_w"], p["fc2_b"], fp32_out=True, program_config=fc2_pc)
         self._free(h2)
         if p["ls2"] is not None:
             y2 = ttnn.multiply(y, p["ls2"])
@@ -680,8 +737,9 @@ class TtVggtOmega:
     def _backbone(self, x):
         """Backbone input tokens ``(S, 677, C)`` fp32 (consumed) -> 24 RoPE blocks -> final LN
         ``(S, 677, C)`` fp32, port order."""
+        S = x.shape[0]
         for p in self.dino_blocks:
-            x = self._block(x, p, rope=self.rope_bb)
+            x = self._block(x, p, rope=self.rope_bb, site=("backbone", S))
         # _assemble boundary, decided by the user (2026-12-06): the fp32 final LayerNorm of all 677 rows
         # stays here in `_backbone` and `_assemble` receives the LN output and only moves rows, so the
         # stage-1 check "patch rows bit-identical to the input" is clean (P-2.1 compares this output
@@ -717,12 +775,13 @@ class TtVggtOmega:
         inters: List[Any] = []
         x = tokens  # (S, 689, C)
         for i in range(consts.DEPTH):
-            f = self._block(x, self.frame_blocks[i], rope=self.rope_agg, free_input=True)      # (S, 689, C)
+            f = self._block(x, self.frame_blocks[i], rope=self.rope_agg, free_input=True, site=("frame", S))  # (S, 689, C)
             if i in consts.REGISTER_BLOCKS:
                 g = self._register_stage(f, self.inter_blocks[i], S)                           # (S, 689, C); f kept
             else:
                 fm = self._reshape(f, (1, S * N, C)) if S > 1 else f                           # (1, S*689, C), zero-padded rows
-                gm = self._block(fm, self.inter_blocks[i], rope=None, free_input=not merged_is_view)
+                gm = self._block(fm, self.inter_blocks[i], rope=None, free_input=not merged_is_view,
+                                 site=("global", S))
                 g = self._reshape(gm, (S, N, C)) if S > 1 else gm                              # (S, 689, C), zero-padded rows
                 if S > 1:
                     self._free(gm)
@@ -755,7 +814,7 @@ class TtVggtOmega:
                             epsilon=cam["token_norm_eps"], compute_kernel_config=kc)             # (S, 17, 2C) fp32
         x = self._reshape_owned(t, (1, S * n_sp, Cc))                                          # (1, S*17, 2C)
         for p in self.cam_blocks:
-            x = self._block(x, p)                                                              # Dh 128: score multiply kept
+            x = self._block(x, p, site=("camera", S))                                          # Dh 128: score multiply kept
         x = self._reshape_owned(x, (S, n_sp, Cc))                                              # (S, 17, 2C)
         ci = consts.CAMERA_INDEX_IN_SPECIAL
         c = ttnn.slice(x, [0, ci, 0], [S, ci + 1, Cc], pad_value=0.0)                          # (S, 1, 2C)

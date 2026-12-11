@@ -27,7 +27,7 @@ import torch  # noqa: E402
 
 import fake_ttnn as fake  # noqa: E402
 from models.demos.vggt_omega.tt import omega_constants as K  # noqa: E402
-from models.demos.vggt_omega.tt.ttnn_vggt_omega import FusedConfig, TtVggtOmega  # noqa: E402
+from models.demos.vggt_omega.tt.ttnn_vggt_omega import PROGRAM_CONFIG_STAGES, FusedConfig, TtVggtOmega  # noqa: E402
 
 S_ALL = K.S_VALUES
 ORDERS = K.TOKEN_ORDERS
@@ -334,6 +334,175 @@ def test_stage1_entry_points_with_parts_empty():
                 _check_shapes(_run_twice_leak_free(w, stage, inputs, kw, S, tag), expect, tag)
     with pytest.raises(RuntimeError, match="needs parts"):
         w.run_stage("backbone", {"bb_tokens": torch.zeros(1, K.BB_TOKENS, K.EMBED_DIM)}, 1)
+
+
+# ---------------------------------------------------------------------------- program_config channel (OPT-0)
+
+class _CallLog:
+    """``ttnn_module`` stand-in: forwards to ``fake_ttnn`` and appends every function call the port makes through it
+    (the ``experimental`` / ``transformer`` namespaces included) to ``calls`` as (dotted name, positional args,
+    sorted keyword items, result).  Fake tensors are described by first appearance, so the log also pins the
+    dataflow and every ``deallocate``."""
+    NAMESPACES = ("experimental", "transformer")
+
+    def __init__(self, mod=fake, prefix="", root=None):
+        self._mod, self._prefix, self._root = mod, prefix, root or self
+        if root is None:
+            self.calls, self._ids, self._keep = [], {}, []
+
+    def _desc(self, v):
+        root = self._root
+        if isinstance(v, fake.FakeTensor):
+            if id(v) not in root._ids:
+                root._ids[id(v)] = len(root._ids)
+                root._keep.append(v)          # ids stay unique while the log lives
+            return ("T", root._ids[id(v)], tuple(v.shape), repr(v.dtype), v.layout.name)
+        if isinstance(v, torch.Tensor):
+            return ("torch", tuple(v.shape), str(v.dtype))
+        if isinstance(v, (list, tuple)):
+            return tuple(self._desc(e) for e in v)
+        if isinstance(v, dict):
+            return tuple(sorted((k, self._desc(e)) for k, e in v.items()))
+        if v is None or isinstance(v, (bool, int, float, str)):
+            return v
+        return type(v).__name__
+
+    def __getattr__(self, name):
+        a = getattr(self._mod, name)
+        if name in self.NAMESPACES:
+            return _CallLog(a, self._prefix + name + ".", self._root)
+        if not callable(a) or isinstance(a, type):
+            return a
+
+        def call(*args, **kw):
+            out = a(*args, **kw)
+            self._root.calls.append((self._prefix + name, self._desc(args),
+                                     tuple(sorted((k, self._desc(v)) for k, v in kw.items())), self._desc(out)))
+            return out
+        return call
+
+
+def _record_linear(monkeypatch):
+    """Wrap ``fake.linear``: each call appends ``(x, w, kwargs, capturing)``."""
+    calls = []
+    orig = fake.linear
+
+    def linear(x, w, **kw):
+        calls.append((x, w, kw, fake.Stats.capturing))
+        return orig(x, w, **kw)
+    monkeypatch.setattr(fake, "linear", linear)
+    return calls
+
+
+def _fc2_weights(w):
+    """fc2 weights of the channel's stages, in call order, and of the register blocks (stage-1 code, not covered)."""
+    return ({"backbone": [p["fc2_w"] for p in w.dino_blocks], "frame": [p["fc2_w"] for p in w.frame_blocks],
+             "global": [w.inter_blocks[i]["fc2_w"] for i in range(K.DEPTH) if i not in K.REGISTER_BLOCKS],
+             "camera": [p["fc2_w"] for p in w.cam_blocks]},
+            [w.inter_blocks[i]["fc2_w"] for i in K.REGISTER_BLOCKS])
+
+
+def test_program_configs_default_adds_nothing():
+    """T1: a default-constructed port (no ``program_configs``) and ``program_configs={}`` make the same ttnn calls
+    with the same arguments (construction, eager forwards at S = 1 and 4, release), and no call carries a
+    ``program_config`` keyword."""
+    logs = []
+    for kw in ({}, {"program_configs": {}}):
+        fake.Stats.reset()
+        log = _CallLog()
+        cfg = FusedConfig(env={"VGGT_FUSED_TRACE": "off", "VGGT_FUSED_LOG": "0"})
+        w = TtVggtOmega(_model(), fake.FakeDevice(), cfg, ttnn_module=log, **kw)
+        assert dict(w.program_configs) == {}
+        for S in (1, 4):
+            _check_outputs(w(_images(S)), S)
+        w.release()
+        logs.append((log.calls, list(fake.Stats.launches)))
+    (calls, launches), (calls_empty, launches_empty) = logs
+    with_pc = [c[0] for c in calls if any(k == "program_config" for k, _ in c[2])]
+    assert not with_pc, with_pc[:5]
+    assert calls == calls_empty and launches == launches_empty
+    n_linear = sum(c[0] == "linear" for c in calls)
+    print(f"[dryrun] program_configs None == {{}}: {len(calls)} ttnn calls ({n_linear} linear), none with program_config")
+
+
+@pytest.mark.parametrize("stage", PROGRAM_CONFIG_STAGES)
+def test_program_config_reaches_only_its_site(stage, monkeypatch):
+    """T2: the entry ``(stage, "fc2", 4)`` reaches exactly the fc2 linears of that stage at S = 4, none at S = 1,
+    and never the fc2 of a register block."""
+    pc = object()                 # stands for a ttnn program config (the fake accepts and ignores it)
+    w = _build({"VGGT_FUSED_TRACE": "off"}, program_configs={(stage, "fc2", 4): pc})
+    fc2, reg_fc2 = _fc2_weights(w)
+    assert len(fc2[stage]) == {"backbone": 24, "frame": 24, "global": 19, "camera": 4}[stage]
+    assert len(reg_fc2) == 5
+    calls = _record_linear(monkeypatch)
+    for S in (1, 4):
+        del calls[:]
+        _check_outputs(w(_images(S)), S)
+        carried = [c for c in calls if "program_config" in c[2]]
+        expect = fc2[stage] if S == 4 else []
+        assert len(carried) == len(expect), (stage, S, len(carried))
+        assert all(c[1] is e and c[2]["program_config"] is pc for c, e in zip(carried, expect))
+        assert all(set(c[2]) == {"bias", "compute_kernel_config", "dtype", "program_config"} for c in carried)
+        reg = [c for c in calls if any(c[1] is r for r in reg_fc2)]
+        assert len(reg) == len(reg_fc2) and not any("program_config" in c[2] for c in reg)
+    w.release()
+
+
+def test_program_config_baked_into_s4_capture(monkeypatch):
+    """T3: with ``("global", "fc2", 4)``, ``warm((1, 4))`` (trace multi): the S = 4 capture records the 19 global
+    fc2 linears with the config, the S = 1 capture without it; the S = 4 replay is one execute_trace."""
+    pc = object()
+    w = _build({}, program_configs={("global", "fc2", 4): pc})
+    gl = _fc2_weights(w)[0]["global"]
+    calls = _record_linear(monkeypatch)
+    w.warm((1, 4))
+    assert sorted(w._traces) == [1, 4]
+
+    def global_fc2(S, captured):
+        return [c for c in calls if c[3] == captured and c[0].shape[1] == S * K.AGG_TOKENS and any(c[1] is g for g in gl)]
+
+    assert len(global_fc2(4, True)) == len(gl) == 19
+    assert all(c[2].get("program_config") is pc for c in global_fc2(4, True))
+    assert len(global_fc2(1, True)) == len(gl) and not any("program_config" in c[2] for c in global_fc2(1, True))
+    carried = [c for c in calls if "program_config" in c[2]]
+    assert len(carried) == 2 * len(gl)     # eager warm at S = 4 + the S = 4 capture, nothing else
+    assert all(c in global_fc2(4, c[3]) for c in carried)
+    n0 = len(fake.Stats.launches)
+    _check_outputs(w(_images(4)), 4)
+    assert fake.Stats.launches[n0:] == ["execute_trace"]
+    assert w.release() > 0 and not w._traces
+
+
+@pytest.mark.parametrize("pcs", [
+    {("global", "fc2"): 1}, {("global", "fc2", 4, 0): 1}, {"global": 1},
+    {("register", "fc2", 4): 1}, {("inter", "fc2", 4): 1}, {("global", "fc1", 4): 1}, {("global", "qkv", 4): 1},
+    {("global", "fc2", 0): 1}, {("global", "fc2", 5): 1}, {("global", "fc2", 4.0): 1},
+    {("global", "fc2", True): 1}, {("global", "fc2", "4"): 1}, {("global", "fc2", 4): None},
+], ids=repr)
+def test_program_configs_refused(pcs):
+    """T4: a bad key (not a (stage, op, S) tuple, unknown stage or op, S not an int in 1..4) or a None value is
+    refused at construction."""
+    with pytest.raises(ValueError, match="program_configs"):
+        _build({"VGGT_FUSED_TRACE": "off"}, parts=(), program_configs=pcs)
+
+
+def test_program_configs_minimal_and_read_only():
+    """T4: an entry with MATMUL=minimal is refused (construction and ``_linear``); the mapping is a read-only copy;
+    a ``_block`` site outside the channel's stages is an assertion, not "no entry"."""
+    pc = object()
+    with pytest.raises(ValueError, match="minimal"):
+        _build({"VGGT_FUSED_MATMUL": "minimal"}, parts=(), program_configs={("global", "fc2", 4): pc})
+    wm = _build({"VGGT_FUSED_MATMUL": "minimal"}, parts=(), program_configs={})       # {} = None: accepted
+    with pytest.raises(ValueError, match="minimal"):
+        wm._linear(None, None, None, fp32_out=True, program_config=pc)               # refused before any ttnn call
+    src = {("global", "fc2", 4): pc}
+    w = _build({"VGGT_FUSED_TRACE": "off"}, parts=(), program_configs=src)
+    with pytest.raises(TypeError):
+        w.program_configs[("frame", "fc2", 4)] = pc
+    src[("frame", "fc2", 4)] = pc
+    assert dict(w.program_configs) == {("global", "fc2", 4): pc}
+    with pytest.raises(AssertionError):
+        w._block(None, None, site=("register", 1))
 
 
 # ---------------------------------------------------------------------------- fake rules

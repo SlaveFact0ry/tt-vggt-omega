@@ -1,0 +1,12 @@
+2026-12-11 14:36:30 [opt0_before1] lock taken: owner=coordinator pid=229166 start=2026-12-11T14:36:30+09:00 cmd=port/device/e2e_driver.py --kind synthetic,real --S 1,4 --impl-sha256 848c7e9a78d79fbd
+2026-12-11 14:36:30 [opt0_before1] snapshot files stored with the identifier fields redacted (ttsmi.json: 7 field(s) redacted ttsmi.err: 0 field(s) redacted check.txt: 0 field(s) redacted)
+2026-12-11 14:36:30 [opt0_before1] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=45.7 aiclk= 800 power= 19.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-11 14:36:30 [opt0_before1] program pid 229233 (group 229233), limit 900s: port/device/e2e_driver.py --kind synthetic,real --S 1,4 --impl-sha256 848c7e9a78d79fbd
+2026-12-11 14:37:10 [opt0_before1] program exit rc=0 after 40s (log ~/tt-vggt-omega/port/results/OPT-0_device/opt0_before1.log)
+2026-12-11 14:37:10 [opt0_before1] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 3 of 6 file(s) rewritten
+2026-12-11 14:37:19 [opt0_before2] lock taken: owner=coordinator pid=229961 start=2026-12-11T14:37:19+09:00 cmd=port/device/e2e_driver.py --kind synthetic,real --S 1,4 --impl-sha256 848c7e9a78d79fbd
+2026-12-11 14:37:19 [opt0_before2] snapshot files stored with the identifier fields redacted (ttsmi.json: 7 field(s) redacted ttsmi.err: 0 field(s) redacted check.txt: 0 field(s) redacted)
+2026-12-11 14:37:19 [opt0_before2] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=53.1 aiclk= 800 power= 22.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-11 14:37:19 [opt0_before2] program pid 230027 (group 230027), limit 900s: port/device/e2e_driver.py --kind synthetic,real --S 1,4 --impl-sha256 848c7e9a78d79fbd
+2026-12-11 14:37:57 [opt0_before2] program exit rc=0 after 38s (log ~/tt-vggt-omega/port/results/OPT-0_device/opt0_before2.log)
+2026-12-11 14:37:57 [opt0_before2] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 3 of 6 file(s) rewritten
