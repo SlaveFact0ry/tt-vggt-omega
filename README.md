@@ -88,10 +88,11 @@ tt-vggt-omega/
   NOTICE                       # which files derive from changh95/tt-vggt @51e97e7 (Apache-2.0)
   third_party/APACHE-2.0.txt   # Apache-2.0 license text
   README.md                    # noncommercial research use only; states use of the VGGT-Omega Research Materials
-  .gitignore                   # weights/ .venv-gpu/ golden/ probe/ref/*.pt probe/device/*.pt
+  .gitignore                   # weights/ golden/ .venv-gpu/, Python caches, generated/ port/profile/ port/BOARD.lock, probe/* except REPORT.md and reuse_table.md, vggt-omega/ .vscode/
   models/demos/vggt_omega/tt/  # port code
   models/tests/                # host proofs, fake-ttnn dry run
-  port/                        # LOG.md, results/, stage1/, profile/
+  port/                        # CONTEX.md, LOG.md, PUBLISH_CHECK.md, device/, results/, stage1/ (port/profile/ is ignored raw profile data)
+  probe/                       # REPORT.md, reuse_table.md from the probing stage; the rest of probe/ is not committed
   golden/                      # reference tensors, never committed
 ```
 
