@@ -1885,3 +1885,71 @@ T2는 부하 평균이 1 아래로 내려간 뒤 시작했습니다(첫 경우�
 - 보드: 실행 아홉(e2e 셋, `op_bench.py` 여섯), 모두 `board_run.sh`를 거쳤고 종료 코드 0, 멈춤 0. `port/BOARD.lock` 없음. `~/tt-metal`, `~/tt-vggt`는 읽기만 했습니다.
 - 시계: 14:19 시작, 예산 3시간. 15:11~18:59는 오지 않는 에이전트 보고를 기다리며 지나갔고(위 "예산 150% 초과로 멈춤" 항목), 사용자 답 뒤 19:01부터 이어 이 항목까지 왔습니다. 일한 구간은 14:19~15:11과 19:01~지금입니다.
 - 사용자에게 남는 것: 두 fc2 프로그램의 차이 분석과 `program_config` 결정(이 작업은 자료와 도구만). 조율 세션이 고른 것(프로그램 캐시 동일성으로 설정을 확인하는 방식, 통로의 범위가 fc2이고 레지스터 단계가 빠진 것, seed 고정 난수와 두 기준)은 사용자가 바꿀 수 있습니다. `port/results/PUB-2.md`의 커밋하지 않은 수정은 그대로 두었습니다.
+
+### 21:38 SPIKE-G: 사용자 지시 (예산 2시간, 시계 21:37부터. 23:37을 넘기면 중단하고 보고)
+
+- 사용자 지시(붙여 넣은 글, 글자 그대로):
+  > 작업 SPIKE-G: ttnn.generic_op가 p150a에서 쓸 수 있는 길인지 확인 (예산 2 h, 넘으면 중단하고 보고)
+  >
+  > 배경: 포트 레포 안에 직접 쓴 커널을 두고 ttnn.generic_op로 부르는 길을 검토한다. 고정 태그의 tests/ttnn/unit_tests/operations/debug/test_generic_op.py는 Blackhole에서 건너뛰게 되어 있어("Not tested / built for Blackhole") 검증되지 않은 길이다. "안 된다"도 유효한 결과다. 우회 구현은 하지 않는다.
+  >
+  > 단계마다 통과해야 다음으로 간다. 실패하면 그 단계에서 멈추고 오류 전문을 보고한다.
+  >
+  > G1. eager, 트리 안 커널
+  >     - 위 테스트의 test_eltwise_exp를 p150a 코어 격자에 맞춰 옮긴다(커널은 tt-metal 트리의 기존 파일 그대로).
+  >     - 타일 수 1, 64, 704로 돌려 torch.exp 대비 float64 PCC와 최대 오차를 적는다.
+  >
+  > G2. 레포 안 커널 경로
+  >     - 같은 compute 커널 파일을 포트 레포(models/demos/vggt_omega/tt/kernels/)에 복사하고 그 경로로 부른다.
+  >     - 절대 경로가 거부되면 오류를 적고, KernelDescriptor.SourceType에 다른 값이 있는지 소스에서 확인해 보고한다.
+  >
+  > G3. 프로그램 캐시
+  >     - 같은 호출을 두 번 해서 두 번째가 캐시를 타는지, 입력 텐서를 바꿔도 결과가 맞는지 확인한다.
+  >
+  > G4. 트레이스
+  >     - generic_op 하나와 기존 op 하나(ttnn.add)를 이은 작은 그래프를 캡처하고 3회 재생한다. 재생끼리, 그리고 eager와 비트 단위로 같은지 확인한다.
+  >     - 포트의 트레이스 규칙을 지킨다: 캡처 전에 eager로 한 번 돌리고, 트레이스가 살아 있는 동안 eager로 돌리지 않는다.
+  >
+  > 규칙: 실행마다 제한 시간을 건다. 멈춤이 나면 SIGINT·SIGTERM만 쓰고 kill -9는 쓰지 않는다. 리셋은 사용자 승인 뒤에만 한다. BOARD.lock을 쓴다. ~/tt-metal은 고치지 않는다. 스파이크 코드는 port/spike/generic/에 두고 포트 클래스는 건드리지 않는다.
+  >
+  > 출력: port/results/SPIKE-G.md (단계별 통과·실패, 명령, 오류 전문, 재지 않은 것).
+- 시작할 때의 상태(21:37): `port/BOARD.lock` 없음. `main` = `44d99a9`, 작업 트리에는 `port/results/PUB-2.md`의 커밋하지 않은 수정만. `~/tt-metal` `8b98410e730`. 1분 부하 0.04.
+- 고정 태그의 `test_eltwise_exp`(조율 세션이 읽음): 코어 격자를 `CoreCoord(7, 7)`로 고정(8 × 8), 타일 수 1·12·64·128, `split_work_to_cores`의 둘째 코어 묶음이 비어 있어야 한다고 단언(compute 커널 `eltwise_sfpu.cpp`가 코어당 타일 수를 컴파일 시 인자로 받음). 커널 셋은 트리 안 상대 경로, `SourceType.FILE_PATH`. 비교는 `ttnn.exp`와 `torch.allclose`.
+- 읽은 방식(조율 세션의 선택. 사용자가 바꿀 수 있습니다):
+  - "p150a 코어 격자에 맞춰": 장치가 알려 주는 격자 전체(OPT-0에서 11 × 10)를 `split_work_to_cores`에 줍니다. 타일 수가 코어 수로 나누어떨어지지 않아 코어 묶음이 둘 생기면(704 타일이 그럴 것으로 보임, 추론) 같은 커널 파일을 묶음마다 다른 컴파일 시 인자로 두 번 적습니다(tt-metal의 프로그램 공장들이 쓰는 꼴. 커널 파일은 그대로). 이것이 장치에서 거부되면 G1의 그 경우는 실패로 적고 멈춥니다. 원 테스트의 8 × 8 격자로 돌아가는 것은 하지 않습니다.
+  - G2의 복사본은 바이트까지 같은 사본으로 두고(sha256으로 확인) 절대 경로로 부릅니다. 거부되면 지시대로 오류와 `SourceType`의 다른 값을 적고 멈춥니다(다른 값으로 다시 시도하지 않음: "우회 구현은 하지 않는다").
+  - 스파이크 드라이버는 다른 드라이버처럼 `board_run.sh` 밖에서는 `import ttnn` 전에 거부하게 하고, 단계마다 따로 실행합니다.
+- `eltwise_sfpu.cpp`는 tt-metal의 파일(Apache-2.0, SPDX 머리 있음)입니다. 사본을 저장소에 두면 `NOTICE`에 tt-metal 유래 파일이 처음 생깁니다. `NOTICE`는 고치지 않고 결과 문서에 결정 항목으로 올립니다.
+
+### 21:53 SPIKE-G: 드라이버, 소스에서 읽은 것, 예측
+
+- 구현 에이전트(보드 없음, 실제 ttnn import 없음): `port/spike/generic/spike_generic.py`(832줄, `--step g1|g2|g3|g4`, 단계마다 한 프로세스, 스키마 `spike-g/1`), `port/spike/generic/README.md`, `models/demos/vggt_omega/tt/kernels/eltwise_sfpu.cpp`(tt-metal의 `tests/tt_metal/tt_metal/test_kernels/compute/eltwise_sfpu.cpp`와 바이트까지 같은 사본, sha256 `94e54c0d6f232d5a…`). 감시 스크립트 밖에서는 `import ttnn` 전에 종료 코드 2로 거부. 지금 별도 검증 에이전트가 보드 실행 전 검토 중.
+- 구현 에이전트가 tt-metal `8b98410e730` 소스에서 읽었다고 보고한 것(조율 세션은 다시 읽지 않음):
+  - `KernelDescriptor.SourceType`의 값은 `FILE_PATH`와 `SOURCE_CODE` 둘(`tt_metal/api/tt-metalium/program_descriptors.hpp` 141줄).
+  - 경로 해석(`tt_metal/impl/kernels/kernel.cpp` 50~87줄): 절대 경로는 그대로 돌려줌. 상대 경로는 현재 폴더, `TT_METAL_KERNEL_PATH`, 시스템 커널 폴더, 루트 순.
+  - generic op의 프로그램 해시(`generic_op_device_operation.cpp` 46~111줄)는 런타임 인자의 값이 아니라 개수를 넣음. 캐시에 맞으면 호출 때의 디스크립터에서 런타임 인자를 다시 복사함.
+  - `skip_for_blackhole`은 pytest의 skipif 표시일 뿐임(`models/common/utility_functions.py` 1072~1077줄).
+  - 트레이스 안에서 `generic_op`를 쓰는 테스트나 모델은 이 커밋에 없음.
+- 11 × 10 격자의 나눔(구현 에이전트가 `work_split.cpp`에서 계산): 1 타일 = 1코어 × 1. 64 타일 = 64코어 × 1. 704 타일 = 44코어 × 7 + 66코어 × 6(묶음 둘).
+- 실행 명령(조율 세션이 `--owner coordinator`로, `--wait` 없이):
+  - `port/device/board_run.sh spikeg_g1 600 --logs port/results/SPIKE-G_device --owner coordinator -- port/spike/generic/spike_generic.py --step g1`
+  - `port/device/board_run.sh spikeg_g2 600 --logs port/results/SPIKE-G_device --owner coordinator -- port/spike/generic/spike_generic.py --step g2`
+  - `port/device/board_run.sh spikeg_g3 300 --logs port/results/SPIKE-G_device --owner coordinator -- port/spike/generic/spike_generic.py --step g3`
+  - `port/device/board_run.sh spikeg_g4 300 --logs port/results/SPIKE-G_device --owner coordinator -- port/spike/generic/spike_generic.py --step g4`
+- **예측**(측정 전. 구현 에이전트의 값을 조율 세션이 받아 적고 자기 확신을 덧붙임. 모두 추론):
+
+  | # | 항목 | 예측 |
+  | --- | --- | --- |
+  | G1-a | 1, 64 타일 | 통과. `pcc64` 0.99996~0.99998, 최대 절대 오차 0.008~0.016, 타일 수마다 캐시 항목 +1 |
+  | G1-b | 704 타일(묶음 둘) | 통과(조율 세션의 확신은 1·64보다 낮음: 묶음 둘은 원 테스트가 하지 않는 꼴) |
+  | G1-c | `ttnn.exp`와 비트 단위로 같은지 | 같거나 아주 가까움(확신 낮음) |
+  | G2 | 절대 경로 | 받아들여짐. 수치는 G1과 같음. compute 커널은 다시 컴파일됨 |
+  | G3 | 캐시 | A +1, B +0, C +0. B는 A와 비트 단위로 같고 C는 X2에 맞음 |
+  | G4 | 트레이스 | 재생 셋이 서로, 그리고 eager와 비트 단위로 같음. 다른 데이터의 재생은 `pcc64` ≥ 0.9999(조율 세션의 확신 중간: 이 커밋에 선례 없음) |
+  | 공통 | 멈춤 | 없음. 단계마다 10~120초(커널 JIT 컴파일 포함) |
+
+### 21:56 SPIKE-G: 드라이버 검토, 커밋, 실행 순서
+
+- 검토(별도 검증 에이전트, 보고만): g1~g4 모두 보드 실행 가능, 막힘 0, 고칠 것 5, 참고 6. 원 테스트와 줄마다 대조해 같음(격자와 묶음 둘의 처리만 다름). 묶음 둘일 때 코어마다 reader·compute·writer의 타일 수가 같은 값에서 나옴. 704 타일의 나눔(44 × 7 + 66 × 6)을 `work_split.cpp`에서 다시 계산해 같음. G4의 순서는 포트의 `_capture`와 같음(캡처 전, 트레이스가 없을 때의 예열 한 번 포함). JIT 산출물은 `~/.cache/tt-metal-cache/`로 가고 `~/tt-metal` 밖임(`tt_metal/jit_build/build.cpp` 113~132줄).
+- 고칠 것 다섯(모두 판정과 기록에 관한 것, 장치 호출은 그대로): (1) G3에서 A가 캐시 항목을 늘렸는지를 검사하지 않음, (2) G3에서 B의 정확도를 판정하지 않음, (3) G3에서 X2가 다른 버퍼·다른 데이터라는 것을 검사하지 않음, (4) 소단계가 시작될 때 JSON을 쓰지 않음(로그 줄은 있음), (5) G1·G2의 덧붙인 `ttnn.exp` 비교에서 예외가 나면 종료 코드 3이 됨. 검토한 판을 그대로 커밋해 돌리고, (1)~(3)은 조율 세션이 JSON의 기록(`cache_entries`, B의 `accuracy`, 버퍼 주소)으로 직접 판정합니다. 드라이버는 고치지 않습니다(스파이크).
+- 드라이버 sha256 앞자리 `56120a2e6edf7049`. 순서: g1 → g2 → g3을 종료 코드 0일 때만 이어서 돌리고, G3의 JSON을 본 뒤 g4를 돌립니다.
