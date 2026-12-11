@@ -1,0 +1,456 @@
+{
+ "schema": "spike-g/1",
+ "argv": [
+  "~/tt-vggt-omega/port/spike/generic/spike_generic.py",
+  "--step",
+  "g2"
+ ],
+ "start": "2026-12-11T22:24:37+0900",
+ "end": "2026-12-11T22:24:40+0900",
+ "exit_code": 0,
+ "interrupted": false,
+ "pass": true,
+ "failed_at": null,
+ "git": {
+  "head": "e30ec71a5ed6e8d74904b3ec7064fd20200a8abb",
+  "dirty_tracked": [
+   " M port/results/PUB-2.md",
+   " M port/results/SPIKE-G_device/events.log"
+  ]
+ },
+ "env": {
+  "BOARD_LOCK_PID": "330668",
+  "BOARD_LOGS": "~/tt-vggt-omega/port/results/SPIKE-G_device",
+  "BOARD_RUN_NAME": "spikeg_g2_moved",
+  "TT_DEVICE_ID": "0",
+  "TT_METAL_HOME": "~/tt-metal",
+  "TT_METAL_RUNTIME_ROOT": "~/tt-metal",
+  "TT_WEIGHTS_REVISION": "860abec7937da0a4c03c41d3c269c366e82abdf9"
+ },
+ "step": "g2",
+ "pcc_min": 0.9999,
+ "pcc_min_note": "this driver's own pass threshold for the spike (not a project line)",
+ "kernel": {
+  "choice": "repo",
+  "compute_source_passed": "~/tt-vggt-omega/port/spike/generic/kernels/eltwise_sfpu.cpp",
+  "source_type": "FILE_PATH",
+  "root_env": "TT_METAL_RUNTIME_ROOT",
+  "tree": {
+   "path": "~/tt-metal/tests/tt_metal/tt_metal/test_kernels/compute/eltwise_sfpu.cpp",
+   "sha256": "94e54c0d6f232d5a26f395a1700ce2dfa419fd626e40698ad0a78076268fab0a"
+  },
+  "repo": {
+   "path": "port/spike/generic/kernels/eltwise_sfpu.cpp",
+   "sha256": "94e54c0d6f232d5a26f395a1700ce2dfa419fd626e40698ad0a78076268fab0a"
+  },
+  "identical": true,
+  "reader": "ttnn/cpp/ttnn/operations/eltwise/unary/device/kernels/dataflow/reader_unary_interleaved_start_id.cpp",
+  "writer": "ttnn/cpp/ttnn/operations/eltwise/unary/device/kernels/dataflow/writer_unary_interleaved_start_id.cpp"
+ },
+ "phases_s": {
+  "import": 1.339,
+  "open_device": 0.23,
+  "step_g2": 1.083,
+  "close_device": 0.001
+ },
+ "substeps": [
+  {
+   "name": "tiles_1",
+   "inputs": {
+    "num_tiles": 1,
+    "shape": [
+     1,
+     1,
+     32,
+     32
+    ],
+    "seed": 0,
+    "data": "torch.rand(shape, generator=torch.Generator().manual_seed(seed)).to(torch.bfloat16)",
+    "compute_source": "~/tt-vggt-omega/port/spike/generic/kernels/eltwise_sfpu.cpp"
+   },
+   "results": {
+    "split": {
+     "num_cores": 1,
+     "core_grid": [
+      [
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     "groups": [
+      {
+       "ranges": [
+        [
+         0,
+         0,
+         0,
+         0
+        ]
+       ],
+       "cores": 1,
+       "tiles_per_core": 1
+      }
+     ],
+     "tiles_assigned": 1
+    },
+    "descriptor_hash": "2679354258214676800",
+    "call": {
+     "cache_entries_before": 0,
+     "cache_entries_after": 1,
+     "cache_entries_added": 1,
+     "call_ms": 509.75,
+     "host_return_ms": 509.637,
+     "addresses": {
+      "inputs": [
+       5848704
+      ],
+      "output": 5850752,
+      "returned": 5850752
+     }
+    },
+    "accuracy": {
+     "reference": "torch.exp of the bf16-rounded input, float64",
+     "pcc64": 0.9999710181523679,
+     "max_abs_err": 0.011289669125668755,
+     "finite": true
+    },
+    "vs_ttnn_exp": {
+     "bit_equal": true,
+     "n_diff": 0,
+     "numel": 1024,
+     "max_abs_diff": 0.0,
+     "allclose_default": true,
+     "note": "recorded only; allclose_default is what test_eltwise_exp asserted"
+    }
+   },
+   "checks": [
+    {
+     "name": "output.shape",
+     "value": [
+      1,
+      1,
+      32,
+      32
+     ],
+     "threshold": [
+      1,
+      1,
+      32,
+      32
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "output.dtype",
+     "value": "DataType.BFLOAT16",
+     "threshold": "DataType.BFLOAT16",
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "output.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "output.pcc64",
+     "value": 0.9999710181523679,
+     "threshold": 0.9999,
+     "ok": true,
+     "reason": null
+    }
+   ],
+   "fail_reasons": [],
+   "status": "pass",
+   "pass": true,
+   "error": null,
+   "traceback": null
+  },
+  {
+   "name": "tiles_64",
+   "inputs": {
+    "num_tiles": 64,
+    "shape": [
+     1,
+     64,
+     32,
+     32
+    ],
+    "seed": 0,
+    "data": "torch.rand(shape, generator=torch.Generator().manual_seed(seed)).to(torch.bfloat16)",
+    "compute_source": "~/tt-vggt-omega/port/spike/generic/kernels/eltwise_sfpu.cpp"
+   },
+   "results": {
+    "split": {
+     "num_cores": 64,
+     "core_grid": [
+      [
+       0,
+       0,
+       5,
+       9
+      ],
+      [
+       6,
+       0,
+       6,
+       3
+      ]
+     ],
+     "groups": [
+      {
+       "ranges": [
+        [
+         0,
+         0,
+         5,
+         9
+        ],
+        [
+         6,
+         0,
+         6,
+         3
+        ]
+       ],
+       "cores": 64,
+       "tiles_per_core": 1
+      }
+     ],
+     "tiles_assigned": 64
+    },
+    "descriptor_hash": "11316961230966290215",
+    "call": {
+     "cache_entries_before": 2,
+     "cache_entries_after": 3,
+     "cache_entries_added": 1,
+     "call_ms": 0.6943,
+     "host_return_ms": 0.6401,
+     "addresses": {
+      "inputs": [
+       5848704
+      ],
+      "output": 5865088,
+      "returned": 5865088
+     }
+    },
+    "accuracy": {
+     "reference": "torch.exp of the bf16-rounded input, float64",
+     "pcc64": 0.9999719684628761,
+     "max_abs_err": 0.011289669125668755,
+     "finite": true
+    },
+    "vs_ttnn_exp": {
+     "bit_equal": true,
+     "n_diff": 0,
+     "numel": 65536,
+     "max_abs_diff": 0.0,
+     "allclose_default": true,
+     "note": "recorded only; allclose_default is what test_eltwise_exp asserted"
+    }
+   },
+   "checks": [
+    {
+     "name": "output.shape",
+     "value": [
+      1,
+      64,
+      32,
+      32
+     ],
+     "threshold": [
+      1,
+      64,
+      32,
+      32
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "output.dtype",
+     "value": "DataType.BFLOAT16",
+     "threshold": "DataType.BFLOAT16",
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "output.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "output.pcc64",
+     "value": 0.9999719684628761,
+     "threshold": 0.9999,
+     "ok": true,
+     "reason": null
+    }
+   ],
+   "fail_reasons": [],
+   "status": "pass",
+   "pass": true,
+   "error": null,
+   "traceback": null
+  },
+  {
+   "name": "tiles_704",
+   "inputs": {
+    "num_tiles": 704,
+    "shape": [
+     1,
+     704,
+     32,
+     32
+    ],
+    "seed": 0,
+    "data": "torch.rand(shape, generator=torch.Generator().manual_seed(seed)).to(torch.bfloat16)",
+    "compute_source": "~/tt-vggt-omega/port/spike/generic/kernels/eltwise_sfpu.cpp"
+   },
+   "results": {
+    "split": {
+     "num_cores": 110,
+     "core_grid": [
+      [
+       0,
+       0,
+       10,
+       9
+      ]
+     ],
+     "groups": [
+      {
+       "ranges": [
+        [
+         0,
+         0,
+         3,
+         9
+        ],
+        [
+         4,
+         0,
+         4,
+         3
+        ]
+       ],
+       "cores": 44,
+       "tiles_per_core": 7
+      },
+      {
+       "ranges": [
+        [
+         4,
+         4,
+         4,
+         9
+        ],
+        [
+         5,
+         0,
+         10,
+         9
+        ]
+       ],
+       "cores": 66,
+       "tiles_per_core": 6
+      }
+     ],
+     "tiles_assigned": 704
+    },
+    "descriptor_hash": "17392066550089957743",
+    "call": {
+     "cache_entries_before": 3,
+     "cache_entries_after": 4,
+     "cache_entries_added": 1,
+     "call_ms": 526.7805,
+     "host_return_ms": 526.6084,
+     "addresses": {
+      "inputs": [
+       5848704
+      ],
+      "output": 6028928,
+      "returned": 6028928
+     }
+    },
+    "accuracy": {
+     "reference": "torch.exp of the bf16-rounded input, float64",
+     "pcc64": 0.9999718757140726,
+     "max_abs_err": 0.011289669125668755,
+     "finite": true
+    },
+    "vs_ttnn_exp": {
+     "bit_equal": true,
+     "n_diff": 0,
+     "numel": 720896,
+     "max_abs_diff": 0.0,
+     "allclose_default": true,
+     "note": "recorded only; allclose_default is what test_eltwise_exp asserted"
+    }
+   },
+   "checks": [
+    {
+     "name": "output.shape",
+     "value": [
+      1,
+      704,
+      32,
+      32
+     ],
+     "threshold": [
+      1,
+      704,
+      32,
+      32
+     ],
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "output.dtype",
+     "value": "DataType.BFLOAT16",
+     "threshold": "DataType.BFLOAT16",
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "output.finite",
+     "value": true,
+     "threshold": true,
+     "ok": true,
+     "reason": null
+    },
+    {
+     "name": "output.pcc64",
+     "value": 0.9999718757140726,
+     "threshold": 0.9999,
+     "ok": true,
+     "reason": null
+    }
+   ],
+   "fail_reasons": [],
+   "status": "pass",
+   "pass": true,
+   "error": null,
+   "traceback": null
+  }
+ ],
+ "error": null,
+ "traceback": null,
+ "device": {
+  "arch": "Arch.BLACKHOLE",
+  "grid": [
+   11,
+   10
+  ],
+  "l1_small_size": 65536,
+  "trace_region_size": 1610612736
+ }
+}

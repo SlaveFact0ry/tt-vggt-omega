@@ -421,3 +421,22 @@ JSON의 `start` 21:57:25, `end` 21:57:28, `phases_s`는 `import` 1.343, `open_de
 - 보드 실행: 21:56:50~21:57:29(`events.log`의 첫 `lock taken`부터 마지막 `program exit`까지).
 - 이 문서를 처음 다 쓴 시각: 22:04(`date`).
 - 검증 A차 뒤 수정을 마친 시각: 22:14(`date`).
+
+## 9. 덧붙임: 커널 사본을 옮긴 뒤의 G2 재실행 (2026-12-11 정리 작업)
+
+이 절은 검증 A·B차 뒤에 조율 세션이 덧붙인 것이고, 별도 검증을 받지 않았습니다(검증 뒤 수정, 재검증 안 됨). 1~8절의 글은 고치지 않았습니다.
+
+- 사용자 지시(`port/LOG.md` 2026-12-11 "22:21 정리 작업: 사용자 지시" 1번)에 따라 커널 사본을 `models/demos/vggt_omega/tt/kernels/eltwise_sfpu.cpp`에서 `port/spike/generic/kernels/eltwise_sfpu.cpp`로 옮겼습니다(커밋 `e30ec71`, `git mv`, 내용은 그대로이고 sha256은 `94e54c0d6f232d5a26f395a1700ce2dfa419fd626e40698ad0a78076268fab0a`). 1~8절과 `port/results/SPIKE-G_verify.md`, 그때의 실행 파일이 적은 경로는 옮기기 전의 경로입니다.
+- 드라이버는 경로 상수 `REPO_COMPUTE`와 설명 글 한 줄, 두 줄만 바뀌었습니다(`git diff 5c2bbcf e30ec71 -- port/spike/generic/spike_generic.py`, sha256 앞자리 `29950e57b54c5695`). 바꾼 것은 실행 전에 별도 검증 에이전트가 검토했습니다(`port/LOG.md` "정리 작업: 1~3번의 수정과 검토" 항목: 막힘 0).
+- `NOTICE`에 이 파일의 tt-metal 유래를 적었습니다(같은 커밋). 7절 (a)와 (b)는 이것으로 정해졌습니다: `NOTICE`에 더하고, `port/spike/generic/`은 저장소에 남깁니다.
+- 재실행 명령: `port/device/board_run.sh spikeg_g2_moved 600 --logs port/results/SPIKE-G_device --owner coordinator -- port/spike/generic/spike_generic.py --step g2`
+- 결과(`port/results/SPIKE-G_device/spikeg_g2_moved.json`, `events.log`): 22:24:37~22:24:43, 프로그램 6초, 종료 코드 0, `pass` true, 멈춤 없음, 시작 44.0 °C·19.0 W. 코드 커밋은 JSON의 `git.head` = `e30ec71`. 넘긴 경로는 `~/tt-vggt-omega/port/spike/generic/kernels/eltwise_sfpu.cpp`(절대 경로, `FILE_PATH`), 사본과 트리 파일의 sha256은 같습니다.
+
+  | 타일 수 | 코어 나눔 | `pcc64` | 최대 절대 오차 | `ttnn.exp`와 비트 단위로 같은지 | 캐시 항목 | `call_ms` | 디스크립터 해시 |
+  | --- | --- | --- | --- | --- | --- | --- | --- |
+  | 1 | 1코어 × 1 | 0.9999710182 | 0.011289669 | 같음(다른 원소 0) | 0 → 1 | 509.75 | 2679354258214676800 |
+  | 64 | 64코어 × 1 | 0.9999719685 | 0.011289669 | 같음(다른 원소 0) | 2 → 3 | 0.694 | 11316961230966290215 |
+  | 704 | 44코어 × 7 + 66코어 × 6 | 0.9999718757 | 0.011289669 | 같음(다른 원소 0) | 3 → 4 | 526.78 | 17392066550089957743 |
+
+  `pcc64`와 최대 절대 오차는 첫 G2(`spikeg_g2.json`)와 같은 값입니다(JSON의 값끼리 `==`로 비교). 디스크립터 해시 셋은 첫 G2와 다릅니다(경로 문자열이 다름).
+- 다시 돌린 것은 G2뿐입니다. G3와 G4는 옮긴 경로로 다시 돌리지 않았습니다.

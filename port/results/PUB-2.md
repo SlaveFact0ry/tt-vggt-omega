@@ -4,6 +4,8 @@
 
 이 문서는 그것을 담는 커밋보다 먼저 쓰였습니다. 그 커밋의 해시, 그 커밋에 대한 마지막 스캔(4.2절), 임시 폴더 삭제(5절)는 커밋 뒤에 작업 트리의 이 파일에 채우며, 채운 글은 커밋되지 않습니다.
 
+**커밋 뒤에 채운 것(커밋되지 않음, 2026-12-11 14:04, 조율 세션)**: 이 문서를 담은 커밋은 `5b5409afb43474d699d6320fd9e1dfd23badb5c7`이고 이것이 마지막 HEAD입니다. 마지막 스캔(스캔 F, 4.2절)은 `main` = `5b5409afb43474d699d6320fd9e1dfd23badb5c7`, 태그 `port-baseline` = `f013c1e958a617a6860bdc76ecd469384fb71c4a` → `ab24d4344561a06ad1db4650eb0fe0df9e64d711`에 대해 통과했습니다: 새 클론의 객체 639개(blob 359, tree 228, commit 51, tag 1), 도구 `0 of 639 object(s) …`·`0 of 288 file(s) …`(둘 다 `exit 0`), 가리는 대상 패턴 0건, `token_like`와 `private_key_block`은 모든 객체에서 0건, `main`의 커밋 51개 각각의 트리에서도 0건. 검증 에이전트가 자기 클론에서 따로 한 스캔도 같은 수입니다. 임시 폴더는 14:03:28에 지웠습니다(5절). 이 채운 글들(이 문단, 요약 표 5행, 3절의 커밋 해시, 4.2절, 5절)은 스캔 F에 들어 있지 않습니다.
+
 이 문서에는 식별자의 값(홈 경로, 로그인 이름, 호스트 이름, 보드·ASIC id, 커밋 작성자의 이름·이메일)을 적지 않습니다. 대조 스크립트의 가짜 값은 종류와 길이, 또는 자리표시로만 적습니다. 스크립트의 전문은 싣지 않습니다. 경로는 `~/...`, 저장소 기준 경로, 또는 `$S/...`(`$S`는 저장소 밖의 임시 폴더, 권한 700)로 적습니다.
 
 ## 요약
@@ -14,7 +16,7 @@
 | 2 Apache-2.0 고지 보완 | `4fc892b`(13:42:23, 훅 `0 of 284 file(s) …`): `NOTICE` +3 -2, `README.md` +9(`## Acknowledgements`), `models/tests/test_ttvggt_runner_host.py` +2(머리 두 줄). 그 테스트 파일만 pytest 한 번: `70 passed in 5.41s`. 조율 세션의 선택 다섯(i~v)은 결정 항목에도 있습니다. | 2 |
 | 3 문서 커밋 | 한 커밋에 다섯 파일: `PUB-1.md`, `PUB-1_verify.md`, 이 문서(사용자의 셋)와 `PUB-2_verify.md`, `port/LOG.md`의 PUB-2 항목(조율 세션이 더함). `PUB-1.md`는 2,081줄에서 1,054줄로(스크립트 전문 여덟과 긴 here-document 넷을 한 줄로), `PUB-1_verify.md`는 473줄에서 475줄로(개인 키 머리줄 하나를 자리표시로, 머리 문단 하나). 커밋 해시는 커밋 뒤에 채웁니다. | 3 |
 | 4 새 클론 스캔 | 스캔 E(`main` = `4fc892b`, 문서 커밋 전): 클론 630 = 실제 저장소의 모든 참조에서 닿는 것 630(blob 354, tree 225, commit 50, tag 1). 도구 `0 of 630 object(s)`, `0 of 284 file(s)`, 둘 다 `exit 0`. 가리는 대상 패턴 0, `token_like` 일곱 행과 `private_key_block` 모든 곳 0, 대조 63/63, 6/6, 37/37. 스캔 D(`c23e647`, 623)와의 차이는 들어온 객체 23개와 나간 객체 16개로 모두 설명됩니다(4.1). 마지막 스캔은 커밋 뒤에 채웁니다. | 4 |
-| 5 임시 폴더 삭제 | 커밋 뒤에 채웁니다. | 5 |
+| 5 임시 폴더 삭제 | (커밋 뒤에 채움) 14:03:28에 임시 폴더 전체를 지웠습니다(파일 691개, 15,759,557 B). 남은 것 없음. | 5 |
 
 ## 옛 해시와 새 해시
 
@@ -248,7 +250,7 @@ PUB-1 두 파일의 정리(다른 구현 에이전트가 하고 검증 에이전
 - 옛 `PUB-0.md`의 가짜 세 줄(줄 전체, 그리고 셋째 줄의 네 낱말 하나하나)을 바이트열로 찾은 수: 작업 트리의 `PUB-1.md`, `PUB-1_verify.md` 모두 0.
 - 두 파일의 본문은 옛 해시와 옛 줄 번호를 그대로 적습니다(1.8). 고치지 않았습니다.
 
-커밋 해시: (커밋 뒤에 채움)
+커밋 해시: `5b5409afb43474d699d6320fd9e1dfd23badb5c7`(2026-12-11 14:00:33 KST, `docs: PUB-1 and PUB-2 reports and verification, PUB-2 log entry with the commit hash mapping`). 조율 세션이 훅을 거쳐 커밋했습니다(`0 of 288 file(s) …`, `--no-verify` 없음). `git show --stat`: `5 files changed, 2214 insertions(+)`. 이 줄은 커밋 뒤에 채운 글이고 커밋되지 않았습니다.
 
 ## 4. 새 클론 스캔
 
@@ -355,11 +357,118 @@ cd ~/tt-vggt-omega && git merge-base --is-ancestor origin/main main && echo "ori
 
 ### 4.2 마지막 스캔 (문서 커밋 뒤)
 
-(커밋 뒤에 채움. 채운 글은 커밋되지 않습니다)
+(커밋 `5b5409a` 뒤에 채운 글입니다. 커밋되지 않았습니다.)
+
+**스캔 F는 `main` = `5b5409afb43474d699d6320fd9e1dfd23badb5c7`, 태그 `port-baseline` = `f013c1e958a617a6860bdc76ecd469384fb71c4a` → `ab24d4344561a06ad1db4650eb0fe0df9e64d711`에 대해서만 맞습니다.** 이 파일에 커밋 뒤 채운 글(3절의 커밋 해시 줄, 이 4.2절, 5절)과 GitHub 쪽(접속하지 않음)은 다루지 않습니다. 시작 14:01:15 KST, 대조와 스캔 14:01:31~14:01:35. 방법과 스크립트는 스캔 E와 같습니다(두 sha256이 4.1과 같음). 클론은 `git clone --no-local`로 모든 참조를 받으므로 `port/PUBLISH_CHECK.md` 4절 1의 `main`만 받는 클론보다 객체가 하나(태그 객체) 많습니다.
+
+- 문서 커밋: `5b5409a`(14:00:33). `port/LOG.md`의 PUB-2 항목 마지막 덧붙임은 제목이 "덧붙임(14:01, …)"이지만 커밋 시각은 14:00:33입니다(조율 세션이 시계를 올려 적음).
+- `main` = `5b5409a`, `origin/main`(`ab24d43`)보다 8커밋 앞, `origin/main`은 `main`의 조상(`git merge-base --is-ancestor` 참). 태그 객체 그대로. 작업 트리는 스캔 때 깨끗했습니다(`git status --short` 빈 출력).
+- 클론: `git clone --no-local "$PWD" "$S/cloneF"`. 클론의 참조 `refs/heads/main`, `refs/remotes/origin/HEAD`, `refs/remotes/origin/main` → `5b5409a…`(commit), `refs/tags/port-baseline` → `f013c1e…`(tag). HEAD = `refs/heads/main` = `5b5409afb43474d699d6320fd9e1dfd23badb5c7`. 팩 1개, loose 0. `git fsck --unreachable --no-reflogs` 0줄.
+
+| | 객체 | blob | tree | commit | tag |
+|---|---|---|---|---|---|
+| 클론 `cat-file --batch-all-objects` | 639 | 359 | 228 | 51 | 1 |
+| 실제 저장소 `rev-list --objects --all`(모든 참조에서 닿는 것) | 639 | 359 | 228 | 51 | 1 |
+| 실제 저장소 `rev-list --objects main`(`main`만) | 638 | | | | |
+| 실제 저장소 `cat-file --batch-all-objects`(저장된 전부) | 657 | 361 | 239 | 56 | 1 |
+
+실제 저장소에서 참조로 닿지 않는 것은 1.7과 같습니다(`--no-reflogs` 18: commit 5, tree 11, blob 2. reflog까지 쳐도 닿지 않는 것: tree 2). reflog 61줄(`HEAD` 33, `refs/heads/main` 27, `refs/remotes/origin/main` 1). 옛 커밋 다섯, 옛 `PUB-0.md` blob, 옛 `port/LOG.md` blob은 클론 F에 없습니다(`git -C "$S/cloneF" cat-file -e <id>` 모두 실패).
+
+검토받은 도구(클론 F 안의 사본, 글자 그대로):
+
+```
+note: board ids: 17 search term(s) checked; 3 term(s) shorter than 6 characters or all zeros not checked
+0 of 639 object(s) name the home path, login, host or a board id
+exit 0
+note: board ids: 17 search term(s) checked; 3 term(s) shorter than 6 characters or all zeros not checked
+0 of 288 file(s) name the home path, login, host or a board id
+exit 0
+```
+
+| 통과 조건 | 결과 |
+|---|---|
+| `port/PUBLISH_CHECK.md` 4절 2: 두 명령 모두 마지막 줄 `0 of N …`과 `exit 0` | 예 |
+| `--objects`의 `N` = 클론의 객체 수, 0 아님 | 예: 639 = 639(`main`만 받는 클론이라면 638, 차이는 태그 객체) |
+| 두 명령 모두 `note: board ids: N search term(s) checked`, `N` ≠ 0 | 예: 17 |
+| `--tracked`의 `N` = HEAD의 추적 파일 수 | 288 = `git -C "$S/cloneF" ls-tree -r HEAD --name-only \| grep -c ''` |
+| 사용자 조건: `token_like`(일곱 행)와 `private_key_block`이 모든 곳(9곳)에서 0 | 예: 모두 0/0(`gpu_uuid`, `mac_address`도 0/0) |
+| 사용자 조건: 커밋마다 토큰 형태·개인 키 머리줄(하이픈 있음, 없음)이 트리에 있는 커밋 | 0 / 51(세 정규식 각각). 대조: 옛 끝 `c23e647`은 `PUB-0.md` 1줄씩. 커밋 메시지 51개와 태그 메시지 0 |
+
+대조와 독립 스캔: `sh "$S/scripts/pub0_control.sh" "$S/scripts"` → `control exit 0`(대조 저장소의 스캔은 기대대로 `control scan exit 1`, `control: 37 of 37 expected (pattern, place) hits found`, `matcher control: 63 of 63 terms found`, `matcher control (id_field_with_value): 6 of 6 list values judged real; REDACTED counted: no`). `python3 -I "$S/scripts/pub0_scan.py" "$S/cloneF" …` → `scan exit 0`, 마지막 줄 `exit status: 0 (no redacted hit)`. `$S/scanF.out`(199줄)과 `$S/control_F.out`(187줄)에는 값이 없습니다(홈 경로, 로그인 이름, 호스트 이름, 커밋 신원의 이름·주소를 메모리로 읽어 센 수 0, 도구 `--check` `0 of 2 file(s)`, `exit 0`). `$S/identities_F.txt`는 모드 600이고 출력하지 않았습니다.
+
+| 수 | 스캔 E (`4fc892b`) | 스캔 F (`5b5409a`) | 차이와 이유 |
+|---|---|---|---|
+| 클론의 객체 | 630 | 639 | +9: 새 커밋 하나의 객체(커밋 1, 트리 3, blob 5) |
+| blob / tree / commit / tag | 354 / 225 / 50 / 1 | 359 / 228 / 51 / 1 | +5 / +3 / +1 / 0 |
+| 실제 저장소: 모든 참조 / 저장된 전부 / `main`만 | 630 / 648 / 629 | 639 / 657 / 638 | +9 |
+| `--objects` / `--tracked`의 N | 630 / 284 | 639 / 288 | +9 / +4(새 파일 넷: `PUB-1.md`, `PUB-1_verify.md`, `PUB-2.md`, `PUB-2_verify.md`) |
+| 참조 이름 | 6 | 6 | 0 |
+| 실제 저장소 reflog 줄 | 59 | 61 | +2(`HEAD` 1, `refs/heads/main` 1: 문서 커밋) |
+| 가리는 대상 패턴(13행 × 9곳) | 모두 0/0 | 모두 0/0 | 0 |
+| `id.BOARD_ID_HIGH/short` | 12/30 | 12/30 | 0 |
+| `id_field_with_value` | 8/59 | 8/59 | 0(새 blob 다섯에 0) |
+| `motherboard_model` | 22/22 | 22/22 | 0 |
+| `pci_bus_address` | 118/171 | 119/172 | +1/+1: 새 `port/LOG.md`(380줄, 앞 판들에 있던 줄) |
+| `bus_id_key` | 131/275 | 135/289 | +4/+14: 새 `port/LOG.md` 4곳(1197, 1207, 1240, 1569줄), `PUB-1.md` 4곳, `PUB-1_verify.md` 5곳, `PUB-2.md` 1곳(문서가 `bus_id_key` 행을 적음). `PUB-2_verify.md` 0 |
+| `token_like`(일곱 행), `private_key_block`, `gpu_uuid`, `mac_address` | 모두 0/0 | 모두 0/0 | 0 |
+| `email_like` | 12곳, 5종 | 12곳, 5종 | 0(새 blob 다섯에 0) |
+| `other_home_path` | 2곳, 이름 1 | 2곳, 이름 1 | 0 |
+| 신원: 이름 / 주소 / 쌍 | 1 / 1 / 1 | 1 / 1 / 1 | 0 |
+| 커밋(작성자, 커미터) | 50, 50 | 51, 51 | +1 |
+| 시간대 `+0900`(커밋 날짜 칸) | 100 | 102 | +2 |
+| 내용 속 커밋 이름 | 43/49 | 44/50 | +1/+1: 새 `port/LOG.md`(`fa1e706`)가 40줄의 같은 글을 담음. "in HEAD"가 이 판으로 옮겨 감 |
+| 내용 속 커밋 주소 | 2/2 | 2/2 | 0 |
+| 서로 다른 경로 / `rev-list` 경로 | 302 / 260 | 306 / 264 | +4 / +4(새 파일 넷) |
+| 금지 경로, 5 MB 넘는 blob, 이진 blob | 0, 0, 0 | 0, 0, 0 | 0 |
+| blob 크기 합 (B) | 12,151,681 | 12,722,860 | +571,179 = 새 blob 다섯의 크기 합 |
+| 가장 큰 blob | `port/LOG.md` 265,139 B | `port/LOG.md` 275,511 B | 새 판 |
+| `.git` `du -sb` / 파일 크기 합 (B) | 1,402,613 / 1,332,981 | 1,503,502 / 1,433,870 | +100,889 / +100,889 |
+| 대조(메모리 / 필드 / 가짜 저장소) | 63/63, 6/6, 37/37 | 63/63, 6/6, 37/37 | 0 |
+
+새 커밋의 객체(`git rev-list --objects 5b5409a --not 4fc892b`): 커밋 `5b5409a`(309 B), 트리 3(최상위 278 B, `port` 215 B, `port/results` 1,738 B), blob 5: `port/LOG.md` `fa1e706`(275,511 B), `port/results/PUB-1.md` `70e26e7`(140,849 B), `port/results/PUB-1_verify.md` `fd72353`(66,001 B), `port/results/PUB-2.md` `3d74694`(51,109 B), `port/results/PUB-2_verify.md` `62cd5a1`(37,709 B). 걸린 것은 위 표의 PCI 1곳, `bus_id` 14곳, 커밋 이름 1곳뿐입니다. 나간 객체는 없습니다. `diff "$S/scanE.out" "$S/scanF.out"`의 나머지 줄은 걸린 옛 blob마다 "든 커밋 수"가 1씩 늘어난 것입니다.
+
+명령(스캔 F, 실행한 그대로. 각 줄의 `S=<임시 폴더>` 대입은 빼고, 임시 폴더의 절대 경로는 `$S`로 적음):
+
+````sh
+cd ~/tt-vggt-omega && date '+%H:%M:%S'; git for-each-ref --format='%(refname) %(objectname) %(objecttype)'; git rev-parse HEAD; git --no-optional-locks status --short; sha256sum "$S/scripts/pub0_scan.py" "$S/scripts/pub0_control.sh" | cut -c1-64; test -e "$S/cloneF" && echo "cloneF exists" || git clone --no-local "$PWD" "$S/cloneF" 2>&1 | sed 's#/home/[^ ]*#<path>#g; s#<임시 폴더>#$S#g'; C="$S/cloneF"; git -C "$C" for-each-ref --format='%(refname) %(objectname) %(objecttype)'; git -C "$C" rev-parse HEAD; git -C "$C" symbolic-ref HEAD; git -C "$C" cat-file --batch-all-objects --batch-check | wc -l; git -C "$C" cat-file --batch-all-objects --batch-check | awk '{print $2}' | sort | uniq -c; git -C "$C" count-objects -v | grep -E '^(count|packs|in-pack)'; git -C "$C" fsck --unreachable --no-reflogs 2>&1 | wc -l; git log -1 --format='%H %ad | %s' --date=format:'%Y-%m-%d %H:%M:%S' HEAD; git show --stat --format= HEAD | tail -1; git rev-list --count origin/main..main; git merge-base --is-ancestor origin/main main && echo ancestor
+cd ~/tt-vggt-omega && C=$S/cloneF; git rev-list --objects --no-object-names --all | wc -l; git rev-list --objects --no-object-names --all | git cat-file --batch-check='%(objecttype)' | sort | uniq -c; git rev-list --objects --no-object-names main | wc -l; echo "stored:"; git cat-file --batch-all-objects --batch-check | wc -l; git cat-file --batch-all-objects --batch-check | awk '{print $2}' | sort | uniq -c; echo "reflog:"; git reflog --all | wc -l; for f in $(find .git/logs -type f | sort); do printf '  %s %s\n' "$(wc -l < "$f")" "${f#./}"; done; echo "fsck --unreachable --no-reflogs:"; git fsck --unreachable --no-reflogs 2>&1 | awk '{print $1, $2}' | sort | uniq -c; echo "fsck --unreachable:"; git fsck --unreachable 2>&1 | awk '{print $1, $2}' | sort | uniq -c; for id in <옛 커밋 다섯, 옛 PUB-0.md blob, 옛 port/LOG.md blob의 전체 id>; do git -C "$C" cat-file -e $id 2>/dev/null && echo "$id PRESENT" || echo "$id absent"; done; (cd "$C" && python3 port/device/redact_paths.py --check --objects); echo "exit $?"; (cd "$C" && python3 port/device/redact_paths.py --check --tracked); echo "exit $?"; git -C "$C" ls-tree -r HEAD --name-only | grep -c ''
+cd ~/tt-vggt-omega && date '+%H:%M:%S'; ls -d "$S/scripts/control" 2>/dev/null; sh "$S/scripts/pub0_control.sh" "$S/scripts" > "$S/control_F.out"; echo "control exit $?"; python3 -I "$S/scripts/pub0_scan.py" "$S/cloneF" --origin-repo "$HOME/tt-vggt-omega" --identities-out "$S/identities_F.txt" > "$S/scanF.out"; echo "scan exit $?"; ls -d "$S/scripts/control" 2>/dev/null; wc -l "$S/scanF.out" "$S/control_F.out"; tail -3 "$S/control_F.out"; grep -n -E 'matcher control|control:' "$S/control_F.out" | head; tail -2 "$S/scanF.out"; stat -c '%a' "$S/identities_F.txt"; date '+%H:%M:%S'; python3 -I - "$S/scanF.out" "$S/control_F.out" <<'EOF'
+(표준 입력 스크립트 본문 7줄: 홈 경로·로그인 이름·호스트 이름과 커밋 신원의 이름·주소를 메모리로 읽어 두 출력 파일 속 개수를 셈. 싣지 않음)
+EOF
+python3 port/device/redact_paths.py --check "$S/scanF.out" "$S/control_F.out"; echo "exit $?"; diff "$S/scanE.out" "$S/scanF.out" | grep -v -E '^[<>]     hit [0-9a-f]{40} blob:|^[<>]     [0-9a-f]{40} blob [0-9]+ occurrence' | cut -c1-200
+sed -n '35,37p;55,60p;72,90p' "$S/scanF.out" | cut -c1-150; du -sb "$S/cloneF/.git" | cut -f1
+sed -n '61,71p' "$S/scanF.out" | cut -c1-60; grep -c 'total 0/0' "$S/scanF.out"; sed -n '19,33p' "$S/scanF.out" | awk '{print $1, $3}' | sort -u -k2 | head -3; cd ~/tt-vggt-omega && git rev-list --objects 5b5409a --not 4fc892b | while read o p; do printf '%s %s %s %s\n' "$(git cat-file -t $o)" "${o:0:12}" "$(git cat-file -s $o)" "$p"; done
+cd ~/tt-vggt-omega && python3 -I - <<'EOF'
+(표준 입력 스크립트 본문 28줄: 스캔 스크립트의 PCI_RE, BUS_ID_RE, FIELD_RE, OTHER_HOME_RE, 이메일 찾기를 옮겨 적고 새 blob 다섯마다 수와 줄을 셈. 커밋 이름·주소는 메모리로 읽어 줄 번호와 개수만 셈. 싣지 않음)
+EOF
+cd ~/tt-vggt-omega && TOK='<스캔 스크립트 TOKEN_RES 일곱 형식의 정규식을 | 로 이은 것>'; KEY='<스캔 스크립트의 PRIVATE_KEY_RE>'; KEY2='BEGIN [A-Z ]*PRIVATE KEY'; N=$(git rev-list main | wc -l); echo "commits in main: $N"; for name in TOK KEY KEY2; do eval pat=\$$name; hits=$(git grep -l -I -P -e "$pat" $(git rev-list main) 2>/dev/null | cut -d: -f1 | sort -u | wc -l); echo "$name: commits of main with a hit: $hits of $N"; done; echo "control, old tip c23e647:"; for name in TOK KEY KEY2; do eval pat=\$$name; echo "$name $(git grep -c -I -P -e "$pat" c23e647 | sed 's/^[^:]*://')"; done; echo "commit messages of main:"; git log --format=%B main | grep -c -P -e "$TOK|$KEY|$KEY2"; git for-each-ref --format='%(contents)' refs/tags/port-baseline | grep -c -P -e "$TOK|$KEY|$KEY2"
+````
+
+(정규식과 전체 id는 4.1과 같이 `<…>`로 적었습니다.)
+
+**검증 에이전트의 따로 한 스캔(3차, 14:01~14:03. 조율 세션이 그 보고를 옮겨 적음. `port/results/PUB-2_verify.md`에는 적지 않았습니다: 그 파일은 커밋된 그대로 둠)**
+
+- 자기 클론(`git clone --no-local`, 모든 참조): 객체 639개(blob 359, tree 228, commit 51, tag 1), 실제 저장소의 닿는 객체와 id까지 같음. `main`만으로는 638(차이는 태그 객체). `fsck --unreachable --no-reflogs` 0줄.
+- 도구: `0 of 639 object(s) …`, `exit 0`. `0 of 288 file(s) …`, `exit 0`. 둘 다 검색어 17.
+- 다른 방법의 자체 검색(모든 객체, 트리 경로, 참조 이름. 홈 경로, 로그인·호스트 이름, id 검색어, 토큰 형태 일곱, 개인 키 머리줄과 하이픈 없는 꼴): 0건. `main`의 커밋 51개 각각: 0. 대조로 옛 끝 `c23e647`에서는 옛 커밋 다섯이 걸림. 옛 커밋 다섯과 옛 `PUB-0.md`·`LOG.md` blob은 클론에 없음.
+- 금지 경로 0(`probe/` 아래 추적 파일은 둘뿐), 가장 큰 blob 275,511 B(`port/LOG.md`), 5,242,880 B를 넘는 blob 0.
+- 판정: `port/PUBLISH_CHECK.md` 4.2의 조건과 사용자가 더한 조건(`token_like` = 0, `private_key_block` = 0)을 모두 만족. 유효한 곳: `main` = `5b5409afb43474d699d6320fd9e1dfd23badb5c7`, 태그 객체 `f013c1e958a617a6860bdc76ecd469384fb71c4a`. 스캔 F와 같은 수입니다.
+- 커밋 `5b5409a`: 다섯 파일만, 더하기만 2,214줄, `port/LOG.md`는 끝에 56줄. 덧붙은 서명 줄 없음, 신원 하나. 커밋된 문서 다섯에서 토큰·개인 키 패턴과 식별자 0건, 스크립트 전문 없음(15줄 넘는 블록은 명령 목록, diff, 라이선스 인용).
+- 커밋된 글 가운데 검증 에이전트가 "자기 보고보다 세게 적혔다"고 짚은 두 곳(이 문서의 "검증" 절, 조율 세션이 쓴 글. 커밋됐으므로 고치지 않고 여기 적습니다):
+  - "커밋 `4fc892b`: 세 파일만(+3 −2, +9, +2), 덧붙은 줄 없음"의 "덧붙은 줄 없음"은 커밋 메시지에 서명·귀속 줄이 없다는 뜻입니다(그 커밋은 14줄을 더합니다).
+  - "`PUB-1.md`가 적은 85-92줄, 97-103줄은 이제 87-94줄, 99-105줄"은 검증 에이전트의 보고가 아니라 2번을 적용한 구현 에이전트의 보고입니다(검증 에이전트는 2줄씩 밀린다는 것만 적음). 조율 세션이 14:02에 확인: 지금 파일의 87-94줄과 99-105줄은 tt-vggt `test_vggt.py`의 47-54줄, 58-64줄과 `diff`로 같습니다.
 
 ## 5. 임시 폴더 삭제
 
-(커밋 뒤에 채움)
+(커밋 `5b5409a` 뒤에 채운 글입니다. 커밋되지 않았습니다.)
+
+조율 세션이 했습니다(2026-12-11 14:03:28, 모든 에이전트가 끝난 뒤).
+
+- 지운 것: `/tmp/claude-1000/s/582078103497/scratchpad/pub2` 폴더 전체(이 문서의 `$S`). 지우기 전: 파일 691개, 15,759,557 B.
+- 안에 있던 것: 클론 둘(`cloneE`, `cloneF`. 둘째 검증 에이전트는 자기 클론을 차례마다 끝에 지웠다고 보고함), 신원 값 파일 둘(`identities_E.txt`, `identities_F.txt`), 스캔·대조 출력, 옛 `PUB-0.md`에서 꺼낸 스크립트 둘(`scripts/`. 대조 스크립트에는 가짜 값이 글자 그대로 있었음), 이력 고치기에 쓴 파일(`rewrite/`: 옛 판과 새 판), 2번의 초안(`task2/`), `PUB-1.md`·`PUB-1_verify.md`의 정리 전 사본(`trim/`. 뺀 스크립트 전문의 마지막 사본), 도구와 검증 에이전트들의 폴더.
+- 명령: `rm -rf "$S"`(종료 코드 0). 지운 뒤: `pub2` 없음, 상위 폴더 `scratchpad`는 비어 있음. `/tmp` 아래 세 단계까지에서 이 사용자 소유의 `identities*`, `clone*`, `publish_check*`, `pub0*`, `pub1*`, `pub2*` 이름: 0개.
+- 지우지 않은 것: `~/.config/tt-vggt-omega/board_ids.json`(id 목록). 저장소의 reflog와 거기서만 닿는 옛 객체(1.7절. `reflog expire`와 `gc`는 하지 않음).
+- 그래서 남지 않은 것: PUB-1의 스크립트 여덟 개의 전문(문서에는 줄 수와 sha256만 있음). `pub0_scan.py`의 전문은 `port/results/PUB-0.md` 부록에 그대로 있고, 대조 스크립트는 그 부록에 자리표시가 든 판으로 있습니다. 가짜 값이 글자 그대로 든 판은 저장소의 옛 객체(reflog에서만 닿음)에만 남아 있습니다.
 
 ## 검증
 

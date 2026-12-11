@@ -22,3 +22,9 @@
 2026-12-11 21:57:25 [spikeg_g4] program pid 320451 (group 320451), limit 300s: port/spike/generic/spike_generic.py --step g4
 2026-12-11 21:57:29 [spikeg_g4] program exit rc=0 after 4s (log ~/tt-vggt-omega/port/results/SPIKE-G_device/spikeg_g4.log)
 2026-12-11 21:57:29 [spikeg_g4] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 3 of 6 file(s) rewritten
+2026-12-11 22:24:37 [spikeg_g2_moved] lock taken: owner=coordinator pid=330668 start=2026-12-11T22:24:37+09:00 cmd=port/spike/generic/spike_generic.py --step g2
+2026-12-11 22:24:37 [spikeg_g2_moved] snapshot files stored with the identifier fields redacted (ttsmi.json: 7 field(s) redacted ttsmi.err: 0 field(s) redacted check.txt: 0 field(s) redacted)
+2026-12-11 22:24:37 [spikeg_g2_moved] tt-smi -s ok: board_type=p150a bus_id=0000:08:00.0 dram_status=True asic_temperature=44.0 aiclk= 800 power= 19.0 cm_fw=0.33.0.0 top_level_keys=['device_info', 'host_info', 'host_sw_vers', 'time'] stdout_pure_json=true stderr_chars=0
+2026-12-11 22:24:37 [spikeg_g2_moved] program pid 330736 (group 330736), limit 600s: port/spike/generic/spike_generic.py --step g2
+2026-12-11 22:24:43 [spikeg_g2_moved] program exit rc=0 after 6s (log ~/tt-vggt-omega/port/results/SPIKE-G_device/spikeg_g2_moved.log)
+2026-12-11 22:24:43 [spikeg_g2_moved] home directory replaced by ~ in this run's files (port/device/redact_paths.py): 3 of 6 file(s) rewritten
