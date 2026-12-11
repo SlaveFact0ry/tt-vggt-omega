@@ -1,3 +1,5 @@
+# Contains code derived from changh95/tt-vggt @51e97e7, test_vggt.py (Apache-2.0; see NOTICE, third_party/APACHE-2.0.txt).
+# Modified (수정함) in tt-vggt-omega.
 """Host tests of ``port/device/ttvggt_runner.py`` (P-4 tt-vggt runner, design sections 4-6).  No device, no real
 ttnn, no ``~/tt-vggt``: every test builds its own stand-ins in a temporary directory.
 

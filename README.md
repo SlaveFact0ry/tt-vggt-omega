@@ -96,6 +96,15 @@ tt-vggt-omega/
   golden/                      # reference tensors, never committed
 ```
 
+## Acknowledgements
+
+This port adapts [changh95/tt-vggt][tt-vggt] @ `51e97e7`, which runs VGGT-1B on one p150a.
+The tt-vggt README at that commit lists the following credits (the local path given in its third item is omitted here):
+
+- **VGGT model**: Meta AI, `facebookresearch/vggt`, Apache 2.0.
+- **Tenstorrent SDK** (`tt-metal`, `tt-nn`): Tenstorrent, Apache 2.0.
+- **Sibling `mast3r` port** on the same hardware provided the ttnn layout-handling pattern reference.
+
 ## License
 
 This repository as a whole is distributed under the FAIR Noncommercial Research License in [`LICENSE`](./LICENSE).
