@@ -1857,3 +1857,31 @@ T2는 부하 평균이 1 아래로 내려간 뒤 시작했습니다(첫 경우�
 - 재검토(별도 검증 에이전트, 보고만): 커밋 가능, 막힘 0, 고칠 것 0, 참고 3. pytest `56 passed in 12.57s`(구현 쪽 `56 passed in 12.64s`). 이미 잰 여섯 실행(`cache_entries` 0 / 1 / 1 / 1)은 새 규칙으로도 판정이 같습니다. sha256 앞자리: `op_bench.py` `2a947bf254b42fba`, 테스트 `bbf34dc9a178970a`.
 - 하지 않은 것: 시간 창 안에서 돌아오는 출력 텐서를 정리 목록에 넣는 선택 수정(시간 창을 바꾸게 되어 넣지 않음). `try` 앞의 코드에서 예외가 나면 보고서 없이 종료 상태 1로 끝나는 가장자리(참고 1, 고치지 않음).
 - 고친 판으로 보드 측정을 다시 하지는 않았습니다. `OPT-0.md`의 측정값은 `83e77b3`의 판으로 잰 것입니다.
+
+### 19:26 앞 항목 정정과 보충: P-5 kernel 시간의 조건, 측정 여섯의 명령 전문
+
+- 문서 에이전트가 `OPT-0.md` 3.4절을 쓰며 찾았고 조율 세션이 `port/results/P-5.md`에서 확인했습니다. 기존 줄은 고치지 않았습니다.
+- **정정 1 (오늘 14:22 항목 "읽은 방식"과 "`op_bench.py` 측정 여섯의 결과" 항목의 "트레이스 재생 중")**: P-5의 op 보고서(t1, t4)는 트레이스 재생이 아니라 **Tracy 아래의 eager 순전파**에서 나온 것입니다(`P-5.md` 3.1절 "eager 순전파", 5절 "트레이스는 프로파일러 아래에서 재지 않았습니다". fc2 행의 `METAL TRACE ID`도 비어 있음). 그래서 P-5의 0.516 / 0.309 / 0.1275 ms와 `op_bench.py`의 값은 둘 다 eager이고, 다른 점은 재는 것(장치 kernel 시간 대 `synchronize_device` 사이의 호스트 벽시계), 프로파일러(켬 대 끔), 앞뒤 문맥(모델 전체 안의 호출 대 op 하나만), 데이터(체크포인트 가중치와 합성 골든 입력 대 seed 고정 난수), 표본(24 / 19 / 43회의 평균 대 200회의 최솟값·중앙값)입니다. 같은 항목의 "설계 에이전트의 예측 근거"(M1~M3의 "P-5 kernel + 호스트 넣기·동기화")는 그대로 읽을 수 있습니다.
+- **정정 2 (같은 결과 항목의 표와 부하)**: 표의 `median_ms` 가운데 넷은 JSON 값을 넷째 자리로 반올림한 것입니다(예: b2 0.44175 → 0.4417). "시작 전 1분 부하 0.17~0.34"는 `host.loadavg_start`이고, 시간 창 직전의 `loadavg_before_timing`은 0.17~0.40입니다(b6에서 0.40).
+- **보충 (측정 여섯의 명령 전문)**. "`op_bench.py`의 검토와 측정의 예측" 항목은 b2~b6을 `…`로 줄여 적었습니다. 조율 세션이 실제로 준 명령은 아래와 같습니다(한 셸에서 차례로, 각 실행 앞에 1분 부하 1 미만을 최대 10분 기다림, 앞의 종료 코드가 0일 때만 다음으로).
+  - `port/device/board_run.sh opt0_b1_1x4x689_auto 300 --logs port/results/OPT-0_device --owner coordinator -- port/device/op_bench.py --shape 1x4x689`
+  - `port/device/board_run.sh opt0_b2_1x1x2756_auto 300 --logs port/results/OPT-0_device --owner coordinator -- port/device/op_bench.py --shape 1x1x2756`
+  - `port/device/board_run.sh opt0_b3_1x1x689_auto 300 --logs port/results/OPT-0_device --owner coordinator -- port/device/op_bench.py --shape 1x1x689`
+  - `port/device/board_run.sh opt0_b4_1x4x689_cfg 300 --logs port/results/OPT-0_device --owner coordinator -- port/device/op_bench.py --shape 1x4x689 --config port/device/op_bench_configs/p5_auto_1x4x689.json`
+  - `port/device/board_run.sh opt0_b5_1x1x2756_cfg 300 --logs port/results/OPT-0_device --owner coordinator -- port/device/op_bench.py --shape 1x1x2756 --config port/device/op_bench_configs/p5_auto_1x1x2756.json`
+  - `port/device/board_run.sh opt0_b6_1x1x689_cfg 300 --logs port/results/OPT-0_device --owner coordinator -- port/device/op_bench.py --shape 1x1x689 --config port/device/op_bench_configs/p5_auto_1x1x689.json`
+- 측정 뒤 수정의 커밋은 `c2bbc14`입니다(`op_bench.py` sha256 앞자리 `2a947bf254b42fba`).
+
+### 19:48 OPT-0: 문서와 검증 B·C차, 마무리
+
+- `port/results/OPT-0.md`(2,737줄): 1절 설정 덤프, 2절 자동 선택 경로, 3절 단독 측정 도구와 주입 통로(3.1 통로, 3.2 추가 전후 출력 비교, 3.3 도구, 3.4 측정, 3.5 예측 대 측정), 4절 재지 않은 것과 하지 않은 것. 1절의 표는 `port/device/op_config_dump.py`(382줄, sha256 앞자리 `50856b0983e3ea01`)의 출력입니다.
+- 검증(`port/results/OPT-0_verify.md`, 작성하지 않은 검증 에이전트):
+  - A차(1·2절): 막힘 0, 고칠 것 1, 참고 8. 다시 계산한 숫자 약 1,100개에서 불일치 0. 반영함.
+  - B차(1·2절의 수정분, 3절, 4절): 막힘 0, 고칠 것 1, 참고 10. 표 약 1,650줄과 값·인용 약 900개에서 숫자 불일치 0. 과제 글과 항목별로 대조해 빠진 것 없음. 반영함(F1, N1, N2, N3, N4, N5, N8, N9, 상태 문장).
+  - C차(B차 뒤의 수정분): 막힘 0, 고칠 것 0, 참고 2. C차 뒤의 수정은 상태 문장 두 곳(7줄, 2736줄)뿐이고 조율 세션이 넣었습니다(C차가 권한 글. 검증 에이전트의 사본과 `diff`로 두 줄만 다른 것을 확인).
+  - B차의 고칠 것(1.1절의 `grep` 출력 순서)은 인용 잘못이 아니었습니다: 에이전트 셸의 `grep`은 하니스의 `ugrep` 함수라 여러 파일의 출력 순서가 실행마다 바뀝니다(C차에서 여섯 번 가운데 다섯 번과 한 번으로 갈림). 문서 67~68줄에 적혀 있습니다.
+- **정정 ("앞 항목 정정과 보충" 항목의 정정 2, "`median_ms` 가운데 넷")**: 반올림된 것은 `median_ms` 둘(b2 0.44175 → 0.4417, b4 0.61385 → 0.6139)과 `host_return_median_ms` 둘(b2 0.13265 → 0.1326, b6 0.13305 → 0.1331)입니다. 기존 줄은 고치지 않았습니다.
+- 커밋(모두 훅을 거쳤고 `--no-verify`는 쓰지 않았습니다. push하지 않았습니다): `bb37f0b`(출력 해시 기록), `3b3f799`(주입 통로와 기준 실행 둘), `83e77b3`(`op_bench.py`와 고친 뒤 실행), `c2bbc14`(측정 뒤 수정과 측정 여섯), 그리고 이 항목을 담는 문서 커밋(`OPT-0.md`, `OPT-0_verify.md`, `op_config_dump.py`).
+- 보드: 실행 아홉(e2e 셋, `op_bench.py` 여섯), 모두 `board_run.sh`를 거쳤고 종료 코드 0, 멈춤 0. `port/BOARD.lock` 없음. `~/tt-metal`, `~/tt-vggt`는 읽기만 했습니다.
+- 시계: 14:19 시작, 예산 3시간. 15:11~18:59는 오지 않는 에이전트 보고를 기다리며 지나갔고(위 "예산 150% 초과로 멈춤" 항목), 사용자 답 뒤 19:01부터 이어 이 항목까지 왔습니다. 일한 구간은 14:19~15:11과 19:01~지금입니다.
+- 사용자에게 남는 것: 두 fc2 프로그램의 차이 분석과 `program_config` 결정(이 작업은 자료와 도구만). 조율 세션이 고른 것(프로그램 캐시 동일성으로 설정을 확인하는 방식, 통로의 범위가 fc2이고 레지스터 단계가 빠진 것, seed 고정 난수와 두 기준)은 사용자가 바꿀 수 있습니다. `port/results/PUB-2.md`의 커밋하지 않은 수정은 그대로 두었습니다.
