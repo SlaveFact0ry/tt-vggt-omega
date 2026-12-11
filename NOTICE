@@ -36,3 +36,19 @@ models/tests/test_omega_graph_dryrun.py  <-  models/tests/test_fused_graph_dryru
 models/tests/test_omega_host.py  <-  models/tests/test_fused_host.py  (modified)
 models/tests/omega_mirror.py  <-  models/tests/test_fused_host.py, models/demos/vggt/tt/ttnn_vggt_fused.py  (modified)
 models/tests/test_ttvggt_runner_host.py  <-  test_vggt.py  (modified)
+
+
+Apache-2.0 code from tenstorrent/tt-metal
+
+One file in this repository is an unmodified copy of a file from tenstorrent/tt-metal (https://github.com/tenstorrent/tt-metal) at commit 8b98410e730.
+tt-metal is licensed under the Apache License, Version 2.0, as stated in the LICENSE file of its repository at that commit.
+The Apache License 2.0 text is in third_party/APACHE-2.0.txt.
+This file was not modified.
+It keeps its own SPDX header in its first lines: its copyright line and SPDX-License-Identifier: Apache-2.0.
+
+
+Files copied from tenstorrent/tt-metal @8b98410e730
+
+One line per file, in the form "<path in this repo>  <-  <path in tt-metal>  (unmodified)".
+
+port/spike/generic/kernels/eltwise_sfpu.cpp  <-  tests/tt_metal/tt_metal/test_kernels/compute/eltwise_sfpu.cpp  (unmodified)

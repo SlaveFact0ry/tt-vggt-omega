@@ -1983,3 +1983,36 @@ T2는 부하 평균이 1 아래로 내려간 뒤 시작했습니다(첫 경우�
 - 보드: 실행 넷, 모두 `board_run.sh`(한도 600 / 600 / 300 / 300초)를 거쳤고 종료 코드 0, 멈춤 0, 신호와 리셋 없음. `port/BOARD.lock` 없음. `~/tt-metal`은 읽기만 했습니다. 포트 클래스는 건드리지 않았습니다.
 - 커밋(훅을 거쳤고 `--no-verify`는 쓰지 않았습니다. push하지 않았습니다): `5c2bbcf`(드라이버와 커널 사본), 그리고 이 항목을 담는 커밋(`SPIKE-G.md`, `SPIKE-G_verify.md`, `SPIKE-G_device/`).
 - 사용자에게 남는 결정: (a) `models/demos/vggt_omega/tt/kernels/eltwise_sfpu.cpp`는 tt-metal 파일(Apache-2.0)의 고치지 않은 사본이고 `NOTICE`에는 아직 없습니다. `NOTICE`에 더할지, 스파이크 뒤에 지울지, 그대로 둘지. (b) 스파이크 코드와 사본을 저장소에 남길지. `port/results/PUB-2.md`의 커밋하지 않은 수정은 그대로 두었습니다.
+
+### 22:21 정리 작업: 사용자 지시 (예산 1시간, 시계 22:19부터)
+
+- 사용자 답과 지시(붙여 넣은 글, 글자 그대로):
+  > OPT-0과 SPIKE-G 확인했습니다. 두 결과를 받아들입니다. 캐시 동일성 방식, 통로의 범위(fc2만), 난수 입력은 그대로 둡니다.
+  >
+  > 정리 작업(예산 1 h):
+  > 1. models/demos/vggt_omega/tt/kernels/eltwise_sfpu.cpp를 port/spike/generic/kernels/로 옮기고 스파이크 드라이버의 경로를 맞춘다. 보드에서 G2만 한 번 다시 돌려 통과를 확인한다.
+  > 2. NOTICE에 이 파일을 더한다: tt-metal 저장소, 커밋 8b98410e730, 원본 경로, Apache-2.0, 수정 없음. 파일의 SPDX 머리는 그대로 둔다.
+  > 3. port/spike/generic/은 저장소에 남긴다. README의 Project structure에 한 줄을 더한다.
+  > 4. 작업 트리의 port/results/PUB-2.md 수정과, PUB-0_verify.md 254줄에 대한 LOG 정정 한 줄을 커밋한다.
+  > 5. 마지막 HEAD에 대해 port/PUBLISH_CHECK.md 4절의 점검을 돌리고, 유효한 HEAD 해시를 보고한다. push는 사용자가 한다.
+  >
+  > 작업 규칙 추가: 하위 에이전트의 보고를 기다릴 때 제한 시간을 둔다. 30분 안에 보고가 없으면 상태를 확인하고, 그래도 없으면 멈추고 사용자에게 보고한다.
+  >
+  > 다음 측정은 사용자가 설정을 정한 뒤 요청한다. 설정값을 제안하거나 먼저 재지 않는다.
+- 시작할 때의 상태(22:19): `port/BOARD.lock` 없음. `main` = `fc72e06`(`origin/main`보다 7 커밋 앞). 작업 트리에는 `port/results/PUB-2.md`의 수정만.
+- 읽은 방식(조율 세션의 선택. 사용자가 바꿀 수 있습니다):
+  - 1번: `git mv`로 옮기고 드라이버의 경로 상수와 설명 글만 고칩니다. `port/results/SPIKE-G.md`와 그 검증 기록, 실행 파일은 그때의 경로를 적은 기록이므로 본문을 고치지 않고, `SPIKE-G.md` 끝에 "정리 작업에서 옮김, G2 재실행" 덧붙임 한 절을 더합니다.
+  - 2번: `NOTICE`의 tt-vggt 절 뒤에 tenstorrent/tt-metal 절을 새로 둡니다(같은 꼴: 저장소와 커밋, 라이선스, 한 줄에 한 파일, "(unmodified)").
+  - 5번: 점검 결과와 HEAD 해시는 사용자에게 보고하고 이 파일에는 점검 전의 항목까지만 커밋합니다(점검 결과를 커밋하면 HEAD가 다시 바뀌므로). 작업 트리는 깨끗하게 둡니다.
+
+### 22:20 정정: `port/results/PUB-0_verify.md` 254줄 (정리 작업 4번)
+
+- `port/results/PUB-0_verify.md` 254줄의 "부록 … `sed -n 540,1300p` … `cmp` … 같음, `sed -n 1306,1384p` … `cmp` … 도 같음"은 그 검증 때의 `PUB-0.md`에 대한 말입니다. PUB-2(2026-12-11 "13:44" 항목)에서 `PUB-0.md` 부록 머리에 문단 하나를 더하고 대조 스크립트의 가짜 값 세 줄을 자리표시로 바꿨으므로, 지금 이력(`a459631`부터)의 `PUB-0.md`에서는 그 줄 범위가 코드 블록과 맞지 않고(부록은 548줄, 대조 스크립트 제목은 1318줄에서 시작) 대조 스크립트 블록은 원 스크립트와 `cmp`로 같지 않습니다(`PUB-0.md` 550줄의 문단). 스캔 스크립트 블록의 글은 바꾸지 않았습니다. `PUB-0_verify.md`는 고치지 않았습니다.
+
+### 22:24 정리 작업: 1~3번의 수정과 검토, G2 재실행의 예측
+
+- 구현 에이전트: `git mv`로 `models/demos/vggt_omega/tt/kernels/eltwise_sfpu.cpp` → `port/spike/generic/kernels/eltwise_sfpu.cpp`(순수한 이름 바꾸기, sha256 `94e54c0d6f232d5a…` 그대로, SPDX 머리 그대로. 옛 폴더는 없어짐). `spike_generic.py`는 두 줄(경로 상수 `REPO_COMPUTE`, 설명 글 한 줄). `port/spike/generic/README.md` 한 줄. `NOTICE`에 "Apache-2.0 code from tenstorrent/tt-metal" 절과 파일 목록 한 줄(기존 38줄은 그대로). `README.md`: Project structure에 `port/spike/generic/` 줄, `NOTICE` 줄과 `port/` 줄 맞춤, License 절에 한 문장.
+- 검토(별도 검증 에이전트, 보고만): 커밋 가능, G2 실행 가능. 막힘 0, 고칠 것 1(README Status 절의 문장이 tt-vggt 유래 파일만 말함. 검증 에이전트가 준 글 "or copied from tenstorrent/tt-metal @ `8b98410e730`"를 조율 세션이 넣음), 참고 몇 건. 옛 경로를 적은 곳은 기록(`port/LOG.md`, `SPIKE-G.md`, `SPIKE-G_verify.md`, `SPIKE-G_device/`)뿐입니다. 그 기록들은 고치지 않습니다.
+- **사용자가 정할 것으로 남기는 것**: tt-metal `8b98410e730`의 루트에는 자체 `NOTICE`가 있습니다(구현·검증 에이전트가 읽음). 첫 부분은 "tt-metal / Copyright 2026 Tenstorrent USA, Inc."와 Apache-2.0 안내 문단이고, 나머지는 LLVM 유래 파일 셋과 서드파티 의존성에 관한 것입니다(복사한 파일과 무관). Apache-2.0 4(d)항은 원본에 `NOTICE`가 있으면 해당하는 귀속 문구를 함께 실으라고 합니다. 지시(2번)에 없는 일이라 이 저장소의 `NOTICE`에는 그 줄을 옮기지 않았습니다. 지금 절은 파일의 SPDX 머리(© 2023 Tenstorrent USA, Inc.)를 가리킵니다.
+- G2 재실행: `port/device/board_run.sh spikeg_g2_moved 600 --logs port/results/SPIKE-G_device --owner coordinator -- port/spike/generic/spike_generic.py --step g2`
+- **예측**(조율 세션, 측정 전): 통과. `pcc64` 0.9999710182 / 0.9999719685 / 0.9999718757과 최대 절대 오차 0.011289669는 첫 G2와 같은 값(같은 seed, 같은 커널 내용). `ttnn.exp`와 비트 단위로 같음. 디스크립터 해시 셋은 첫 G2와 다름(경로 문자열이 다름). 프로그램 4~8초, 종료 코드 0, 멈춤 없음.

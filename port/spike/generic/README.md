@@ -36,7 +36,7 @@ the JSON fields and exit codes.
 
 ## Kernel copy
 
-`models/demos/vggt_omega/tt/kernels/eltwise_sfpu.cpp` is an unmodified, byte-identical copy of tt-metal's
+`port/spike/generic/kernels/eltwise_sfpu.cpp` is an unmodified, byte-identical copy of tt-metal's
 `tests/tt_metal/tt_metal/test_kernels/compute/eltwise_sfpu.cpp` at commit `8b98410e730` (Apache-2.0; its SPDX header
 is kept). sha256 `94e54c0d6f232d5a26f395a1700ce2dfa419fd626e40698ad0a78076268fab0a`. The driver checks that the two
 files are identical before it imports `ttnn`, and refuses `--kernel repo` if they are not. Only the compute kernel is

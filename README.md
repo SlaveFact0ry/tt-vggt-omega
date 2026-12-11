@@ -70,7 +70,7 @@ The SDPA path was measured once, in the P-5 run of 2026-12-08, at S = 1 and S = 
 
 Full results, in Korean, are in `port/results/P-4.md` (integration) and `port/results/P-5.md` (profile data); the P-5 raw data under `port/profile/` is not committed.
 Earlier tasks: `port/results/P-0.md`, `port/stage1/RESULT.md` (P-1), `port/results/P-2.md`, `port/results/P-2_3.md` and `port/results/P-3.md`.
-This repository is distributed under the FAIR Noncommercial Research License ([`LICENSE`](./LICENSE)), and files derived from changh95/tt-vggt @ `51e97e7` carry the Apache-2.0 notice ([`NOTICE`](./NOTICE), [`third_party/APACHE-2.0.txt`](./third_party/APACHE-2.0.txt)); see [License](#license).
+This repository is distributed under the FAIR Noncommercial Research License ([`LICENSE`](./LICENSE)), and files derived from changh95/tt-vggt @ `51e97e7` or copied from tenstorrent/tt-metal @ `8b98410e730` carry the Apache-2.0 notice ([`NOTICE`](./NOTICE), [`third_party/APACHE-2.0.txt`](./third_party/APACHE-2.0.txt)); see [License](#license).
 
 ## Pinned versions
 
@@ -85,13 +85,14 @@ This repository is distributed under the FAIR Noncommercial Research License ([`
 ```text
 tt-vggt-omega/
   LICENSE                      # FAIR Noncommercial Research License, copied from vggt-omega @48b23c8
-  NOTICE                       # which files derive from changh95/tt-vggt @51e97e7 (Apache-2.0)
+  NOTICE                       # which files derive from changh95/tt-vggt @51e97e7 or copy tenstorrent/tt-metal @8b98410e730 (Apache-2.0)
   third_party/APACHE-2.0.txt   # Apache-2.0 license text
   README.md                    # noncommercial research use only; states use of the VGGT-Omega Research Materials
   .gitignore                   # weights/ golden/ .venv-gpu/, Python caches, generated/ port/profile/ port/BOARD.lock, probe/* except REPORT.md and reuse_table.md, vggt-omega/ .vscode/
   models/demos/vggt_omega/tt/  # port code
   models/tests/                # host proofs, fake-ttnn dry run
-  port/                        # CONTEX.md, LOG.md, PUBLISH_CHECK.md, device/, results/, stage1/ (port/profile/ is ignored raw profile data)
+  port/                        # CONTEX.md, LOG.md, PUBLISH_CHECK.md, device/, results/, spike/, stage1/ (port/profile/ is ignored raw profile data)
+  port/spike/generic/          # generic_op spike (SPIKE-G): driver and an unmodified tt-metal test kernel (Apache-2.0, see NOTICE); not part of the port
   probe/                       # REPORT.md, reuse_table.md from the probing stage; the rest of probe/ is not committed
   golden/                      # reference tensors, never committed
 ```
@@ -117,6 +118,7 @@ Its clauses include the following conditions:
 
 Certain files are derived from changh95/tt-vggt @ `51e97e7`, which is licensed under the Apache License 2.0.
 Those files are listed in [`NOTICE`](./NOTICE).
+The file `port/spike/generic/kernels/eltwise_sfpu.cpp` is an unmodified copy from tenstorrent/tt-metal @ `8b98410e730`, which is licensed under the Apache License 2.0; it is listed in [`NOTICE`](./NOTICE) as well.
 The Apache License 2.0 text is in [`third_party/APACHE-2.0.txt`](./third_party/APACHE-2.0.txt).
 
 [vggt-omega]: https://github.com/facebookresearch/vggt-omega

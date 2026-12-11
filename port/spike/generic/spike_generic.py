@@ -33,7 +33,7 @@ interleaved; output pre-allocated with ``ttnn.allocate_tensor_on_device`` as in 
 Compute kernel sources (``--kernel``):
   tree  ``tests/tt_metal/tt_metal/test_kernels/compute/eltwise_sfpu.cpp`` (relative, as in the test; tt-metal resolves
         it against its root, ``TT_METAL_RUNTIME_ROOT``)
-  repo  ``models/demos/vggt_omega/tt/kernels/eltwise_sfpu.cpp``, a byte-identical copy, passed as an absolute path built
+  repo  ``port/spike/generic/kernels/eltwise_sfpu.cpp``, a byte-identical copy, passed as an absolute path built
         at run time from the repo root (recorded with the home directory as ``~``)
 Before ``import ttnn`` the driver hashes both files; ``--kernel repo`` with a copy that is not byte-identical is
 refused (rc 2).
@@ -121,7 +121,7 @@ ROOT_ENV = "TT_METAL_RUNTIME_ROOT"    # tt-metal's kernel-path root (tt_metal/ll
 REFUSED_ENV = ("TT_METAL_TRACE_ALLOC_TRACKING",)   # its execute_trace wrapper changes the replay path (trace_driver.py)
 
 TREE_COMPUTE = "tests/tt_metal/tt_metal/test_kernels/compute/eltwise_sfpu.cpp"
-REPO_COMPUTE = os.path.join("models", "demos", "vggt_omega", "tt", "kernels", "eltwise_sfpu.cpp")
+REPO_COMPUTE = os.path.join("port", "spike", "generic", "kernels", "eltwise_sfpu.cpp")
 READER = "ttnn/cpp/ttnn/operations/eltwise/unary/device/kernels/dataflow/reader_unary_interleaved_start_id.cpp"
 WRITER = "ttnn/cpp/ttnn/operations/eltwise/unary/device/kernels/dataflow/writer_unary_interleaved_start_id.cpp"
 IN_CB, OUT_CB = 0, 16
