@@ -13,3 +13,10 @@ __pycache__/
 .pytest_cache/
 generated/
 port/profile/
+
+# Added 2026-12-11 (PUB-1): editor settings, the upstream source clone, the probing-stage folder
+.vscode/
+vggt-omega/
+probe/*
+!probe/REPORT.md
+!probe/reuse_table.md
